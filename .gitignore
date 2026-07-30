@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+venv/
+env/
+
+# Logs
+logs/
+*.log
+
+# Cache
+.cache/
+.temp/
+
+# Models
+models/
+*.gguf
+*.bin
+
+# Ollama
+.ollama/
+
+# Memory privada
+memory/private/
+memory/*.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Temporários
+temp_*
+*.tmp
+
+# Backups locais
+backups/
+backup_*
