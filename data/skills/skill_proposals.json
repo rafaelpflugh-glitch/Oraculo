@@ -1,0 +1,35 @@
+[
+  {
+    "name": "comunicação_serial_com_arduino_skill",
+    "description": "Comunicação serial com Arduino",
+    "files": [
+      "skills/comunicação_serial_com_arduino_skill.py"
+    ],
+    "dependencies": [],
+    "functions": [
+      "run"
+    ]
+  },
+  {
+    "name": "ler_temperatura_do_esp32_via_s_skill",
+    "description": "ler temperatura do ESP32 via serial",
+    "files": [
+      "skills/ler_temperatura_do_esp32_via_s_skill.py"
+    ],
+    "dependencies": [],
+    "functions": [
+      "run"
+    ]
+  },
+  {
+    "name": "ler_temperatura_esp32_via_seri_skill",
+    "description": "ler temperatura esp32 via serial",
+    "files": [
+      "skills/ler_temperatura_esp32_via_seri_skill.py"
+    ],
+    "dependencies": [],
+    "functions": [
+      "run"
+    ]
+  }
+]

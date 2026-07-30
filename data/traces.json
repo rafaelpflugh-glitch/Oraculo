@@ -1,0 +1,11 @@
+[
+  {
+    "input": "quem eh marie curie?",
+    "decision": {
+      "provider": "hermes3:latest",
+      "timestamp": 1781025422.5104299
+    },
+    "result": "Marie Curie foi uma cientista polonesa-francesa, considerada uma das maiores pioneiras na área de física e química radioativas. Ela é mais conhecida por ser a primeira mulher a receber um Ph.D. em física e química e também pela sua descoberta dos elementos químicos radiu (Radium) e polônio (Polonium). Marie Curie foi uma figura importante na era atômica e recebeu o Nobel de Física e Química, sendo a única pessoa a vencer prêmios nobel em duas categorias diferentes. Ela também foi pionera no campo da radioterapia cancerígena, desenvolvendo os primeiros radiotécnicos móveis para o tratamento do câncer, chamados de ambulances Curie.",
+    "timestamp": 1781025478.423859
+  }
+]

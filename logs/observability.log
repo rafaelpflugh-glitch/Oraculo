@@ -1,0 +1,5 @@
+2026-05-30T22:38:08.945357 | OBS | intent:unknown | ooi
+2026-05-31T14:01:31.156186 | OBS | decision_error | ooi
+2026-05-31T14:04:26.275709 | OBS | decision_error | ooi
+2026-06-01T00:24:16.742842 | DECISION | llm_fallback | quem é você?
+2026-06-01T00:24:16.743562 | OBS | llm_fallback | quem é você?

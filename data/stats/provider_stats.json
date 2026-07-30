@@ -1,0 +1,22 @@
+{
+  "qwen": {
+    "calls": 5,
+    "errors": 3,
+    "total_time": 149.49704432487488
+  },
+  "hermes": {
+    "calls": 3,
+    "errors": 3,
+    "total_time": 6.121707916259766
+  },
+  "qwen2.5:7b": {
+    "calls": 1,
+    "errors": 0,
+    "total_time": 41.273390769958496
+  },
+  "hermes3:latest": {
+    "calls": 21,
+    "errors": 0,
+    "total_time": 697.9752147197723
+  }
+}

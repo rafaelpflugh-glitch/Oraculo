@@ -1,0 +1,47 @@
+[
+    {
+        "question": "quem foi charles bukowski?",
+        "decision": {
+            "provider": "qwen",
+            "reason": "mvp_simple_router",
+            "confidence": 0.7
+        },
+        "answer": "[MODEL ERROR qwen] 404 Client Error: Not Found for url: http://localhost:11434/api/generate"
+    },
+    {
+        "question": "quem foi charles bukowski?",
+        "decision": {
+            "provider": "qwen",
+            "reason": "mvp_simple_router",
+            "confidence": 0.7
+        },
+        "answer": "Charles Bukowski foi um escritor e poeta americano (1920–1994), conhecido por sua linguagem crua, realista e crítica à sociedade. Sua obra abordava temas como miséria, alcoolismo e marginalidade, com obras como *\"Post Office\"* e *\"Ham on Rye\"*. Foi um dos ícones da literatura norte-americana, mesmo sem se alinhar totalmente ao movimento Beat."
+    },
+    {
+        "question": "quem foi charles bukowski?",
+        "decision": {
+            "provider": "qwen",
+            "reason": "mvp_simple_router",
+            "confidence": 0.7
+        },
+        "answer": "Charles Bukowski foi um escritor e poeta americano (1920–1994), conhecido por sua linguagem crua e realista, que abordava temas como miséria, alcoolismo e marginalidade. Sua obra inclui *Post Office* e *Ham on Rye*. Foi um ícone da literatura norte-americana, mesmo sem se alinhar ao movimento Beat."
+    },
+    {
+        "question": "ooi",
+        "decision": {
+            "provider": "hermes",
+            "reason": "mvp_simple_router",
+            "confidence": 0.7
+        },
+        "answer": ""
+    },
+    {
+        "question": "vc esta ai?",
+        "decision": {
+            "provider": "hermes",
+            "reason": "mvp_simple_router",
+            "confidence": 0.7
+        },
+        "answer": ""
+    }
+]

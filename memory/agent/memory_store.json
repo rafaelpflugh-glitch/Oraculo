@@ -1,0 +1,24 @@
+{
+    "short_term": [],
+    "long_term": {
+        "identity": [],
+        "preferences": [
+            "Gosta de Python"
+        ],
+        "projects": [],
+        "philosophy": [],
+        "hardware": [],
+        "photography": [],
+        "oraculo": [
+            "Projeto ORÁCULO"
+        ]
+    },
+    "weighted_memory": {
+        "python": {
+            "value": "Gosta de Python",
+            "weight": 2,
+            "type": "preference"
+        }
+    },
+    "clusters": []
+}

@@ -1,0 +1,61 @@
+# core/governance_engine.py
+
+from datetime import datetime
+
+
+class GovernanceEngine:
+
+    def __init__(self):
+
+        self.rules = {
+
+            "max_consecutive_failures": 5,
+
+            "allow_self_evolution": True,
+
+            "allow_external_execution": True,
+
+            "safe_mode": False
+
+        }
+
+        self.statistics = {
+
+            "decisions": 0,
+
+            "blocked": 0
+
+        }
+
+    # =====================================
+    # VALIDATE
+    # =====================================
+    def validate(self, action):
+
+        self.statistics["decisions"] += 1
+
+        if self.rules["safe_mode"]:
+
+            self.statistics["blocked"] += 1
+
+            return False
+
+        return True
+
+    # =====================================
+    # REPORT
+    # =====================================
+    def report(self):
+
+        return {
+
+            "rules": self.rules,
+
+            "stats": self.statistics,
+
+            "timestamp": str(datetime.now())
+
+        }
+
+
+governance_engine = GovernanceEngine()

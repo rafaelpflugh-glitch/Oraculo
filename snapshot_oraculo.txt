@@ -1,0 +1,1107 @@
+===== central_loop.py =====
+# core/central_loop.py
+
+import json
+import time
+from pathlib import Path
+
+from core.self_evolution_controller import (
+    self_evolution_controller
+)
+
+from core.consciousness_engine import (
+    consciousness_engine
+)
+
+from core.lifecycle.heartbeat import heartbeat
+from core.governor_layer import governor
+
+from core.lifecycle.goal_cycle import goal_cycle
+from core.lifecycle.memory_evolution import memory_cycle
+
+from core.lifecycle.memory_consolidation_cycle import (
+    memory_consolidation_cycle
+)
+
+from core.lifecycle.semantic_cycle import (
+    semantic_cycle
+)
+
+from core.lifecycle.reflection_cycle import (
+    reflection_cycle
+)
+
+from core.lifecycle.personality_cycle import (
+    personality_cycle
+)
+
+from core.lifecycle.identity_cycle import (
+    identity_cycle
+)
+
+from core.lifecycle.episodic_cycle import (
+    episodic_cycle
+)
+
+from core.lifecycle.maintenance_cycle import (
+    maintenance_cycle
+)
+
+
+STATE_FILE = Path(
+    "data/state/system_state.json"
+)
+
+
+# =========================
+# CENTRAL LOOP
+# =========================
+class CentralLoop:
+
+    def __init__(self):
+
+        self.running = False
+
+        self.last_state = {}
+
+    # =========================
+    # PIPELINE COGNITIVO
+    # =========================
+    def cycle(self):
+
+        # 1. HEARTBEAT
+        hb = heartbeat()
+
+        # 2. GOVERNOR
+        gov = governor.report()
+
+        # 3. GOALS
+        goals = goal_cycle()
+
+        # 4. MEMORY
+        memory = memory_cycle()
+
+        # 5. EPISODIC
+        episodic = episodic_cycle()
+
+        # 6. MEMORY CONSOLIDATION
+        memory_consolidation = (
+            memory_consolidation_cycle.consolidate()
+        )
+
+        # 6.5 SEMANTIC MEMORY
+        semantic = (
+            semantic_cycle.report()
+        )
+
+        # 7. REFLECTION
+        reflection = reflection_cycle()
+
+        # 8. PERSONALITY
+        personality = personality_cycle()
+
+        # 9. IDENTITY
+        identity = identity_cycle()
+
+        # 10. MAINTENANCE
+        maintenance = maintenance_cycle()
+
+        # 11. EVOLUTION
+        evolution = (
+            self_evolution_controller.cycle()
+        )
+
+        # 12. CONSCIOUSNESS
+        consciousness = (
+            consciousness_engine.think()
+        )
+
+        # =========================
+        # STATE UNIFICADO
+        # =========================
+        state = {
+
+            "heartbeat":
+                hb,
+
+            "governor":
+                gov,
+
+            "goals":
+                goals,
+
+            "memory":
+                memory,
+
+            "episodic":
+                episodic,
+
+            "memory_consolidation":
+                memory_consolidation,
+
+            "semantic":
+                semantic,
+
+            "reflection":
+                reflection,
+
+            "personality":
+                personality,
+
+            "identity":
+                identity,
+
+            "maintenance":
+                maintenance,
+
+            "evolution":
+                evolution,
+
+            "consciousness":
+                consciousness
+
+        }
+
+        self.save_state(state)
+
+        self.last_state = state
+
+        return state
+
+    # =========================
+    # SAVE STATE GLOBAL
+    # =========================
+    def save_state(self, state):
+
+        STATE_FILE.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        with open(
+            STATE_FILE,
+            "w",
+            encoding="utf-8"
+        ) as f:
+
+            json.dump(
+                state,
+                f,
+                indent=2,
+                ensure_ascii=False
+            )
+
+    # =========================
+    # LOOP PRINCIPAL
+    # =========================
+    def run(self):
+
+        self.running = True
+
+        print(
+            "[CENTRAL LOOP] iniciado"
+        )
+
+        while self.running:
+
+            try:
+
+                self.cycle()
+
+            except Exception as e:
+
+                print(
+                    f"[CENTRAL LOOP ERROR] {e}"
+                )
+
+            time.sleep(5)
+
+    # =========================
+    # STOP
+    # =========================
+    def stop(self):
+
+        self.running = False
+
+
+# =========================
+# SINGLETON
+# =========================
+central_loop = CentralLoop()
+===== think_engine.py =====
+
+===== memory_consolidation_cycle.py =====
+# core/lifecycle/memory_consolidation_cycle.py
+
+from memory.episodic_memory import load_episodes
+from memory.semantic_memory import (
+    load_semantic_memory,
+    save_semantic_memory
+)
+
+
+# =========================
+# MEMORY CONSOLIDATION
+# =========================
+class MemoryConsolidationCycle:
+
+    def __init__(self):
+
+        self.last_consolidation = {}
+
+    # =========================
+    # CONSOLIDAR
+    # =========================
+    def consolidate(self):
+
+        episodes = load_episodes()
+
+        semantic = load_semantic_memory()
+
+        # junta todos os episódios em texto
+        text = " ".join(
+
+            str(ep.get("text", ""))
+
+            for ep in episodes
+
+        ).lower()
+
+        # =========================
+        # DETECTA EDITOR
+        # =========================
+        if "vscode" in text:
+
+            semantic["editor"] = "vscode"
+
+        # =========================
+        # ESTILO DE CÓDIGO
+        # =========================
+        if "código completo" in text:
+
+            semantic["coding_style"] = "codigo_completo"
+
+        # =========================
+        # MÉTODO DE TRABALHO
+        # =========================
+        if "passos pequenos" in text:
+
+            semantic["project_method"] = "passos_pequenos"
+
+        # =========================
+        # INTERESSES
+        # =========================
+        interests = semantic.get(
+            "interests",
+            []
+        )
+
+        if "arquitetura" in text:
+
+            if "arquitetura" not in interests:
+
+                interests.append(
+                    "arquitetura"
+                )
+
+        semantic["interests"] = interests
+
+        save_semantic_memory(
+            semantic
+        )
+
+        self.last_consolidation = semantic
+
+        return semantic
+
+    # =========================
+    # REPORT
+    # =========================
+    def report(self):
+
+        return {
+
+            "semantic_memory":
+
+                self.last_consolidation
+
+        }
+
+
+# =========================
+# SINGLETON
+# =========================
+memory_consolidation_cycle = (
+
+    MemoryConsolidationCycle()
+
+)
+===== semantic_cycle.py =====
+# core/lifecycle/semantic_cycle.py
+
+from memory.semantic_memory import load_semantic_memory
+
+
+# =========================
+# SEMANTIC CYCLE
+# =========================
+class SemanticCycle:
+
+    def report(self):
+
+        try:
+
+            memory = load_semantic_memory()
+
+            return {
+
+                "count":
+
+                    len(memory),
+
+                "knowledge":
+
+                    memory
+
+            }
+
+        except Exception as e:
+
+            return {
+
+                "count": 0,
+
+                "knowledge": {},
+
+                "error": str(e)
+
+            }
+
+
+# =========================
+# SINGLETON
+# =========================
+semantic_cycle = SemanticCycle()
+===== dashboard.py =====
+# ui/dashboard.py
+
+import tkinter as tk
+import threading
+import time
+
+from core.service_controller import controller
+from core.event_bus import subscribe
+
+from core.oraculo_loop import OraculoLoop
+from core.governor_layer import governor
+
+from core.lifecycle.goal_cycle import goal_cycle
+from core.lifecycle.identity_cycle import identity_cycle
+from core.lifecycle.personality_cycle import personality_cycle
+from core.lifecycle.episodic_cycle import episodic_cycle
+
+from ui.panels.semantic_panel import SemanticPanel
+from ui.panels.evolution_panel import EvolutionPanel
+
+# =========================
+# PAINÉIS VIVOS
+# =========================
+from ui.panels.health_panel import HealthPanel
+from ui.panels.goals_panel import GoalsPanel
+from ui.panels.identity_panel import IdentityPanel
+from ui.panels.personality_panel import PersonalityPanel
+from ui.panels.episodic_panel import EpisodicPanel
+from ui.panels.reflection_panel import ReflectionPanel
+from ui.panels.heartbeat_panel import HeartbeatPanel
+
+
+# =========================
+# ORÁCULO DASHBOARD
+# =========================
+class OraculoDashboard:
+
+    def __init__(self):
+
+        self.root = tk.Tk()
+        self.root.title("ORÁCULO - LIVING SYSTEM")
+        self.root.geometry("900x700")
+
+        # =========================
+        # CÉREBRO
+        # =========================
+        self.brain = OraculoLoop()
+
+        # =========================
+        # PAINÉIS VIVOS
+        # =========================
+        self.health_panel = HealthPanel(self.root)
+        self.goals_panel = GoalsPanel(self.root)
+        self.identity_panel = IdentityPanel(self.root)
+        self.personality_panel = PersonalityPanel(self.root)
+        self.episodic_panel = EpisodicPanel(self.root)
+        self.reflection_panel = ReflectionPanel(self.root)
+        self.heartbeat_panel = HeartbeatPanel(self.root)
+        self.semantic_panel = SemanticPanel(self.root)
+        self.evolution_panel = EvolutionPanel(self.root)
+        # =========================
+        # STATUS
+        # =========================
+        self.status_label = tk.Label(
+            self.root,
+            text="STATUS: OFF",
+            font=("Arial", 14)
+        )
+        self.status_label.pack()
+
+        # =========================
+        # INPUT
+        # =========================
+        self.input_box = tk.Entry(self.root, width=100)
+        self.input_box.pack()
+
+        self.send_button = tk.Button(
+            self.root,
+            text="Enviar ao Oráculo",
+            command=self.send_to_brain
+        )
+        self.send_button.pack()
+
+        # =========================
+        # LOG
+        # =========================
+        self.log_box = tk.Text(
+            self.root,
+            height=25,
+            width=110
+        )
+        self.log_box.pack()
+
+        # =========================
+        # EVENTOS
+        # =========================
+        subscribe("oraculo_start", self.on_event)
+        subscribe("oraculo_pause", self.on_event)
+        subscribe("oraculo_game_mode", self.on_event)
+        subscribe("oraculo_stop", self.on_event)
+
+        # =========================
+        # LOOP DE ATUALIZAÇÃO
+        # =========================
+        threading.Thread(
+            target=self.update_loop,
+            daemon=True
+        ).start()
+
+    # =========================
+    # ENVIA PARA O CÉREBRO
+    # =========================
+    def send_to_brain(self):
+
+        user_input = self.input_box.get()
+
+        if not user_input:
+            return
+
+        result = self.brain.run(user_input)
+
+        self.append_log("\n====================\n")
+        self.append_log(f"INPUT: {user_input}\n")
+        self.append_log(f"RESPONSE: {result['response']}\n")
+        self.append_log(f"PROVIDER: {result['final_provider']}\n")
+        self.append_log(f"SUCCESS: {result['success']}\n")
+
+        self.input_box.delete(0, tk.END)
+
+    # =========================
+    # EVENTOS
+    # =========================
+    def on_event(self, event):
+
+        try:
+            msg = (
+                f"[{event['type']}] "
+                f"{event['data']} "
+                f"@ {event['timestamp']}\n"
+            )
+
+            self.root.after(
+                0,
+                lambda: self.append_log(msg)
+            )
+
+        except Exception as e:
+            print(f"[DASHBOARD EVENT ERROR] {e}")
+
+    # =========================
+    # LOG
+    # =========================
+    def append_log(self, msg):
+
+        self.log_box.insert(tk.END, msg)
+        self.log_box.see(tk.END)
+
+    # =========================
+    # LOOP DE ATUALIZAÇÃO
+    # =========================
+    def update_loop(self):
+
+        while True:
+
+            try:
+
+                status = controller.status()
+                state = status["state"]
+
+                health = governor.report()
+                identity = identity_cycle.report()
+                personality = personality_cycle.report()
+                goals = goal_cycle.report()
+                episode = episodic_cycle.report()
+
+                # STATUS
+                self.root.after(
+                    0,
+                    lambda s=state:
+                    self.status_label.config(text=f"STATUS: {s}")
+                )
+
+                # PAINÉIS VIVOS
+                self.root.after(0, self.health_panel.update)
+                self.root.after(0, self.goals_panel.update)
+                self.root.after(0, self.identity_panel.update)
+                self.root.after(0, self.personality_panel.update)
+                self.root.after(0, self.episodic_panel.update)
+                self.root.after(0, self.reflection_panel.update)
+                self.root.after(0, self.heartbeat_panel.update)
+                self.root.after(0, self.semantic_panel.update)
+                self.root.after(0, self.evolution_panel.update)
+                time.sleep(1)
+
+            except Exception as e:
+                print(f"[STATUS ERROR] {e}")
+
+    # =========================
+    # RUN
+    # =========================
+    def run(self):
+        self.root.mainloop()
+
+
+# =========================
+# START
+# =========================
+def start_dashboard():
+    app = OraculoDashboard()
+    app.run()   
+===== consciousness_engine.py =====
+from core.lifecycle.identity_cycle import identity_cycle
+from core.lifecycle.personality_cycle import personality_cycle
+from core.lifecycle.goal_cycle import goal_cycle
+from core.lifecycle.reflection_cycle import reflection_cycle
+from core.lifecycle.episodic_cycle import episodic_cycle
+
+from memory.semantic_memory import semantic_memory
+
+
+# =========================
+# CONSCIOUSNESS ENGINE
+# =========================
+class ConsciousnessEngine:
+
+    def __init__(self):
+
+        self.last_thought = {}
+
+    # =========================
+    # GLOBAL THOUGHT
+    # =========================
+    def think(self):
+
+        thought = {
+
+            "identity":
+
+                identity_cycle.report(),
+
+            "personality":
+
+                personality_cycle.report(),
+
+            "goals":
+
+                goal_cycle.report(),
+
+            "reflection":
+
+                reflection_cycle.report(),
+
+            "episodic":
+
+                episodic_cycle.report(),
+
+            "semantic":
+
+                semantic_memory.load()
+
+        }
+
+        self.last_thought = thought
+
+        return thought
+
+    # =========================
+    # REPORT
+    # =========================
+    def report(self):
+
+        return self.last_thought
+
+
+# =========================
+# SINGLETON
+# =========================
+consciousness_engine = (
+    ConsciousnessEngine()
+)
+===== self_evolution_controller.py =====
+# core/self_evolution_controller.py
+
+import json
+from datetime import datetime
+from pathlib import Path
+
+from core.self_rewriter import self_rewriter
+from core.governor_layer import governor
+
+
+EVOLUTION_LOG = Path(
+    "data/evolution/evolution_log.json"
+)
+
+
+class SelfEvolutionController:
+
+    def __init__(self):
+
+        self.pending_changes = []
+
+        self.applied_changes = []
+
+    # =========================
+    # 1. GERAR PROPOSTAS
+    # =========================
+    def generate(self):
+
+        suggestions = (
+            self_rewriter.generate_rewrite_suggestions()
+        )
+
+        self.pending_changes = suggestions
+
+        return suggestions
+
+    # =========================
+    # 2. VALIDAR MUDANÇA
+    # =========================
+    def validate(self, suggestion):
+
+        decision = governor.validate_evolution(
+            suggestion
+        )
+
+        return decision["allowed"]
+
+    # =========================
+    # 3. APLICAR MUDANÇA
+    # =========================
+    def apply(self, suggestion):
+
+        decision = governor.validate_evolution(
+            suggestion
+        )
+
+        if not decision["allowed"]:
+
+            return False
+
+        change = {
+
+            "timestamp":
+                datetime.now().isoformat(),
+
+            "suggestion":
+                suggestion,
+
+            "status":
+                "applied",
+
+            "reason":
+                decision["reason"]
+
+        }
+
+        self.applied_changes.append(
+            change
+        )
+
+        self.log(
+            change
+        )
+
+        return True
+
+    # =========================
+    # 4. LOG DE EVOLUÇÃO
+    # =========================
+    def log(self, change):
+
+        EVOLUTION_LOG.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        try:
+
+            data = []
+
+            if EVOLUTION_LOG.exists():
+
+                try:
+
+                    data = json.loads(
+
+                        EVOLUTION_LOG.read_text(
+                            encoding="utf-8"
+                        )
+
+                    )
+
+                except Exception:
+
+                    data = []
+
+            data.append(
+                change
+            )
+
+            EVOLUTION_LOG.write_text(
+
+                json.dumps(
+                    data,
+                    indent=2,
+                    ensure_ascii=False
+                ),
+
+                encoding="utf-8"
+
+            )
+
+        except Exception as e:
+
+            print(
+
+                f"[EVOLUTION LOG ERROR] {e}"
+
+            )
+
+    # =========================
+    # 5. CICLO DE EVOLUÇÃO
+    # =========================
+    def cycle(self):
+
+        suggestions = self.generate()
+
+        applied = []
+
+        for suggestion in suggestions:
+
+            if self.apply(
+                suggestion
+            ):
+
+                applied.append(
+                    suggestion
+                )
+
+        return {
+
+            "generated":
+                len(suggestions),
+
+            "applied":
+                len(applied),
+
+            "pending":
+                len(suggestions) - len(applied),
+
+            "changes":
+                applied
+
+        }
+
+
+# =========================
+# SINGLETON
+# =========================
+self_evolution_controller = (
+    SelfEvolutionController()
+)
+===== governor_layer.py =====
+# core/governor_layer.py
+
+from core.feedback_analyzer import analyze_system
+from core.provider_stats import load_stats
+
+
+# =========================
+# GOVERNOR LAYER
+# AUTORIDADE CENTRAL DO ORÁCULO
+# =========================
+class GovernorLayer:
+
+    def __init__(self):
+
+        self.last_report = {}
+
+    # =========================
+    # HEALTH
+    # =========================
+    def system_health(self):
+
+        stats = load_stats()
+
+        if not stats:
+
+            return {
+
+                "status": "cold_start",
+
+                "health_score": 1.0,
+
+                "recommendations": []
+
+            }
+
+        total_calls = 0
+        total_errors = 0
+
+        for data in stats.values():
+
+            total_calls += data.get("calls", 0)
+
+            total_errors += data.get("errors", 0)
+
+        total_calls = max(total_calls, 1)
+
+        health_score = (
+
+            (total_calls - total_errors)
+
+            / total_calls
+
+        )
+
+        return {
+
+            "status":
+
+                "healthy"
+                if health_score >= 0.9
+                else "warning"
+                if health_score >= 0.7
+                else "degraded",
+
+            "health_score":
+
+                round(
+
+                    health_score,
+
+                    3
+
+                )
+
+        }
+
+    # =========================
+    # PROVIDER POLICY
+    # =========================
+    def choose_best_provider(self):
+
+        analysis = analyze_system()
+
+        best_provider = analysis.get(
+
+            "best_provider"
+
+        )
+
+        fastest_provider = analysis.get(
+
+            "fastest_provider"
+
+        )
+
+        return {
+
+            "best_provider": best_provider,
+
+            "fastest_provider": fastest_provider
+
+        }
+
+    # =========================
+    # ROUTER VALIDATION
+    # =========================
+    def validate(
+
+            self,
+
+            user_input: str,
+
+            proposed_provider: str
+
+    ):
+
+        health = self.system_health()
+
+        blocked = False
+
+        overrides = []
+
+        provider = proposed_provider
+
+        reason = "router"
+
+        # =========================
+        # PROTEÇÃO DE SISTEMA
+        # =========================
+        if health["status"] == "degraded":
+
+            if proposed_provider == "hermes":
+
+                provider = "qwen"
+
+                overrides.append(
+
+                    "hermes_disabled"
+
+                )
+
+                reason = "system_degraded"
+
+        return {
+
+            "provider": provider,
+
+            "reason": reason,
+
+            "blocked": blocked,
+
+            "overrides": overrides
+
+        }
+
+    # =========================
+    # EVOLUTION VALIDATION
+    # =========================
+    def validate_evolution(
+
+            self,
+
+            suggestion
+
+    ):
+
+        health = self.system_health()
+
+        # =========================
+        # SISTEMA INSTÁVEL
+        # =========================
+        if health["status"] == "degraded":
+
+            return {
+
+                "allowed": False,
+
+                "reason": "system_degraded"
+
+            }
+
+        # =========================
+        # MUDANÇAS CRÍTICAS
+        # =========================
+        if suggestion.get("priority") == "HIGH":
+
+            return {
+
+                "allowed": False,
+
+                "reason": "high_priority_change"
+
+            }
+
+        # =========================
+        # MUDANÇA SEGURA
+        # =========================
+        return {
+
+            "allowed": True,
+
+            "reason": "safe_change"
+
+        }
+
+    # =========================
+    # GLOBAL REPORT
+    # =========================
+    def report(self):
+
+        report = {
+
+            "health":
+
+                self.system_health(),
+
+            "providers":
+
+                self.choose_best_provider()
+
+        }
+
+        self.last_report = report
+
+        return report
+
+    # =========================
+    # ALERTS
+    # =========================
+    def alerts(self):
+
+        health = self.system_health()
+
+        alerts = []
+
+        if health["status"] == "degraded":
+
+            alerts.append(
+
+                "Sistema degradado"
+
+            )
+
+        elif health["status"] == "warning":
+
+            alerts.append(
+
+                "Sistema operando com instabilidade"
+
+            )
+
+        return alerts
+
+
+# =========================
+# SINGLETON
+# =========================
+governor = GovernorLayer()

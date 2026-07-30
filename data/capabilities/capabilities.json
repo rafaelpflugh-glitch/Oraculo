@@ -1,0 +1,22 @@
+{
+  "reasoning": [
+    "responder perguntas",
+    "explicar conceitos",
+    "planejar objetivos",
+    "criar subtarefas",
+    "registrar memória",
+    "explicar decisões"
+  ],
+  "system": [
+    "usar modelos locais",
+    "executar skills",
+    "controlar serviços",
+    "operar via shell"
+  ],
+  "memory": [
+    "memória recente",
+    "resumo de conversas",
+    "perfil persistente",
+    "identidade"
+  ]
+}

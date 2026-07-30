@@ -1,0 +1,31 @@
+{
+    "patterns": [
+        {
+            "category": "network",
+            "skill": "network_lookup"
+        },
+        {
+            "category": "network",
+            "skill": "network_lookup"
+        },
+        {
+            "category": "network",
+            "skill": "network_lookup"
+        },
+        {
+            "category": "network",
+            "skill": "network_lookup"
+        },
+        {
+            "category": "network",
+            "skill": "network_lookup"
+        }
+    ],
+    "learned_skills": [
+        {
+            "skill": "network_lookup",
+            "category": "network",
+            "usage_count": 5
+        }
+    ]
+}

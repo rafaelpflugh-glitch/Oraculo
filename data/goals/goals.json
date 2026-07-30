@@ -1,0 +1,176 @@
+[
+  {
+    "title": "Integrar Telegram",
+    "description": "Criar integração completa",
+    "status": "active",
+    "subtasks": [
+      {
+        "task": "Criar telegram_adapter.py",
+        "done": false
+      },
+      {
+        "task": "Implementar envio de mensagens",
+        "done": false
+      },
+      {
+        "task": "Implementar recebimento de mensagens",
+        "done": false
+      },
+      {
+        "task": "Criar plugin Telegram",
+        "done": false
+      }
+    ]
+  },
+  {
+    "title": "Integrar Telegram",
+    "description": "Criar integração",
+    "status": "active",
+    "subtasks": [
+      {
+        "task": "Criar telegram_adapter.py",
+        "done": false
+      }
+    ]
+  },
+  {
+    "title": "Integrar Telegram",
+    "description": "Criar integração",
+    "status": "active",
+    "subtasks": [
+      {
+        "task": "Criar telegram_adapter.py",
+        "done": false
+      }
+    ]
+  },
+  {
+    "title": "Integrar ESP32",
+    "description": "Controlar sensores",
+    "status": "active",
+    "subtasks": [
+      {
+        "task": "Criar esp32_adapter.py",
+        "done": false
+      },
+      {
+        "task": "Implementar comunicação serial",
+        "done": false
+      },
+      {
+        "task": "Criar skill ESP32",
+        "done": false
+      }
+    ]
+  },
+  {
+    "title": "Construir estufa inteligente",
+    "description": "Automatizar temperatura, irrigação e iluminação",
+    "status": "active",
+    "subtasks": [
+      {
+        "task": "Escolher local e dimensões da estufa",
+        "done": true
+      },
+      {
+        "task": "Planejar layout interno (estacas, plantas, iluminação)",
+        "done": true
+      },
+      {
+        "task": "Selecionar materiais isolantes para walls e teto",
+        "done": true
+      },
+      {
+        "task": "Instalar sistema de irrigação automático",
+        "done": true
+      },
+      {
+        "task": "Integrar termômetros e sensores de umidade",
+        "done": true
+      },
+      {
+        "task": "Conectar controlador central com os sistemas automatizados",
+        "done": true
+      },
+      {
+        "task": "Programar controle de temperatura, irrigação e iluminação",
+        "done": true
+      },
+      {
+        "task": "Testar e ajustar o funcionamento dos sistemas",
+        "done": true
+      },
+      {
+        "task": "Implementar sistema de alerta em caso de falha",
+        "done": true
+      },
+      {
+        "task": "Configurar painel de controle para monitoramento remoto",
+        "done": true
+      }
+    ]
+  },
+  {
+    "title": "Construir rádio valvulado",
+    "description": "Restaurar e testar",
+    "status": "active",
+    "subtasks": [
+      {
+        "task": "Coletar peças e ferramentas necessárias para construir rádio valvulado.",
+        "done": true
+      },
+      {
+        "task": "Limpar e preparar o local de trabalho.",
+        "done": true
+      },
+      {
+        "task": "Montar a base da estrutura do rádio.",
+        "done": true
+      },
+      {
+        "task": "Instalar as válvulas no chassi do rádio.",
+        "done": true
+      },
+      {
+        "task": "Conectar os cabos das válvulas corretamente.",
+        "done": true
+      },
+      {
+        "task": "Testar a corrente e tensão nas válvulas.",
+        "done": true
+      },
+      {
+        "task": "Montar o painel de controle e indicadores.",
+        "done": true
+      },
+      {
+        "task": "Conectar os componentes elétricos ao painel.",
+        "done": true
+      },
+      {
+        "task": "Testar o funcionamento dos indicadores.",
+        "done": true
+      },
+      {
+        "task": "Integrar a parte de áudio, incluindo o alto-falante e os conexões de entrada.",
+        "done": true
+      },
+      {
+        "task": "Testar a saída de áudio e ajustar o equilíbrio e o volume.",
+        "done": true
+      },
+      {
+        "task": "Montar a capota ou faceplate do rádio.",
+        "done": true
+      },
+      {
+        "task": "Testar o funcionamento geral do rádio valvulado.",
+        "done": true
+      },
+      {
+        "task": "Fazer quaisquer ajustes necessárias e finalizar a instalação.",
+        "done": true
+      }
+    ]
+  }
+]

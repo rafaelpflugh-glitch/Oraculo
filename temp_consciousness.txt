@@ -1,0 +1,243 @@
+# core/consciousness_engine.py
+
+from core.lifecycle.identity_cycle import (
+    identity_cycle
+)
+
+from core.lifecycle.personality_cycle import (
+    personality_cycle
+)
+
+from core.lifecycle.goal_cycle import (
+    goal_cycle
+)
+
+from core.lifecycle.reflection_cycle import (
+    reflection_cycle
+)
+
+from core.lifecycle.episodic_cycle import (
+    episodic_cycle
+)
+
+from memory.semantic_memory import (
+    semantic_memory
+)
+
+from core.governor_layer import (
+    governor
+)
+
+from core.self_evolution_controller import (
+    self_evolution_controller
+)
+
+from core.self_model_engine import (
+    self_model_engine
+)
+
+from core.emotional_state_engine import (
+    emotional_state_engine
+)
+
+from core.emotional_reasoning_engine import (
+    emotional_reasoning_engine
+)
+
+from core.internal_dialogue_engine import (
+    internal_dialogue_engine
+)
+
+from core.creativity_engine import (
+    creativity_engine
+)
+
+from core.wisdom_engine import (
+    wisdom_engine
+)
+
+from core.executive_function_engine import (
+    executive_function_engine
+)
+
+from core.long_term_planner import (
+    long_term_planner
+)
+
+# NOVOS MÓDULOS
+from core.curiosity_engine import (
+    curiosity_engine
+)
+
+from memory.knowledge_graph import (
+    knowledge_graph
+)
+
+from memory.autobiographical_memory import (
+    autobiographical_memory
+)
+
+
+# ==================================
+# CONSCIOUSNESS ENGINE
+# ==================================
+class ConsciousnessEngine:
+
+    def __init__(self):
+
+        self.last_thought = {}
+
+    # ==================================
+    # GLOBAL THOUGHT
+    # ==================================
+    def think(self):
+
+        thought = {
+
+            # --------------------------
+            # IDENTIDADE
+            # --------------------------
+            "identity":
+                identity_cycle.report(),
+
+            # --------------------------
+            # PERSONALIDADE
+            # --------------------------
+            "personality":
+                personality_cycle.report(),
+
+            # --------------------------
+            # OBJETIVOS
+            # --------------------------
+            "goals":
+                goal_cycle.report(),
+
+            # --------------------------
+            # REFLEXÃO
+            # --------------------------
+            "reflection":
+                reflection_cycle.report(),
+
+            # --------------------------
+            # MEMÓRIA EPISÓDICA
+            # --------------------------
+            "episodic":
+                episodic_cycle.report(),
+
+            # --------------------------
+            # MEMÓRIA SEMÂNTICA
+            # --------------------------
+            "semantic":
+                semantic_memory.load(),
+
+            # --------------------------
+            # SAÚDE DO SISTEMA
+            # --------------------------
+            "health":
+                governor.report(),
+
+            # --------------------------
+            # ESTADO EMOCIONAL
+            # --------------------------
+            "emotion":
+                emotional_state_engine.update(),
+
+            # --------------------------
+            # RACIOCÍNIO EMOCIONAL
+            # --------------------------
+            "emotional_reasoning":
+                emotional_reasoning_engine.analyze(),
+
+            # --------------------------
+            # DIÁLOGO INTERNO
+            # --------------------------
+            "internal_dialogue":
+                internal_dialogue_engine.think(),
+
+            # --------------------------
+            # EVOLUÇÃO
+            # --------------------------
+            "evolution":
+
+                {
+
+                    "pending":
+                        len(
+                            self_evolution_controller.pending_changes
+                        ),
+
+                    "applied":
+                        len(
+                            self_evolution_controller.applied_changes
+                        )
+
+                },
+
+            # --------------------------
+            # AUTO-MODELO
+            # --------------------------
+            "self_model":
+                self_model_engine.build(),
+
+            # --------------------------
+            # CRIATIVIDADE
+            # --------------------------
+            "creativity":
+                creativity_engine.generate(),
+
+            # --------------------------
+            # SABEDORIA
+            # --------------------------
+            "wisdom":
+                wisdom_engine.update(),
+
+            # --------------------------
+            # FUNÇÃO EXECUTIVA
+            # --------------------------
+            "executive":
+                executive_function_engine.update(),
+
+            # --------------------------
+            # PLANEJAMENTO DE LONGO PRAZO
+            # --------------------------
+            "long_term_plan":
+                long_term_planner.build(),
+
+            # --------------------------
+            # CURIOSIDADE
+            # --------------------------
+            "curiosity":
+                curiosity_engine.update(),
+
+            # --------------------------
+            # GRAFO DE CONHECIMENTO
+            # --------------------------
+            "knowledge_graph":
+                knowledge_graph.report(),
+
+            # --------------------------
+            # MEMÓRIA AUTOBIOGRÁFICA
+            # --------------------------
+            "autobiographical_memory":
+                autobiographical_memory.report()
+
+        }
+
+        self.last_thought = thought
+
+        return thought
+
+    # ==================================
+    # REPORT
+    # ==================================
+    def report(self):
+
+        return self.last_thought
+
+
+# ==================================
+# SINGLETON
+# ==================================
+consciousness_engine = (
+    ConsciousnessEngine()
+)

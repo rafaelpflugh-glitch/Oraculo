@@ -1,0 +1,10 @@
+ 
+PLUGINS = []
+
+
+def register_plugin(plugin):
+    PLUGINS.append(plugin)
+
+
+def get_plugins():
+    return PLUGINS

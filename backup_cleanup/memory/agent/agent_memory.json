@@ -1,0 +1,17 @@
+{
+    "assistant_name": "ORACULO",
+
+    "llm_model": "qwen2.5:7b",
+
+    "executor": "Hermes",
+
+    "runtime": "Python",
+
+    "architecture": "ORACULO controla, Hermes executa",
+
+    "project_root": "C:\\ORACULO",
+
+    "memory_system": "short_term,long_term,project_memory,semantic_memory",
+
+    "status": "ativo"
+}

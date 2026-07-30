@@ -1,0 +1,212 @@
+{
+    "terminal": {
+        "description": "Executa comandos locais no sistema",
+        "layer": "skills",
+        "tags": [
+            "system",
+            "cmd",
+            "automation"
+        ]
+    },
+    "network": {
+        "description": "Executa comandos de rede como ping",
+        "layer": "skills",
+        "tags": [
+            "network",
+            "internet"
+        ]
+    },
+    "hermes": {
+        "description": "Executa tarefas avançadas via Hermes Agent",
+        "layer": "ai",
+        "tags": [
+            "agent",
+            "linux",
+            "automation"
+        ]
+    },
+    "qwen_llm": {
+        "description": "Modelo principal de raciocínio do ORÁCULO",
+        "layer": "ai",
+        "tags": [
+            "reasoning",
+            "chat"
+        ]
+    },
+    "execute_terminal_skill": {
+        "description": "Sem descrição",
+        "layer": "skills",
+        "tags": [
+            "system"
+        ]
+    },
+    "execute_network_skill": {
+        "description": "Sem descrição",
+        "layer": "skills",
+        "tags": [
+            "network"
+        ]
+    },
+    "call_llm": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "find_related_project": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "get_agent_fact": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "get_agent_status": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "get_memory_status": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "get_memory_summary": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "get_project_summary": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "list_preferences": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "list_projects": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "log_decision": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "process_memory": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "route_request": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "run_hermes_skill": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "execute": {
+        "description": "Sem descrição",
+        "layer": "skills",
+        "tags": [
+            "system"
+        ]
+    },
+    "skill_definition": {
+        "description": "Sem descrição",
+        "layer": "skills",
+        "tags": [
+            "system"
+        ]
+    },
+    "build_memory_context": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "classify_intent": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "log_observation": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "observe": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "run_plugin": {
+        "description": "Sem descrição",
+        "layer": "core",
+        "tags": [
+            "oraculo"
+        ]
+    },
+    "network_skill": {
+        "description": "Executa comandos básicos de rede como ping",
+        "layer": "plugin",
+        "tags": [
+            "ping",
+            "network",
+            "internet",
+            "diagnostic"
+        ]
+    },
+    "terminal_skill": {
+        "description": "Executa comandos reais de terminal com segurança básica",
+        "layer": "plugin",
+        "tags": [
+            "echo",
+            "cmd",
+            "terminal",
+            "windows",
+            "bash",
+            "powershell"
+        ]
+    }
+}

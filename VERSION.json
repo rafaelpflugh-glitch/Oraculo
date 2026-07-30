@@ -1,0 +1,15 @@
+{
+  "version": "0.1_BASE_STABLE",
+  "status": "stable",
+  "description": "Primeira versão funcional do ORÁCULO com agentes, memória, personalidade, tools e runtime validados",
+  "validated_modules": [
+    "skill_registry",
+    "goal_manager",
+    "memory_intelligence",
+    "personality_engine",
+    "tool_ecosystem",
+    "runtime_core",
+    "supervisor_layer"
+  ],
+  "timestamp": "2026-BASE-SNAPSHOT"
+}

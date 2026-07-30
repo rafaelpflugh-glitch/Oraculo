@@ -1,0 +1,1 @@
+from core.magus.magus_core import magus_core

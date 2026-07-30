@@ -1,0 +1,79 @@
+[
+    {
+        "id": "abda9591-6c7b-44a6-88e8-da5340bacb2b",
+        "task_name": "teste",
+        "status": "finished",
+        "payload": "payload",
+        "created_at": 1780791691.0980942,
+        "started_at": null,
+        "finished_at": 1780791691.0981162,
+        "result": "resultado",
+        "error": null
+    },
+    {
+        "id": "7bdc5686-97fe-4a2e-945a-f2b66c8c4fee",
+        "task_name": "terminal_skill",
+        "status": "finished",
+        "payload": "echo VERITAS",
+        "created_at": 1780791777.360061,
+        "started_at": 1780791778.3601708,
+        "finished_at": 1780791778.3601763,
+        "result": "[SKILL ERROR] terminal_skill não encontrada.",
+        "error": null
+    },
+    {
+        "id": "bcd46fdc-067d-4635-a4c3-d8e82ebde32a",
+        "task_name": "terminal_skill",
+        "status": "finished",
+        "payload": "echo ORACULO",
+        "created_at": 1780791890.5052772,
+        "started_at": 1780791891.4080317,
+        "finished_at": 1780791891.408059,
+        "result": "oraculo",
+        "error": null
+    },
+    {
+        "id": "d4cefb39-80ec-4c82-9b94-bebda2a0c423",
+        "task_name": "terminal_skill",
+        "status": "finished",
+        "payload": "echo A",
+        "created_at": 1780796166.86555,
+        "started_at": 1780796166.8974419,
+        "finished_at": 1780796166.8974547,
+        "result": "a",
+        "error": null
+    },
+    {
+        "id": "3f29884d-5fdb-46f0-b13b-2ea0b7825e89",
+        "task_name": "terminal_skill",
+        "status": "finished",
+        "payload": "echo B",
+        "created_at": 1780796166.8655844,
+        "started_at": 1780796166.8983316,
+        "finished_at": 1780796166.8983362,
+        "result": "b",
+        "error": null
+    },
+    {
+        "id": "725d786f-15a7-4505-b0d8-56ce058ca6dc",
+        "task_name": "terminal_skill",
+        "status": "finished",
+        "payload": "echo C",
+        "created_at": 1780796166.8656092,
+        "started_at": 1780796166.9082408,
+        "finished_at": 1780796166.9082468,
+        "result": "c",
+        "error": null
+    },
+    {
+        "id": "c454b7af-db1f-4772-a74f-4b62144c476c",
+        "task_name": "terminal_skill",
+        "status": "finished",
+        "payload": "echo D",
+        "created_at": 1780796166.86563,
+        "started_at": 1780796166.9147098,
+        "finished_at": 1780796166.9147234,
+        "result": "d",
+        "error": null
+    }
+]

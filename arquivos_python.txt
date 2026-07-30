@@ -1,0 +1,909 @@
+ O volume na unidade C n∆o tem nome.
+ O N£mero de SÇrie do Volume Ç 5C38-B426
+
+ Pasta de c:\ORACULO\core
+
+16/06/2026  12:55    <DIR>          .
+17/06/2026  11:51    <DIR>          ..
+13/06/2026  22:11             1.274 adaptive_router.py
+13/06/2026  22:11             1.112 agent_core.py
+13/06/2026  22:11             5.872 architecture_reflector.py
+13/06/2026  22:11             3.066 architecture_versioning.py
+13/06/2026  22:11               676 async_worker.py
+28/05/2026  22:27                 0 attention.py
+13/06/2026  22:11             1.885 autonomous_engine.py
+13/06/2026  22:11             1.323 auto_feedback.py
+13/06/2026  22:11               949 auto_healer.py
+13/06/2026  22:11             1.572 auto_rewrite_engine.py
+13/06/2026  22:11             1.294 auto_router_DEPRECATED.py
+13/06/2026  22:11             1.453 auto_tuner.py
+13/06/2026  22:11               526 background_tasks.py
+13/06/2026  22:11             1.540 bootstrap.py
+13/06/2026  22:11               241 bootstrap_handlers.py
+13/06/2026  22:11               162 brain.py
+13/06/2026  22:11             2.434 capability_engine.py
+17/06/2026  10:57             4.481 central_loop.py
+11/06/2026  21:31    <DIR>          cognition
+13/06/2026  22:11               880 cognitive_router.py
+17/06/2026  10:53             1.431 consciousness_engine.py
+13/06/2026  22:11               408 context.py
+09/06/2026  19:18                 0 context_c
+13/06/2026  22:11             1.579 context_cache.py
+13/06/2026  22:11             1.435 context_engine.py
+13/06/2026  22:11               893 controller_listener.py
+13/06/2026  22:11             1.824 conversation_memory.py
+13/06/2026  22:11               549 conversation_summary.py
+13/06/2026  22:11               982 curiosity_engine.py
+13/06/2026  22:11               769 decision_engine.py
+13/06/2026  22:11             1.474 decision_log.py
+13/06/2026  22:11               904 decision_optimizer.py
+13/06/2026  22:11             2.099 decision_trace.py
+07/06/2026  01:21    <DIR>          distributed
+13/06/2026  22:11             2.063 distributed_core.py
+13/06/2026  22:11             1.816 episodic_memory.py
+13/06/2026  22:11             2.914 event_bus.py
+13/06/2026  22:11             2.033 evolution_engine.py
+13/06/2026  22:11             1.489 execution_engine.py
+13/06/2026  22:11               960 fast_router.py
+13/06/2026  22:11             1.647 feedback_analyzer.py
+13/06/2026  23:51             4.539 feedback_core.py
+13/06/2026  22:11             1.081 feedback_engine.py
+13/06/2026  22:11             1.132 feedback_loop.py
+15/06/2026  19:30               250 goal_cycle.py
+13/06/2026  22:11             1.604 goal_engine.py
+13/06/2026  22:11             1.036 goal_executor.py
+13/06/2026  22:11             4.959 goal_manager.py
+13/06/2026  22:11               819 goal_planner.py
+16/06/2026  22:58             4.708 governor_layer.py
+30/05/2026  22:38    <DIR>          handlers
+13/06/2026  22:11               690 handler_registry.py
+13/06/2026  22:11             1.535 hermes_builder.py
+13/06/2026  22:11               569 hermes_planner.py
+15/06/2026  19:30               220 identity_cycle.py
+13/06/2026  22:11             3.149 identity_engine.py
+13/06/2026  22:11               390 identity_versioning.py
+13/06/2026  22:11             1.527 intent_auto_applier.py
+13/06/2026  22:11             2.117 intent_engine.py
+13/06/2026  22:11               665 intent_executor.py
+13/06/2026  22:11             1.754 intent_handlers.py
+13/06/2026  22:11             1.317 intent_parser.py
+13/06/2026  22:11             1.435 intent_reflex_engine.py
+13/06/2026  22:11             1.298 job.py
+13/06/2026  22:11               868 job_history.py
+13/06/2026  22:11               579 job_queue.py
+13/06/2026  22:11             1.947 learning_engine.py
+14/06/2026  01:20               437 learning_engine_v3.py
+13/06/2026  22:11             1.034 learning_loop.py
+16/06/2026  23:39    <DIR>          lifecycle
+13/06/2026  22:11             2.913 lifecycle_orchestrator.py
+13/06/2026  22:11             1.788 living_system.py
+13/06/2026  22:11               829 llm.py
+13/06/2026  22:11               139 llm_provider.py
+13/06/2026  22:11             1.105 llm_router.py
+14/06/2026  02:19               946 memory_consolidation_cycle.py
+13/06/2026  22:11             1.434 memory_context.py
+13/06/2026  22:11             1.282 memory_evolution.py
+13/06/2026  22:11             1.776 memory_intelligence.py
+13/06/2026  22:11             1.672 memory_profile.py
+13/06/2026  22:11             1.189 memory_retriever.py
+13/06/2026  22:11             2.710 meta_adaptive_engine.py
+13/06/2026  22:11             1.220 meta_cognition_engine.py
+13/06/2026  22:11             1.254 meta_router.py
+13/06/2026  22:11             1.224 model_cache.py
+13/06/2026  22:11             1.377 model_executor.py
+13/06/2026  22:11             1.078 model_executor_stream.py
+13/06/2026  22:11             1.535 mood_engine.py
+14/06/2026  00:08             1.907 multi_agent_core.py
+13/06/2026  22:11             1.567 narrative_engine.py
+14/06/2026  01:22             1.659 optimizer_engine.py
+13/06/2026  22:11             1.442 oraculo_core.py
+13/06/2026  23:14             2.789 oraculo_loop.py
+13/06/2026  22:11             2.456 orchestrator.py
+13/06/2026  22:11             2.179 performance_controller.py
+15/06/2026  19:31               240 personality_cycle.py
+13/06/2026  22:11             2.097 personality_engine.py
+13/06/2026  22:11               407 personality_evolution.py
+13/06/2026  22:11               654 planner_engine.py
+13/06/2026  22:11               570 plan_parser.py
+13/06/2026  22:11               937 plugin_loader.py
+13/06/2026  22:11             1.992 plugin_manager.py
+13/06/2026  22:11               523 plugin_registry.py
+13/06/2026  22:11               550 plugin_runner.py
+13/06/2026  22:11             2.147 project_engine.py
+07/06/2026  19:47    <DIR>          providers
+13/06/2026  22:11               159 providers.py
+13/06/2026  22:11               187 provider_router_DEPRECATED.py
+13/06/2026  22:11             2.727 provider_stats.py
+15/06/2026  19:40               606 reflection_cycle.py
+13/06/2026  22:11             1.441 reflection_engine.py
+13/06/2026  22:11               466 response_builder.py
+13/06/2026  22:11               978 response_cache.py
+13/06/2026  22:11             1.381 response_memory.py
+13/06/2026  22:11             7.161 router.py
+15/06/2026  20:19             1.964 router_master.py
+13/06/2026  22:11               267 rules.py
+13/06/2026  22:11             2.042 runtime_core.py
+13/06/2026  22:11               311 safe_import.py
+13/06/2026  22:11             1.451 scheduler.py
+16/06/2026  23:08             3.495 self_evolution_controller.py
+14/06/2026  00:08             1.549 self_improvement_loop.py
+13/06/2026  22:11             2.513 self_observer.py
+13/06/2026  22:11             2.268 self_optimizer.py
+13/06/2026  22:11             1.692 self_optimizer_controlled.py
+13/06/2026  22:11               972 self_optimizer_real.py
+13/06/2026  22:11             1.352 self_reflection.py
+13/06/2026  22:11             3.048 self_rewriter.py
+13/06/2026  22:11             1.480 service_controller.py
+13/06/2026  22:11             1.194 skill_creator.py
+13/06/2026  22:11             1.878 skill_designer.py
+13/06/2026  22:11             1.374 skill_evolver.py
+13/06/2026  22:11             1.572 skill_governor.py
+13/06/2026  22:11             1.644 skill_lifecycle.py
+13/06/2026  22:11             1.689 skill_loader.py
+13/06/2026  22:11             1.001 skill_metrics.py
+13/06/2026  22:11               230 skill_registry.py
+13/06/2026  22:11               538 skill_runner.py
+13/06/2026  22:11             1.494 skill_runtime.py
+13/06/2026  22:11             1.632 state_engine.py
+13/06/2026  22:11               449 stealth.py
+13/06/2026  22:11             1.620 stream_executor.py
+13/06/2026  22:11             1.748 supervisor_layer.py
+13/06/2026  23:03             1.044 system_consistency_test.py
+13/06/2026  22:11             2.083 system_evolver.py
+13/06/2026  22:11             1.212 system_identity.py
+13/06/2026  22:11               872 system_runtime.py
+13/06/2026  22:11               311 system_status.py
+13/06/2026  22:11             1.851 system_supervisor.py
+13/06/2026  22:11             1.941 task_engine.py
+13/06/2026  22:11             1.955 task_planner.py
+13/06/2026  22:11             1.492 tool_ecosystem.py
+12/06/2026  23:17    <DIR>          utils
+13/06/2026  22:11             1.151 watchdog.py
+13/06/2026  22:11             1.314 worker.py
+13/06/2026  22:11               848 worker_manager.py
+29/05/2026  01:13                 0 __init__.py
+13/06/2026  18:38    <DIR>          __pycache__
+             151 arquivo(s)        222.902 bytes
+
+ Pasta de c:\ORACULO\core\cognition
+
+11/06/2026  21:31    <DIR>          .
+16/06/2026  12:55    <DIR>          ..
+11/06/2026  21:32                 0 architecture_reflector.py
+               1 arquivo(s)              0 bytes
+
+ Pasta de c:\ORACULO\core\distributed
+
+07/06/2026  01:21    <DIR>          .
+16/06/2026  12:55    <DIR>          ..
+13/06/2026  22:11             1.906 agent_cluster.py
+13/06/2026  22:11             1.495 agent_factory.py
+13/06/2026  22:11             2.180 oraculo_replication.py
+               3 arquivo(s)          5.581 bytes
+
+ Pasta de c:\ORACULO\core\handlers
+
+30/05/2026  22:38    <DIR>          .
+16/06/2026  12:55    <DIR>          ..
+13/06/2026  22:11             1.180 memory_handlers.py
+31/05/2026  14:04    <DIR>          __pycache__
+               1 arquivo(s)          1.180 bytes
+
+ Pasta de c:\ORACULO\core\handlers\__pycache__
+
+31/05/2026  14:04    <DIR>          .
+30/05/2026  22:38    <DIR>          ..
+31/05/2026  14:04             1.496 memory_handlers.cpython-314.opt-1.pyc
+30/05/2026  22:38             1.496 memory_handlers.cpython-314.pyc
+               2 arquivo(s)          2.992 bytes
+
+ Pasta de c:\ORACULO\core\lifecycle
+
+16/06/2026  23:39    <DIR>          .
+16/06/2026  12:55    <DIR>          ..
+14/06/2026  01:39             1.713 dream_manager.py
+14/06/2026  02:50             1.483 episodic_cycle.py
+14/06/2026  02:22             1.289 evolution_cycle.py
+14/06/2026  01:29             1.864 heartbeat.py
+14/06/2026  01:36             2.016 lifecycle_manager.py
+14/06/2026  01:59             1.960 maintenance_cycle.py
+16/06/2026  23:31             2.242 memory_consolidation_cycle.py
+16/06/2026  23:40               736 semantic_cycle.py
+               8 arquivo(s)         13.303 bytes
+
+ Pasta de c:\ORACULO\core\providers
+
+07/06/2026  19:47    <DIR>          .
+16/06/2026  12:55    <DIR>          ..
+13/06/2026  22:11               899 hermes_provider.py
+13/06/2026  22:11               844 qwen_provider.py
+07/06/2026  20:13    <DIR>          __pycache__
+               2 arquivo(s)          1.743 bytes
+
+ Pasta de c:\ORACULO\core\providers\__pycache__
+
+07/06/2026  20:13    <DIR>          .
+07/06/2026  19:47    <DIR>          ..
+07/06/2026  20:13             1.333 hermes_provider.cpython-314.pyc
+07/06/2026  19:55             1.326 qwen_provider.cpython-314.pyc
+               2 arquivo(s)          2.659 bytes
+
+ Pasta de c:\ORACULO\core\utils
+
+12/06/2026  23:17    <DIR>          .
+16/06/2026  12:55    <DIR>          ..
+13/06/2026  22:11             1.443 json_safe.py
+13/06/2026  18:38    <DIR>          __pycache__
+               1 arquivo(s)          1.443 bytes
+
+ Pasta de c:\ORACULO\core\utils\__pycache__
+
+13/06/2026  18:38    <DIR>          .
+12/06/2026  23:17    <DIR>          ..
+13/06/2026  18:38             1.441 json_safe.cpython-314.pyc
+               1 arquivo(s)          1.441 bytes
+
+ Pasta de c:\ORACULO\core\__pycache__
+
+13/06/2026  18:38    <DIR>          .
+16/06/2026  12:55    <DIR>          ..
+07/06/2026  23:42             1.051 agent_core.cpython-314.pyc
+12/06/2026  00:51             4.280 architecture_reflector.cpython-314.pyc
+31/05/2026  14:00               116 attention.cpython-314.pyc
+09/06/2026  00:30             1.773 auto_router.cpython-314.pyc
+06/06/2026  23:53             1.522 bootstrap.cpython-314.pyc
+31/05/2026  14:04               566 bootstrap_handlers.cpython-314.opt-1.pyc
+30/05/2026  22:38               566 bootstrap_handlers.cpython-314.pyc
+31/05/2026  14:04               324 brain.cpython-314.opt-1.pyc
+30/05/2026  22:29               324 brain.cpython-314.pyc
+09/06/2026  13:01             2.675 capability_engine.cpython-314.pyc
+31/05/2026  14:00               432 context.cpython-314.pyc
+12/06/2026  20:56             1.656 context_cache.cpython-314.pyc
+31/05/2026  14:04             1.522 context_engine.cpython-314.opt-1.pyc
+01/06/2026  00:43             1.782 context_engine.cpython-314.pyc
+08/06/2026  22:55             1.388 controller_listener.cpython-314.pyc
+12/06/2026  20:56             2.231 conversation_memory.cpython-314.pyc
+09/06/2026  11:55               962 conversation_summary.cpython-314.pyc
+09/06/2026  23:14             1.491 decision_engine.cpython-314.pyc
+09/06/2026  23:32             1.598 decision_log.cpython-314.pyc
+09/06/2026  00:02             2.777 decision_trace.cpython-314.pyc
+07/06/2026  21:16             1.812 episodic_memory.cpython-314.pyc
+12/06/2026  00:51             2.947 event_bus.cpython-314.pyc
+31/05/2026  14:00             1.033 execution_engine.cpython-314.pyc
+31/05/2026  14:04             1.064 fast_router.cpython-314.opt-1.pyc
+31/05/2026  14:00             1.053 fast_router.cpython-314.pyc
+07/06/2026  23:42             1.993 feedback_loop.cpython-314.pyc
+07/06/2026  22:07             1.465 goal_executor.cpython-314.pyc
+09/06/2026  00:02             5.482 goal_manager.cpython-314.pyc
+07/06/2026  22:03               782 goal_planner.cpython-314.pyc
+31/05/2026  14:04             1.277 handler_registry.cpython-314.opt-1.pyc
+30/05/2026  22:38             1.277 handler_registry.cpython-314.pyc
+09/06/2026  13:52             2.117 hermes_builder.cpython-314.pyc
+07/06/2026  21:57               686 hermes_planner.cpython-314.pyc
+09/06/2026  13:01             3.097 identity_engine.cpython-314.pyc
+12/06/2026  23:17               715 identity_versioning.cpython-314.pyc
+31/05/2026  14:00             1.978 intent_auto_applier.cpython-314.pyc
+31/05/2026  14:04             2.088 intent_engine.cpython-314.opt-1.pyc
+30/05/2026  22:38             2.088 intent_engine.cpython-314.pyc
+31/05/2026  14:00               807 intent_executor.cpython-314.pyc
+31/05/2026  14:04             2.178 intent_handlers.cpython-314.opt-1.pyc
+31/05/2026  14:00             2.167 intent_handlers.cpython-314.pyc
+09/06/2026  23:14             1.029 intent_parser.cpython-314.pyc
+31/05/2026  14:00             1.792 intent_reflex_engine.cpython-314.pyc
+06/06/2026  21:08             2.403 job.cpython-314.pyc
+06/06/2026  21:22             1.637 job_history.cpython-314.pyc
+06/06/2026  21:09             1.051 job_queue.cpython-314.pyc
+31/05/2026  14:04               976 llm.cpython-314.opt-1.pyc
+30/05/2026  22:38               976 llm.cpython-314.pyc
+06/06/2026  23:53             2.732 llm_provider.cpython-314.pyc
+09/06/2026  00:02             1.259 llm_router.cpython-314.pyc
+09/06/2026  00:02             1.341 memory_context.cpython-314.pyc
+07/06/2026  23:42             2.664 memory_intelligence.cpython-314.pyc
+09/06/2026  23:29             1.893 memory_profile.cpython-314.pyc
+06/06/2026  23:53             2.076 memory_retriever.cpython-314.pyc
+07/06/2026  20:31             1.585 model_cache.cpython-314.pyc
+10/06/2026  00:11             1.635 model_executor.cpython-314.pyc
+13/06/2026  18:38             1.998 narrative_engine.cpython-314.pyc
+01/06/2026  00:20             1.453 oraculo_core.cpython-314.pyc
+31/05/2026  14:04             1.298 performance_controller.cpython-314.opt-1.pyc
+31/05/2026  14:00             1.287 performance_controller.cpython-314.pyc
+09/06/2026  11:50             2.238 personality_engine.cpython-314.pyc
+12/06/2026  23:17               738 personality_evolution.cpython-314.pyc
+07/06/2026  22:00               752 plan_parser.cpython-314.pyc
+06/06/2026  20:40             1.440 plugin_loader.cpython-314.pyc
+31/05/2026  14:04             2.470 plugin_manager.cpython-314.opt-1.pyc
+30/05/2026  22:38             2.470 plugin_manager.cpython-314.pyc
+06/06/2026  20:49               697 plugin_registry.cpython-314.pyc
+06/06/2026  20:50               854 plugin_runner.cpython-314.pyc
+09/06/2026  00:30               219 providers.cpython-314.pyc
+07/06/2026  23:42             1.447 provider_router.cpython-314.pyc
+12/06/2026  20:56             2.927 provider_stats.cpython-314.pyc
+13/06/2026  18:38             1.726 reflection_engine.cpython-314.pyc
+31/05/2026  14:04             1.310 response_builder.cpython-314.opt-1.pyc
+01/06/2026  00:20               501 response_builder.cpython-314.pyc
+31/05/2026  14:04             1.576 response_cache.cpython-314.opt-1.pyc
+31/05/2026  14:00             1.565 response_cache.cpython-314.pyc
+31/05/2026  14:04             5.606 router.cpython-314.opt-1.pyc
+01/06/2026  00:20             5.605 router.cpython-314.pyc
+31/05/2026  14:00               386 rules.cpython-314.pyc
+07/06/2026  23:42             2.842 runtime_core.cpython-314.pyc
+12/06/2026  00:51             1.972 scheduler.cpython-314.pyc
+07/06/2026  23:42             2.011 self_adaptive_router.cpython-314.pyc
+07/06/2026  23:42             1.052 self_improvement_loop.cpython-314.pyc
+31/05/2026  14:00             1.958 self_optimizer.cpython-314.pyc
+31/05/2026  14:00             1.143 self_reflection.cpython-314.pyc
+08/06/2026  22:55             2.228 service_controller.cpython-314.pyc
+09/06/2026  23:14             1.724 skill_creator.cpython-314.pyc
+09/06/2026  13:45             2.122 skill_designer.cpython-314.pyc
+09/06/2026  23:14             2.061 skill_governor.cpython-314.pyc
+09/06/2026  13:52             2.218 skill_lifecycle.cpython-314.pyc
+07/06/2026  22:32             1.759 skill_loader.cpython-314.pyc
+07/06/2026  13:26               502 skill_registry.cpython-314.pyc
+07/06/2026  13:26             1.150 skill_runner.cpython-314.pyc
+09/06/2026  23:14             2.088 skill_runtime.cpython-314.pyc
+12/06/2026  23:49             1.769 stream_executor.cpython-314.pyc
+07/06/2026  23:42             1.849 supervisor_layer.cpython-314.pyc
+07/06/2026  23:42             1.873 system_evolver.cpython-314.pyc
+31/05/2026  14:00             1.460 system_identity.cpython-314.pyc
+09/06/2026  23:14               408 system_status.cpython-314.pyc
+07/06/2026  21:46             1.430 task_planner.cpython-314.pyc
+07/06/2026  23:42             2.592 tool_ecosystem.cpython-314.pyc
+07/06/2026  13:26             1.174 worker.cpython-314.pyc
+06/06/2026  22:35             1.074 worker_manager.cpython-314.pyc
+31/05/2026  14:04               126 __init__.cpython-314.opt-1.pyc
+30/05/2026  22:29               126 __init__.cpython-314.pyc
+             105 arquivo(s)        173.465 bytes
+
+ Pasta de c:\ORACULO
+
+13/06/2026  22:11               671 main.py
+13/06/2026  22:11                96 oraculo_shell.py
+15/06/2026  20:08             1.608 run_oraculo.py
+13/06/2026  23:04                 0 self_rewriter_engine.py
+               4 arquivo(s)          2.375 bytes
+
+ Pasta de c:\ORACULO\api
+
+28/05/2026  22:27                 0 server.py
+28/05/2026  22:27                 0 telegram_bot.py
+28/05/2026  22:38                 0 __init__.py
+               3 arquivo(s)              0 bytes
+
+ Pasta de c:\ORACULO\background
+
+13/06/2026  22:11             1.220 background_consciousness.py
+13/06/2026  22:11             2.379 background_consciousness_real.py
+13/06/2026  22:11               420 episodic_indexer.py
+               3 arquivo(s)          4.019 bytes
+
+ Pasta de c:\ORACULO\backup_cleanup\core
+
+28/05/2026  22:27                 0 attention.py
+13/06/2026  22:11               241 bootstrap_handlers.py
+13/06/2026  22:11               162 brain.py
+13/06/2026  22:11               408 context.py
+13/06/2026  22:11             1.181 context_engine.py
+13/06/2026  22:11               806 event_bus.py
+13/06/2026  22:11             1.489 execution_engine.py
+13/06/2026  22:11               960 fast_router.py
+13/06/2026  22:11               690 handler_registry.py
+13/06/2026  22:11             1.527 intent_auto_applier.py
+13/06/2026  22:11             2.117 intent_engine.py
+13/06/2026  22:11               665 intent_executor.py
+13/06/2026  22:11             1.754 intent_handlers.py
+13/06/2026  22:11             1.435 intent_reflex_engine.py
+13/06/2026  22:11               829 llm.py
+13/06/2026  22:11             1.422 oraculo_core.py
+13/06/2026  22:11             6.950 oraculo_core_loop.py
+13/06/2026  22:11             2.179 performance_controller.py
+13/06/2026  22:11             1.992 plugin_manager.py
+13/06/2026  22:11             1.405 response_builder.py
+13/06/2026  22:11               978 response_cache.py
+13/06/2026  22:11             6.862 router.py
+13/06/2026  22:11               267 rules.py
+13/06/2026  22:11             2.475 self_optimizer.py
+13/06/2026  22:11             1.081 self_reflection.py
+13/06/2026  22:11             1.212 system_identity.py
+29/05/2026  01:13                 0 __init__.py
+              27 arquivo(s)         41.087 bytes
+
+ Pasta de c:\ORACULO\backup_cleanup\core\handlers
+
+13/06/2026  22:11             1.180 memory_handlers.py
+               1 arquivo(s)          1.180 bytes
+
+ Pasta de c:\ORACULO\backup_cleanup\hermes
+
+29/05/2026  01:13                 0 executor.py
+29/05/2026  01:13                 0 gateway.py
+13/06/2026  22:11             1.057 intent_parser.py
+13/06/2026  22:11               461 llm_local.py
+13/06/2026  22:11               100 llm_remote.py
+13/06/2026  22:11               747 run_skill.py
+13/06/2026  22:11               103 safe_commands.py
+13/06/2026  22:11             1.747 safe_terminal.py
+28/05/2026  22:27                 0 skills.py
+13/06/2026  22:11             1.302 skill_manager.py
+13/06/2026  22:11             1.820 smart_output.py
+13/06/2026  22:11               532 terminal.py
+13/06/2026  22:11               815 terminal_skill.py
+29/05/2026  01:13                 0 __init__.py
+              14 arquivo(s)          8.684 bytes
+
+ Pasta de c:\ORACULO\backup_cleanup\hermes\learning
+
+13/06/2026  22:11               656 pattern_detector.py
+13/06/2026  22:11             1.515 skill_learner.py
+28/05/2026  22:50                 0 __init__.py
+               3 arquivo(s)          2.171 bytes
+
+ Pasta de c:\ORACULO\backup_cleanup\hermes\skills
+
+13/06/2026  22:11               601 network_skill.py
+13/06/2026  22:11               625 system_skill.py
+28/05/2026  22:43                 0 __init__.py
+               3 arquivo(s)          1.226 bytes
+
+ Pasta de c:\ORACULO\backup_cleanup\memory
+
+13/06/2026  22:11               664 conversation_memory.py
+13/06/2026  22:11             1.084 memory_engine.py
+13/06/2026  22:11                14 memory_manager.py
+29/05/2026  01:13                 0 __init__.py
+               4 arquivo(s)          1.762 bytes
+
+ Pasta de c:\ORACULO\backup_cleanup\memory\agent
+
+13/06/2026  22:11             1.214 agent_memory.py
+13/06/2026  22:11               578 agent_query.py
+13/06/2026  22:11             2.450 auto_skill_discovery.py
+13/06/2026  22:11             1.625 dashboard.py
+13/06/2026  22:11               780 decision_log.py
+29/05/2026  19:01                 0 episodic_memory.py
+13/06/2026  22:11             1.813 intent_classifier.py
+13/06/2026  22:11             2.558 intent_scorer.py
+13/06/2026  22:11               811 long_term.py
+13/06/2026  22:11             2.052 memory_query.py
+13/06/2026  22:11             2.510 memory_router.py
+13/06/2026  22:11             2.398 memory_weight.py
+13/06/2026  22:11               892 observability.py
+29/05/2026  18:40                 0 operational_memory.py
+13/06/2026  22:11             1.075 plugin_system.py
+13/06/2026  22:11             1.473 preference_memory.py
+13/06/2026  22:11             1.390 project_memory.py
+13/06/2026  22:11               926 register_default_skills.py
+13/06/2026  22:11             2.261 semantic_memory.py
+13/06/2026  22:11               886 short_term.py
+13/06/2026  22:11             1.694 skill_registry.py
+              21 arquivo(s)         29.386 bytes
+
+ Pasta de c:\ORACULO\backup_cleanup\memory\agent\learning
+
+13/06/2026  22:11             2.188 intent_tuner.py
+13/06/2026  22:11             3.401 learning_core.py
+13/06/2026  22:11             2.363 memory_consolidation.py
+13/06/2026  22:11               375 pattern_tracker.py
+               4 arquivo(s)          8.327 bytes
+
+ Pasta de c:\ORACULO\backup_plugin_system
+
+13/06/2026  22:11               447 loader.py
+13/06/2026  22:11               857 plugin_loader.py
+               2 arquivo(s)          1.304 bytes
+
+ Pasta de c:\ORACULO\backup_v2
+
+13/06/2026  22:11             1.419 self_adaptive_router.py
+               1 arquivo(s)          1.419 bytes
+
+ Pasta de c:\ORACULO\boot
+
+13/06/2026  22:11               556 autostart.py
+               1 arquivo(s)            556 bytes
+
+ Pasta de c:\ORACULO\config
+
+29/05/2026  01:13                 0 settings.py
+               1 arquivo(s)              0 bytes
+
+ Pasta de c:\ORACULO\core
+
+13/06/2026  22:11             1.274 adaptive_router.py
+13/06/2026  22:11             1.112 agent_core.py
+13/06/2026  22:11             5.872 architecture_reflector.py
+13/06/2026  22:11             3.066 architecture_versioning.py
+13/06/2026  22:11               676 async_worker.py
+28/05/2026  22:27                 0 attention.py
+13/06/2026  22:11             1.885 autonomous_engine.py
+13/06/2026  22:11             1.323 auto_feedback.py
+13/06/2026  22:11               949 auto_healer.py
+13/06/2026  22:11             1.572 auto_rewrite_engine.py
+13/06/2026  22:11             1.294 auto_router_DEPRECATED.py
+13/06/2026  22:11             1.453 auto_tuner.py
+13/06/2026  22:11               526 background_tasks.py
+13/06/2026  22:11             1.540 bootstrap.py
+13/06/2026  22:11               241 bootstrap_handlers.py
+13/06/2026  22:11               162 brain.py
+13/06/2026  22:11             2.434 capability_engine.py
+17/06/2026  10:57             4.481 central_loop.py
+13/06/2026  22:11               880 cognitive_router.py
+17/06/2026  10:53             1.431 consciousness_engine.py
+13/06/2026  22:11               408 context.py
+13/06/2026  22:11             1.579 context_cache.py
+13/06/2026  22:11             1.435 context_engine.py
+13/06/2026  22:11               893 controller_listener.py
+13/06/2026  22:11             1.824 conversation_memory.py
+13/06/2026  22:11               549 conversation_summary.py
+13/06/2026  22:11               982 curiosity_engine.py
+13/06/2026  22:11               769 decision_engine.py
+13/06/2026  22:11             1.474 decision_log.py
+13/06/2026  22:11               904 decision_optimizer.py
+13/06/2026  22:11             2.099 decision_trace.py
+13/06/2026  22:11             2.063 distributed_core.py
+13/06/2026  22:11             1.816 episodic_memory.py
+13/06/2026  22:11             2.914 event_bus.py
+13/06/2026  22:11             2.033 evolution_engine.py
+13/06/2026  22:11             1.489 execution_engine.py
+13/06/2026  22:11               960 fast_router.py
+13/06/2026  22:11             1.647 feedback_analyzer.py
+13/06/2026  23:51             4.539 feedback_core.py
+13/06/2026  22:11             1.081 feedback_engine.py
+13/06/2026  22:11             1.132 feedback_loop.py
+15/06/2026  19:30               250 goal_cycle.py
+13/06/2026  22:11             1.604 goal_engine.py
+13/06/2026  22:11             1.036 goal_executor.py
+13/06/2026  22:11             4.959 goal_manager.py
+13/06/2026  22:11               819 goal_planner.py
+16/06/2026  22:58             4.708 governor_layer.py
+13/06/2026  22:11               690 handler_registry.py
+13/06/2026  22:11             1.535 hermes_builder.py
+13/06/2026  22:11               569 hermes_planner.py
+15/06/2026  19:30               220 identity_cycle.py
+13/06/2026  22:11             3.149 identity_engine.py
+13/06/2026  22:11               390 identity_versioning.py
+13/06/2026  22:11             1.527 intent_auto_applier.py
+13/06/2026  22:11             2.117 intent_engine.py
+13/06/2026  22:11               665 intent_executor.py
+13/06/2026  22:11             1.754 intent_handlers.py
+13/06/2026  22:11             1.317 intent_parser.py
+13/06/2026  22:11             1.435 intent_reflex_engine.py
+13/06/2026  22:11             1.298 job.py
+13/06/2026  22:11               868 job_history.py
+13/06/2026  22:11               579 job_queue.py
+13/06/2026  22:11             1.947 learning_engine.py
+14/06/2026  01:20               437 learning_engine_v3.py
+13/06/2026  22:11             1.034 learning_loop.py
+13/06/2026  22:11             2.913 lifecycle_orchestrator.py
+13/06/2026  22:11             1.788 living_system.py
+13/06/2026  22:11               829 llm.py
+13/06/2026  22:11               139 llm_provider.py
+13/06/2026  22:11             1.105 llm_router.py
+14/06/2026  02:19               946 memory_consolidation_cycle.py
+13/06/2026  22:11             1.434 memory_context.py
+13/06/2026  22:11             1.282 memory_evolution.py
+13/06/2026  22:11             1.776 memory_intelligence.py
+13/06/2026  22:11             1.672 memory_profile.py
+13/06/2026  22:11             1.189 memory_retriever.py
+13/06/2026  22:11             2.710 meta_adaptive_engine.py
+13/06/2026  22:11             1.220 meta_cognition_engine.py
+13/06/2026  22:11             1.254 meta_router.py
+13/06/2026  22:11             1.224 model_cache.py
+13/06/2026  22:11             1.377 model_executor.py
+13/06/2026  22:11             1.078 model_executor_stream.py
+13/06/2026  22:11             1.535 mood_engine.py
+14/06/2026  00:08             1.907 multi_agent_core.py
+13/06/2026  22:11             1.567 narrative_engine.py
+14/06/2026  01:22             1.659 optimizer_engine.py
+13/06/2026  22:11             1.442 oraculo_core.py
+13/06/2026  23:14             2.789 oraculo_loop.py
+13/06/2026  22:11             2.456 orchestrator.py
+13/06/2026  22:11             2.179 performance_controller.py
+15/06/2026  19:31               240 personality_cycle.py
+13/06/2026  22:11             2.097 personality_engine.py
+13/06/2026  22:11               407 personality_evolution.py
+13/06/2026  22:11               654 planner_engine.py
+13/06/2026  22:11               570 plan_parser.py
+13/06/2026  22:11               937 plugin_loader.py
+13/06/2026  22:11             1.992 plugin_manager.py
+13/06/2026  22:11               523 plugin_registry.py
+13/06/2026  22:11               550 plugin_runner.py
+13/06/2026  22:11             2.147 project_engine.py
+13/06/2026  22:11               159 providers.py
+13/06/2026  22:11               187 provider_router_DEPRECATED.py
+13/06/2026  22:11             2.727 provider_stats.py
+15/06/2026  19:40               606 reflection_cycle.py
+13/06/2026  22:11             1.441 reflection_engine.py
+13/06/2026  22:11               466 response_builder.py
+13/06/2026  22:11               978 response_cache.py
+13/06/2026  22:11             1.381 response_memory.py
+13/06/2026  22:11             7.161 router.py
+15/06/2026  20:19             1.964 router_master.py
+13/06/2026  22:11               267 rules.py
+13/06/2026  22:11             2.042 runtime_core.py
+13/06/2026  22:11               311 safe_import.py
+13/06/2026  22:11             1.451 scheduler.py
+16/06/2026  23:08             3.495 self_evolution_controller.py
+14/06/2026  00:08             1.549 self_improvement_loop.py
+13/06/2026  22:11             2.513 self_observer.py
+13/06/2026  22:11             2.268 self_optimizer.py
+13/06/2026  22:11             1.692 self_optimizer_controlled.py
+13/06/2026  22:11               972 self_optimizer_real.py
+13/06/2026  22:11             1.352 self_reflection.py
+13/06/2026  22:11             3.048 self_rewriter.py
+13/06/2026  22:11             1.480 service_controller.py
+13/06/2026  22:11             1.194 skill_creator.py
+13/06/2026  22:11             1.878 skill_designer.py
+13/06/2026  22:11             1.374 skill_evolver.py
+13/06/2026  22:11             1.572 skill_governor.py
+13/06/2026  22:11             1.644 skill_lifecycle.py
+13/06/2026  22:11             1.689 skill_loader.py
+13/06/2026  22:11             1.001 skill_metrics.py
+13/06/2026  22:11               230 skill_registry.py
+13/06/2026  22:11               538 skill_runner.py
+13/06/2026  22:11             1.494 skill_runtime.py
+13/06/2026  22:11             1.632 state_engine.py
+13/06/2026  22:11               449 stealth.py
+13/06/2026  22:11             1.620 stream_executor.py
+13/06/2026  22:11             1.748 supervisor_layer.py
+13/06/2026  23:03             1.044 system_consistency_test.py
+13/06/2026  22:11             2.083 system_evolver.py
+13/06/2026  22:11             1.212 system_identity.py
+13/06/2026  22:11               872 system_runtime.py
+13/06/2026  22:11               311 system_status.py
+13/06/2026  22:11             1.851 system_supervisor.py
+13/06/2026  22:11             1.941 task_engine.py
+13/06/2026  22:11             1.955 task_planner.py
+13/06/2026  22:11             1.492 tool_ecosystem.py
+13/06/2026  22:11             1.151 watchdog.py
+13/06/2026  22:11             1.314 worker.py
+13/06/2026  22:11               848 worker_manager.py
+29/05/2026  01:13                 0 __init__.py
+             150 arquivo(s)        222.902 bytes
+
+ Pasta de c:\ORACULO\core\cognition
+
+11/06/2026  21:32                 0 architecture_reflector.py
+               1 arquivo(s)              0 bytes
+
+ Pasta de c:\ORACULO\core\distributed
+
+13/06/2026  22:11             1.906 agent_cluster.py
+13/06/2026  22:11             1.495 agent_factory.py
+13/06/2026  22:11             2.180 oraculo_replication.py
+               3 arquivo(s)          5.581 bytes
+
+ Pasta de c:\ORACULO\core\handlers
+
+13/06/2026  22:11             1.180 memory_handlers.py
+               1 arquivo(s)          1.180 bytes
+
+ Pasta de c:\ORACULO\core\lifecycle
+
+14/06/2026  01:39             1.713 dream_manager.py
+14/06/2026  02:50             1.483 episodic_cycle.py
+14/06/2026  02:22             1.289 evolution_cycle.py
+14/06/2026  01:29             1.864 heartbeat.py
+14/06/2026  01:36             2.016 lifecycle_manager.py
+14/06/2026  01:59             1.960 maintenance_cycle.py
+16/06/2026  23:31             2.242 memory_consolidation_cycle.py
+16/06/2026  23:40               736 semantic_cycle.py
+               8 arquivo(s)         13.303 bytes
+
+ Pasta de c:\ORACULO\core\providers
+
+13/06/2026  22:11               899 hermes_provider.py
+13/06/2026  22:11               844 qwen_provider.py
+               2 arquivo(s)          1.743 bytes
+
+ Pasta de c:\ORACULO\core\utils
+
+13/06/2026  22:11             1.443 json_safe.py
+               1 arquivo(s)          1.443 bytes
+
+ Pasta de c:\ORACULO\daemon
+
+13/06/2026  22:11             2.675 daemon_main.py
+               1 arquivo(s)          2.675 bytes
+
+ Pasta de c:\ORACULO\dream
+
+13/06/2026  12:58                 0 dream_consolidator.py
+13/06/2026  22:11               592 dream_cycle.py
+13/06/2026  22:11             1.669 memory_consolidator.py
+               3 arquivo(s)          2.261 bytes
+
+ Pasta de c:\ORACULO\hermes
+
+29/05/2026  01:13                 0 executor.py
+29/05/2026  01:13                 0 gateway.py
+13/06/2026  22:11             1.057 intent_parser.py
+13/06/2026  22:11               461 llm_local.py
+13/06/2026  22:11               100 llm_remote.py
+13/06/2026  22:11               747 run_skill.py
+13/06/2026  22:11               103 safe_commands.py
+13/06/2026  22:11             1.747 safe_terminal.py
+28/05/2026  22:27                 0 skills.py
+13/06/2026  22:11             1.302 skill_manager.py
+13/06/2026  22:11             1.820 smart_output.py
+13/06/2026  22:11               532 terminal.py
+13/06/2026  22:11               508 terminal_skill.py
+29/05/2026  01:13                 0 __init__.py
+              14 arquivo(s)          8.377 bytes
+
+ Pasta de c:\ORACULO\hermes\learning
+
+13/06/2026  22:11               656 pattern_detector.py
+13/06/2026  22:11             1.515 skill_learner.py
+28/05/2026  22:50                 0 __init__.py
+               3 arquivo(s)          2.171 bytes
+
+ Pasta de c:\ORACULO\hermes\skills
+
+13/06/2026  22:11               601 network_skill.py
+13/06/2026  22:11               625 system_skill.py
+28/05/2026  22:43                 0 __init__.py
+               3 arquivo(s)          1.226 bytes
+
+ Pasta de c:\ORACULO\integrations
+
+13/06/2026  22:11             1.019 hermes_adapter.py
+29/05/2026  01:13                 0 __init__.py
+               2 arquivo(s)          1.019 bytes
+
+ Pasta de c:\ORACULO\memory
+
+13/06/2026  22:11             1.033 auto_episode_detector.py
+13/06/2026  22:11               664 conversation_memory.py
+14/06/2026  12:11             1.407 episodic_memory.py
+13/06/2026  22:11               571 episodic_search_engine.py
+13/06/2026  22:11             1.084 memory_engine.py
+13/06/2026  22:11             1.276 memory_importer.py
+13/06/2026  22:11                14 memory_manager.py
+13/06/2026  22:11               643 memory_search_engine.py
+16/06/2026  23:29             1.546 semantic_memory.py
+29/05/2026  01:13                 0 __init__.py
+              10 arquivo(s)          8.238 bytes
+
+ Pasta de c:\ORACULO\memory\agent
+
+13/06/2026  22:11             1.214 agent_memory.py
+13/06/2026  22:11               578 agent_query.py
+13/06/2026  22:11             2.450 auto_skill_discovery.py
+13/06/2026  22:11             1.625 dashboard.py
+13/06/2026  22:11               780 decision_log.py
+29/05/2026  19:01                 0 episodic_memory.py
+13/06/2026  22:11             1.813 intent_classifier.py
+13/06/2026  22:11             2.558 intent_scorer.py
+13/06/2026  22:11             1.445 long_term.py
+13/06/2026  22:11               507 memory_cleaner.py
+13/06/2026  22:11               975 memory_cluster.py
+13/06/2026  22:11               697 memory_daemon.py
+13/06/2026  22:11             1.138 memory_migration.py
+13/06/2026  22:11               594 memory_organizer.py
+13/06/2026  22:11               617 memory_policy.py
+13/06/2026  22:11             2.052 memory_query.py
+13/06/2026  22:11             2.510 memory_router.py
+13/06/2026  22:11               845 memory_store.py
+13/06/2026  22:11             1.458 memory_weight.py
+13/06/2026  22:11               979 observability.py
+29/05/2026  18:40                 0 operational_memory.py
+13/06/2026  22:11             1.075 plugin_system.py
+13/06/2026  22:11             1.473 preference_memory.py
+13/06/2026  22:11             1.390 project_memory.py
+13/06/2026  22:11               926 register_default_skills.py
+13/06/2026  22:11             1.653 semantic_memory.py
+13/06/2026  22:11             1.076 short_term.py
+13/06/2026  22:11             1.694 skill_registry.py
+              28 arquivo(s)         34.122 bytes
+
+ Pasta de c:\ORACULO\memory\agent\learning
+
+13/06/2026  22:11             2.188 intent_tuner.py
+13/06/2026  22:11             3.401 learning_core.py
+13/06/2026  22:11             2.363 memory_consolidation.py
+13/06/2026  22:11             1.130 pattern_tracker.py
+               4 arquivo(s)          9.082 bytes
+
+ Pasta de c:\ORACULO\plugins
+
+13/06/2026  22:11               242 base_plugin.py
+13/06/2026  22:11               266 clock_plugin.py
+13/06/2026  22:11               401 hermes_plugin.py
+13/06/2026  22:11               447 loader.py
+13/06/2026  22:11                 3 network_plugin.py
+13/06/2026  22:11               301 terminal_plugin.py
+               6 arquivo(s)          1.660 bytes
+
+ Pasta de c:\ORACULO\plugins\core
+
+13/06/2026  22:11               125 plugin.py
+               1 arquivo(s)            125 bytes
+
+ Pasta de c:\ORACULO\plugins\registry
+
+13/06/2026  22:11               344 skill_registry.py
+               1 arquivo(s)            344 bytes
+
+ Pasta de c:\ORACULO\plugins\skills\echo
+
+13/06/2026  22:11               150 echo.py
+               1 arquivo(s)            150 bytes
+
+ Pasta de c:\ORACULO\plugins\system
+
+13/06/2026  22:11               858 bootstrap.py
+               1 arquivo(s)            858 bytes
+
+ Pasta de c:\ORACULO\runtime
+
+13/06/2026  22:11             1.844 brain_dashboard.py
+13/06/2026  22:11               413 dashboard.py
+13/06/2026  22:11             1.066 run.py
+29/05/2026  01:13                 0 __init__.py
+               4 arquivo(s)          3.323 bytes
+
+ Pasta de c:\ORACULO\shell
+
+13/06/2026  22:11               891 async_think_engine.py
+13/06/2026  22:11             2.374 command_parser.py
+13/06/2026  22:11               627 command_registry.py
+13/06/2026  22:11             3.566 natural_shell.py
+13/06/2026  22:11             4.785 oraculo_os.py
+13/06/2026  22:11               692 shell_commands.py
+13/06/2026  22:11             3.086 shell_runtime.py
+17/06/2026  11:17             4.676 think_engine.py
+08/06/2026  23:30                 0 __init__.py
+               9 arquivo(s)         20.697 bytes
+
+ Pasta de c:\ORACULO\skills
+
+13/06/2026  22:11               697 base_contract.py
+13/06/2026  22:11               362 ler_temperatura_do_esp32_via_s_skill.py
+13/06/2026  22:11               359 ler_temperatura_esp32_via_seri_skill.py
+13/06/2026  22:11               875 network_skill.py
+13/06/2026  22:11               637 terminal_skill.py
+07/06/2026  22:13                 0 __init__.py
+               6 arquivo(s)          2.930 bytes
+
+ Pasta de c:\ORACULO\tests
+
+01/06/2026  00:18                 0 test_core.py
+01/06/2026  00:18                 0 test_hermes.py
+13/06/2026  22:11             2.409 test_oraculo_router.py
+01/06/2026  00:18                 0 test_performance.py
+01/06/2026  00:18                 0 test_plugins.py
+01/06/2026  00:18                 0 test_router.py
+               6 arquivo(s)          2.409 bytes
+
+ Pasta de c:\ORACULO\tools
+
+28/05/2026  22:27                 0 automation.py
+13/06/2026  22:11               733 install_autostart.py
+28/05/2026  22:27                 0 network_tools.py
+13/06/2026  22:11               680 system_check.py
+28/05/2026  22:27                 0 system_tools.py
+28/05/2026  22:38                 0 __init__.py
+               6 arquivo(s)          1.413 bytes
+
+ Pasta de c:\ORACULO\ui
+
+17/06/2026  00:27             6.425 dashboard.py
+13/06/2026  22:11             1.576 hotkeys.py
+               2 arquivo(s)          8.001 bytes
+
+ Pasta de c:\ORACULO\ui\panels
+
+16/06/2026  11:47               809 episodic_panel.py
+17/06/2026  10:42             1.103 evolution_panel.py
+16/06/2026  11:41               716 goals_panel.py
+16/06/2026  11:41               984 health_panel.py
+16/06/2026  11:47               831 heartbeat_panel.py
+16/06/2026  11:47               951 identity_panel.py
+16/06/2026  11:47               984 personality_panel.py
+16/06/2026  11:47               904 reflection_panel.py
+17/06/2026  10:41               749 semantic_panel.py
+               9 arquivo(s)          8.031 bytes
+
+     Total de Arquivos na Lista:
+             378 arquivo(s)        468.760 bytes
+               0 pasta(s)    6.090.780.672 bytes dispon°veis
