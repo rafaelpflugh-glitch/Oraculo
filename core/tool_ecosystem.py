@@ -126,4 +126,33 @@ class ToolEcosystem:
         }
 
 
+# =====================================================
+# INSTÂNCIA GLOBAL
+# =====================================================
+
 tool_ecosystem = ToolEcosystem()
+
+
+# =====================================================
+# API DE COMPATIBILIDADE (GENESIS)
+# =====================================================
+
+def execute_tool(tool_name, args=None):
+    return tool_ecosystem.execute(tool_name, args)
+
+
+def resolve_tools(intent=None, skill=None, context=None, **kwargs):
+    return tool_ecosystem.resolve_tools(
+        intent=intent,
+        skill=skill,
+        context=context,
+        **kwargs
+    )
+
+
+def system_status():
+    return tool_ecosystem.system_status()
+
+
+def filesystem(path="."):
+    return tool_ecosystem.filesystem(path)

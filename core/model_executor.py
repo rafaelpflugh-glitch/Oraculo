@@ -4,36 +4,68 @@ import requests
 from core.provider_stats import register_provider_call
 
 
-# =========================
-# MAPEAMENTO DOS MODELOS
-# =========================
+
+# =====================================================
+# ORÁCULO GENESIS
+# MAPA OFICIAL DE MODELOS
+# =====================================================
+
 MODEL_MAP = {
 
-    "qwen": "qwen3:8b",
 
-    "hermes": "hermes3:latest"
+    "hermes":
+        "hermes3:latest",
+
+
+    "hermes3:latest":
+        "hermes3:latest",
+
+
+    "qwen":
+        "qwen2.5:7b",
+
+
+    "qwen2.5:7b":
+        "qwen2.5:7b",
+
+
+    "llama":
+        "llama3.1:latest",
+
+
+    "llama3.1:latest":
+        "llama3.1:latest"
 
 }
 
 
-# =========================
-# MODEL EXECUTOR
-# =========================
+
+# =====================================================
+# EXECUTOR
+# =====================================================
+
 def execute_model(provider: str, prompt: str):
+
 
     start = time.time()
 
+
     success = True
+
+
 
     model_name = MODEL_MAP.get(
 
         provider,
 
-        "qwen3:8b"
+        "hermes3:latest"
 
     )
 
+
+
     try:
+
 
         response = requests.post(
 
@@ -53,9 +85,12 @@ def execute_model(provider: str, prompt: str):
 
         )
 
+
         response.raise_for_status()
 
+
         data = response.json()
+
 
         result = data.get(
 
@@ -65,9 +100,13 @@ def execute_model(provider: str, prompt: str):
 
         )
 
+
+
     except Exception as e:
 
+
         success = False
+
 
         result = (
 
@@ -75,7 +114,11 @@ def execute_model(provider: str, prompt: str):
 
         )
 
+
+
     elapsed = time.time() - start
+
+
 
     try:
 
@@ -89,8 +132,11 @@ def execute_model(provider: str, prompt: str):
 
         )
 
+
     except Exception:
 
         pass
+
+
 
     return result
