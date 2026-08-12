@@ -6,9 +6,9 @@
     "quality_score": 12
   },
   "hermes3:latest": {
-    "calls": 28,
+    "calls": 54,
     "errors": 0,
-    "total_time": 189.1015350818634,
-    "quality_score": 28
+    "total_time": 372.7460997104645,
+    "quality_score": 54
   }
 }
