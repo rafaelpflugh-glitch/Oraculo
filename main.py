@@ -1,51 +1,99 @@
 from core.runtime_core import start_runtime
-import threading
-import time
 
 
-# =========================
-# ORÁCULO CLI GENESIS
-# =========================
+# =====================================================
+# ORÁCULO CLI
+#
+# Interface de terminal do ORÁCULO.
+#
+# Fluxo:
+#
+# usuário
+#   ↓
+# main.py
+#   ↓
+# runtime
+#   ↓
+# router
+#   ↓
+# resposta
+#
+# A interface não conhece modelos, memória,
+# Hermes ou skills.
+# Essas responsabilidades pertencem ao núcleo.
+# =====================================================
+
 
 def main():
 
     runtime = start_runtime()
 
-    # inicia o sistema vivo em background
-    runtime_thread = threading.Thread(
-        target=runtime.run,
-        daemon=True
-    )
-
-    runtime_thread.start()
-
-
-    print("\n[ORÁCULO INICIADO]")
-    print("Digite comandos (ou 'exit'):\n")
-
+    print()
+    print("[ORACULO INICIADO]")
+    print("Digite comandos (ou 'exit' para sair).")
+    print()
 
     while True:
 
-        user_input = input(">>> ")
+        try:
 
+            user_input = input(">>> ")
 
-        if user_input.lower() in [
+        except (KeyboardInterrupt, EOFError):
+
+            print()
+            print("[ORACULO ENCERRANDO]")
+
+            runtime.stop()
+
+            break
+
+        user_input = user_input.strip()
+
+        # =================================================
+        # IGNORA ENTRADA VAZIA
+        # =================================================
+
+        if not user_input:
+
+            continue
+
+        # =================================================
+        # ENCERRAMENTO
+        # =================================================
+
+        if user_input.lower() in {
             "exit",
             "quit",
             "sair"
-        ]:
+        }:
 
-            print("[ORÁCULO ENCERRANDO]")
+            print("[ORACULO ENCERRANDO]")
 
-            runtime.running = False
+            runtime.stop()
+
             break
 
+        # =================================================
+        # PROCESSAMENTO
+        #
+        # Nesta primeira versão não precisamos de uma
+        # thread separada. Queremos confiabilidade antes
+        # de paralelismo.
+        # =================================================
 
-        runtime.add_event(user_input)
+        result = runtime.process_event(user_input)
 
-        # aguarda processamento
-        time.sleep(1)
+        # =================================================
+        # EXIBIÇÃO
+        # =================================================
 
+        runtime.display_result(result)
+
+
+# =====================================================
+# ENTRY POINT
+# =====================================================
 
 if __name__ == "__main__":
 

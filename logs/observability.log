@@ -3,3 +3,45 @@
 2026-05-31T14:04:26.275709 | OBS | decision_error | ooi
 2026-06-01T00:24:16.742842 | DECISION | llm_fallback | quem é você?
 2026-06-01T00:24:16.743562 | OBS | llm_fallback | quem é você?
+2026-08-12T21:22:09.138214 | DECISION | decision_error | tem alguem ai?
+2026-08-12T21:22:09.138849 | OBS | decision_error | tem alguem ai?
+2026-08-12T21:22:30.972023 | DECISION | llm_fallback | tem alguem ai?
+2026-08-12T21:22:30.972693 | OBS | llm_fallback | tem alguem ai?
+2026-08-12T22:03:33.509997 | DECISION | decision_error | quem eh voce?
+2026-08-12T22:03:33.510590 | OBS | decision_error | quem eh voce?
+2026-08-12T22:03:54.431730 | DECISION | llm_fallback | quem eh voce?
+2026-08-12T22:03:54.432168 | OBS | llm_fallback | quem eh voce?
+2026-08-12T22:04:08.048090 | DECISION | decision_error | o que voce consegue fazer?
+2026-08-12T22:04:08.048627 | OBS | decision_error | o que voce consegue fazer?
+2026-08-12T22:04:22.148510 | DECISION | llm_fallback | o que voce consegue fazer?
+2026-08-12T22:04:22.148861 | OBS | llm_fallback | o que voce consegue fazer?
+2026-08-12T22:04:42.325159 | DECISION | decision_error | voce entende de codigos python e programacao?
+2026-08-12T22:04:42.325656 | OBS | decision_error | voce entende de codigos python e programacao?
+2026-08-12T22:04:50.998647 | DECISION | llm_fallback | voce entende de codigos python e programacao?
+2026-08-12T22:04:50.998979 | OBS | llm_fallback | voce entende de codigos python e programacao?
+2026-08-12T22:05:02.554273 | DECISION | decision_error | voce sabe algo sobre o magus technomancer?
+2026-08-12T22:05:02.554706 | OBS | decision_error | voce sabe algo sobre o magus technomancer?
+2026-08-12T22:05:11.116863 | DECISION | llm_fallback | voce sabe algo sobre o magus technomancer?
+2026-08-12T22:05:11.117222 | OBS | llm_fallback | voce sabe algo sobre o magus technomancer?
+2026-08-12T22:05:44.503728 | DECISION | decision_error | voce eh o oraculo?
+2026-08-12T22:05:44.504228 | OBS | decision_error | voce eh o oraculo?
+2026-08-12T22:05:51.680562 | DECISION | llm_fallback | voce eh o oraculo?
+2026-08-12T22:05:51.680970 | OBS | llm_fallback | voce eh o oraculo?
+2026-08-12T22:07:32.235078 | DECISION | decision_error | cd C:\ORACULO
+2026-08-12T22:07:32.235497 | OBS | decision_error | cd C:\ORACULO
+2026-08-12T22:07:39.166660 | DECISION | llm_fallback | cd C:\ORACULO
+2026-08-12T22:07:39.166997 | OBS | llm_fallback | cd C:\ORACULO
+2026-08-12T22:07:39.169606 | DECISION | decision_error | git status
+2026-08-12T22:07:39.169944 | OBS | decision_error | git status
+2026-08-12T22:07:53.146947 | DECISION | llm_fallback | git status
+2026-08-12T22:07:53.147302 | OBS | llm_fallback | git status
+2026-08-12T22:07:53.149202 | DECISION | decision_error | git add .
+2026-08-12T22:07:53.149605 | OBS | decision_error | git add .
+2026-08-12T22:08:06.534293 | DECISION | llm_fallback | git add .
+2026-08-12T22:08:06.534726 | OBS | llm_fallback | git add .
+2026-08-12T22:08:06.536581 | DECISION | decision_error | git commit -m "checkpoint: primeiro runtime funcional"
+2026-08-12T22:08:06.536910 | OBS | decision_error | git commit -m "checkpoint: primeiro runtime funcional"
+2026-08-12T22:08:16.793775 | DECISION | llm_fallback | git commit -m "checkpoint: primeiro runtime funcional"
+2026-08-12T22:08:16.794164 | OBS | llm_fallback | git commit -m "checkpoint: primeiro runtime funcional"
+2026-08-12T22:08:16.796294 | DECISION | decision_error | git branch
+2026-08-12T22:08:16.796654 | OBS | decision_error | git branch

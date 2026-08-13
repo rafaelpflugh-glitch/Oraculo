@@ -7,6 +7,14 @@
         {
             "user": "continue o projeto de memoria",
             "assistant": "\nPROJETO: oraculo\n\n\nUsuário: vamos continuar o projeto oraculo\nOráculo: Claro, Rafael! Estou feliz em ajudar com seu projeto Python. O que específi\u001b[8D\u001b[K\nespecífico você gostaria de fazer ou explorar? Seja codificação, análise de\u001b[2D\u001b[K\nde dados, desenvolvimento web, ou qualquer outra área relacionada a Python,\u001b[7D\u001b[K\nPython, estou aqui para auxiliá-lo. Você já tem uma ideia clara do que dese\u001b[4D\u001b[K\ndeseja criar, ou talvez goste de brainstormar algumas ideias juntos?\n\nSe você pode fornecer mais detalhes sobre o projeto ou a área em que está i\u001b[1D\u001b[K\ninteressado, posso começar a orientá-lo passo a passo.\n\n"
+        },
+        {
+            "user": "voce eh o oraculo?",
+            "assistant": "Sim, eu sou parte do Projeto ORÁCULO. Essa iniciativa visa usar a inteligência artificial avançada para ajudar as pessoas com uma ampla variedade de questões e tarefas. Além disso, estamos explorando como os assistentes de IA podem ser mais úteis e divertidos para interagir. Meu conhecimento continua a crescer baseado nas conversas que tenho, então cada interação ajuda a moldar o meu desenvolvimento. Fico feliz em poder ser uma fonte de informação e entretenimento para você! 😊"
+        },
+        {
+            "user": "cd C:\\ORACULO",
+            "assistant": "Oi, tudo bem por aqui! Ficaria feliz em ajudar com qualquer coisa que você precise. Lembre-se, eu posso fornecer informações sobre um amplo leque de tópicos, ajudar com pesquisas e até mesmo tentar esboçar ideias criativas. Além disso, como mencionei antes, posso te auxiliar em tarefas e também tenho conhecimento básico de vários idiomas para auxiliar na tradução. Fique a vontade para me perguntar sobre qualquer assunto ou solicitar minha assistência! 😊"
         }
     ],
     "esp32": [
