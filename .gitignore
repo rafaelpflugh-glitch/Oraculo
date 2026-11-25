@@ -34,7 +34,14 @@ Thumbs.db
 # Temporários
 temp_*
 *.tmp
+patch_*.py
+fix*.py
+magus_screen_capture.png
+magus_vision.png
+*.mp3
+*.wav
 
 # Backups locais
 backups/
 backup_*
+*_backup.py

@@ -88,3 +88,23 @@ def get_last_episode():
         return episodes[-1]
 
     return None
+
+
+# =========================
+# MANAGER / EXPORT FOR CORE
+# =========================
+class EpisodicMemoryManager:
+    def load(self):
+        return load_episodes()
+
+    def save(self, data):
+        return save_episodes(data)
+
+    def add(self, text):
+        return add_episode(text)
+
+    def get_last(self):
+        return get_last_episode()
+
+# Instância exportada para satisfazer os imports do core
+episodic_memory = EpisodicMemoryManager()

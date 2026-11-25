@@ -1,737 +1,855 @@
 Listagem de caminhos de pasta
-O número de série do volume é 00000013 5C38:B426
+O número de série do volume é 5C38-B426
 C:.
-¦   estrutura_oraculo.txt
-¦   for
-¦   iniciar_oraculo.bat
-¦   main.py
-¦   oraculo_shell.py
-¦   próximo
-¦   run_oraculo.py
-¦   VERSION.json
-¦   
+|   .gitignore
+|   arquivos_python.txt
+|   context_builder.py
+|   conversation_engine.py
+|   dir
+|   estrutura.txt
+|   estrutura_oraculo.txt
+|   for
+|   goal_planner_engine.py
+|   iniciar_oraculo.bat
+|   main.py
+|   oraculo_shell.py
+|   oraculo_snapshot.txt
+|   próximo
+|   python
+|   run_oraculo.py
+|   self_rewriter_engine.py
+|   snapshot_oraculo.txt
+|   tatus --short
+|   temp_agent_executor.txt
+|   temp_consciousness.txt
+|   temp_ecosystem.txt
+|   temp_governance.txt
+|   temp_memory_engine.txt
+|   temp_oraculo_brain.txt
+|   temp_tool_router.txt
+|   type
+|   VERSION.json
+|   
++---agents
+|       agent_registry.py
+|       living_multi_agent.py
+|       multi_agent_system.py
+|       planner_agent.py
+|       
 +---api
-¦       server.py
-¦       telegram_bot.py
-¦       __init__.py
-¦       
+|       server.py
+|       telegram_bot.py
+|       __init__.py
+|       
++---background
+|       background_consciousness.py
+|       background_consciousness_real.py
+|       episodic_indexer.py
+|       
++---backups
 +---backup_arquitetura
-¦       registry.py.bak
-¦       
+|       registry.py.bak
+|       
 +---backup_cleanup
-¦   +---core
-¦   ¦   ¦   attention.py
-¦   ¦   ¦   bootstrap_handlers.py
-¦   ¦   ¦   brain.py
-¦   ¦   ¦   context.py
-¦   ¦   ¦   context_engine.py
-¦   ¦   ¦   event_bus.py
-¦   ¦   ¦   execution_engine.py
-¦   ¦   ¦   fast_router.py
-¦   ¦   ¦   handler_registry.py
-¦   ¦   ¦   intent_auto_applier.py
-¦   ¦   ¦   intent_engine.py
-¦   ¦   ¦   intent_executor.py
-¦   ¦   ¦   intent_handlers.py
-¦   ¦   ¦   intent_reflex_engine.py
-¦   ¦   ¦   llm.py
-¦   ¦   ¦   oraculo_core.py
-¦   ¦   ¦   oraculo_core_loop.py
-¦   ¦   ¦   performance_controller.py
-¦   ¦   ¦   plugin_manager.py
-¦   ¦   ¦   response_builder.py
-¦   ¦   ¦   response_cache.py
-¦   ¦   ¦   router.py
-¦   ¦   ¦   rules.py
-¦   ¦   ¦   self_optimizer.py
-¦   ¦   ¦   self_reflection.py
-¦   ¦   ¦   system_identity.py
-¦   ¦   ¦   __init__.py
-¦   ¦   ¦   
-¦   ¦   +---handlers
-¦   ¦   ¦   ¦   memory_handlers.py
-¦   ¦   ¦   ¦   
-¦   ¦   ¦   +---__pycache__
-¦   ¦   ¦           memory_handlers.cpython-314.pyc
-¦   ¦   ¦           
-¦   ¦   +---__pycache__
-¦   ¦           bootstrap_handlers.cpython-314.pyc
-¦   ¦           brain.cpython-314.pyc
-¦   ¦           context_engine.cpython-314.pyc
-¦   ¦           handler_registry.cpython-314.pyc
-¦   ¦           intent_engine.cpython-314.pyc
-¦   ¦           llm.cpython-314.pyc
-¦   ¦           plugin_manager.cpython-314.pyc
-¦   ¦           router.cpython-314.pyc
-¦   ¦           __init__.cpython-314.pyc
-¦   ¦           
-¦   +---hermes
-¦   ¦   ¦   .run_skill.py.swp
-¦   ¦   ¦   executor.py
-¦   ¦   ¦   gateway.py
-¦   ¦   ¦   intent_parser.py
-¦   ¦   ¦   llm_local.py
-¦   ¦   ¦   llm_remote.py
-¦   ¦   ¦   run_skill.py
-¦   ¦   ¦   safe_commands.py
-¦   ¦   ¦   safe_terminal.py
-¦   ¦   ¦   skills.py
-¦   ¦   ¦   skill_manager.py
-¦   ¦   ¦   smart_output.py
-¦   ¦   ¦   terminal.py
-¦   ¦   ¦   terminal_skill.py
-¦   ¦   ¦   __init__.py
-¦   ¦   ¦   
-¦   ¦   +---learning
-¦   ¦   ¦       pattern_detector.py
-¦   ¦   ¦       skill_learner.py
-¦   ¦   ¦       skill_memory.json
-¦   ¦   ¦       __init__.py
-¦   ¦   ¦       
-¦   ¦   +---skills
-¦   ¦           network_skill.py
-¦   ¦           system_skill.py
-¦   ¦           __init__.py
-¦   ¦           
-¦   +---memory
-¦       ¦   conversation_memory.py
-¦       ¦   history.json
-¦       ¦   memories.json
-¦       ¦   memory.json
-¦       ¦   memory_engine.py
-¦       ¦   memory_manager.py
-¦       ¦   personality.json
-¦       ¦   user_memory.json
-¦       ¦   __init__.py
-¦       ¦   
-¦       +---agent
-¦       ¦   ¦   agent_memory.json
-¦       ¦   ¦   agent_memory.py
-¦       ¦   ¦   agent_query.py
-¦       ¦   ¦   auto_skill_discovery.py
-¦       ¦   ¦   dashboard.py
-¦       ¦   ¦   decision_log.json
-¦       ¦   ¦   decision_log.py
-¦       ¦   ¦   episodic_memory.json
-¦       ¦   ¦   episodic_memory.py
-¦       ¦   ¦   intent_classifier.py
-¦       ¦   ¦   intent_scorer.py
-¦       ¦   ¦   long_term.py
-¦       ¦   ¦   memory_query.py
-¦       ¦   ¦   memory_router.py
-¦       ¦   ¦   memory_store.json
-¦       ¦   ¦   memory_weight.py
-¦       ¦   ¦   observability.py
-¦       ¦   ¦   operational_memory.py
-¦       ¦   ¦   plugin_system.py
-¦       ¦   ¦   preference_memory.json
-¦       ¦   ¦   preference_memory.py
-¦       ¦   ¦   project_memory.json
-¦       ¦   ¦   project_memory.py
-¦       ¦   ¦   register_default_skills.py
-¦       ¦   ¦   semantic_memory.json
-¦       ¦   ¦   semantic_memory.py
-¦       ¦   ¦   short_term.py
-¦       ¦   ¦   skill_registry.json
-¦       ¦   ¦   skill_registry.py
-¦       ¦   ¦   
-¦       ¦   +---learning
-¦       ¦   ¦   ¦   intent_tuner.py
-¦       ¦   ¦   ¦   learning_core.py
-¦       ¦   ¦   ¦   memory_consolidation.py
-¦       ¦   ¦   ¦   pattern_tracker.py
-¦       ¦   ¦   ¦   
-¦       ¦   ¦   +---__pycache__
-¦       ¦   ¦           pattern_tracker.cpython-314.pyc
-¦       ¦   ¦           
-¦       ¦   +---semantic
-¦       ¦   +---__pycache__
-¦       ¦           agent_memory.cpython-314.pyc
-¦       ¦           agent_query.cpython-314.pyc
-¦       ¦           auto_skill_discovery.cpython-314.pyc
-¦       ¦           decision_log.cpython-314.pyc
-¦       ¦           long_term.cpython-314.pyc
-¦       ¦           memory_query.cpython-314.pyc
-¦       ¦           memory_router.cpython-314.pyc
-¦       ¦           observability.cpython-314.pyc
-¦       ¦           preference_memory.cpython-314.pyc
-¦       ¦           project_memory.cpython-314.pyc
-¦       ¦           semantic_memory.cpython-314.pyc
-¦       ¦           short_term.cpython-314.pyc
-¦       ¦           skill_registry.cpython-314.pyc
-¦       ¦           
-¦       +---__pycache__
-¦               __init__.cpython-314.pyc
-¦               
+|   +---core
+|   |   |   attention.py
+|   |   |   bootstrap_handlers.py
+|   |   |   brain.py
+|   |   |   context.py
+|   |   |   context_engine.py
+|   |   |   event_bus.py
+|   |   |   execution_engine.py
+|   |   |   fast_router.py
+|   |   |   handler_registry.py
+|   |   |   intent_auto_applier.py
+|   |   |   intent_engine.py
+|   |   |   intent_executor.py
+|   |   |   intent_handlers.py
+|   |   |   intent_reflex_engine.py
+|   |   |   llm.py
+|   |   |   oraculo_core.py
+|   |   |   oraculo_core_loop.py
+|   |   |   performance_controller.py
+|   |   |   plugin_manager.py
+|   |   |   response_builder.py
+|   |   |   response_cache.py
+|   |   |   router.py
+|   |   |   rules.py
+|   |   |   self_optimizer.py
+|   |   |   self_reflection.py
+|   |   |   system_identity.py
+|   |   |   __init__.py
+|   |   |   
+|   |   \---handlers
+|   |           memory_handlers.py
+|   |           
+|   +---hermes
+|   |   |   .run_skill.py.swp
+|   |   |   executor.py
+|   |   |   gateway.py
+|   |   |   intent_parser.py
+|   |   |   llm_local.py
+|   |   |   llm_remote.py
+|   |   |   run_skill.py
+|   |   |   safe_commands.py
+|   |   |   safe_terminal.py
+|   |   |   skills.py
+|   |   |   skill_manager.py
+|   |   |   smart_output.py
+|   |   |   terminal.py
+|   |   |   terminal_skill.py
+|   |   |   __init__.py
+|   |   |   
+|   |   +---learning
+|   |   |       pattern_detector.py
+|   |   |       skill_learner.py
+|   |   |       skill_memory.json
+|   |   |       __init__.py
+|   |   |       
+|   |   \---skills
+|   |           network_skill.py
+|   |           system_skill.py
+|   |           __init__.py
+|   |           
+|   \---memory
+|       |   conversation_memory.py
+|       |   history.json
+|       |   memories.json
+|       |   memory.json
+|       |   memory_engine.py
+|       |   memory_manager.py
+|       |   personality.json
+|       |   user_memory.json
+|       |   __init__.py
+|       |   
+|       \---agent
+|           |   agent_memory.json
+|           |   agent_memory.py
+|           |   agent_query.py
+|           |   auto_skill_discovery.py
+|           |   dashboard.py
+|           |   decision_log.json
+|           |   decision_log.py
+|           |   episodic_memory.json
+|           |   episodic_memory.py
+|           |   intent_classifier.py
+|           |   intent_scorer.py
+|           |   long_term.py
+|           |   memory_query.py
+|           |   memory_router.py
+|           |   memory_store.json
+|           |   memory_weight.py
+|           |   observability.py
+|           |   operational_memory.py
+|           |   plugin_system.py
+|           |   preference_memory.json
+|           |   preference_memory.py
+|           |   project_memory.json
+|           |   project_memory.py
+|           |   register_default_skills.py
+|           |   semantic_memory.json
+|           |   semantic_memory.py
+|           |   short_term.py
+|           |   skill_registry.json
+|           |   skill_registry.py
+|           |   
+|           +---learning
+|           |       intent_tuner.py
+|           |       learning_core.py
+|           |       memory_consolidation.py
+|           |       pattern_tracker.py
+|           |       
+|           \---semantic
 +---backup_plugin_system
-¦       loader.py
-¦       plugin_loader.py
-¦       plugin_manager.py.bak
-¦       
+|       loader.py
+|       plugin_loader.py
+|       plugin_manager.py.bak
+|       
++---backup_v2
+|       self_adaptive_router.py
+|       
 +---boot
-¦       autostart.py
-¦       
+|       autostart.py
+|       
 +---config
-¦       settings.json
-¦       settings.py
-¦       
+|       settings.json
+|       settings.py
+|       
 +---core
-¦   ¦   adaptive_router.py
-¦   ¦   agent_core.py
-¦   ¦   architecture_reflector.py
-¦   ¦   architecture_versioning.py
-¦   ¦   async_worker.py
-¦   ¦   attention.py
-¦   ¦   autonomous_engine.py
-¦   ¦   auto_feedback.py
-¦   ¦   auto_healer.py
-¦   ¦   auto_rewrite_engine.py
-¦   ¦   auto_router.py
-¦   ¦   auto_tuner.py
-¦   ¦   background_tasks.py
-¦   ¦   bootstrap.py
-¦   ¦   bootstrap_handlers.py
-¦   ¦   brain.py
-¦   ¦   capability_engine.py
-¦   ¦   cognitive_router.py
-¦   ¦   context.py
-¦   ¦   context_c
-¦   ¦   context_cache.py
-¦   ¦   context_engine.py
-¦   ¦   controller_listener.py
-¦   ¦   conversation_memory.py
-¦   ¦   conversation_summary.py
-¦   ¦   decision_engine.py
-¦   ¦   decision_log.py
-¦   ¦   decision_optimizer.py
-¦   ¦   decision_trace.py
-¦   ¦   distributed_core.py
-¦   ¦   episodic_memory.py
-¦   ¦   event_bus.py
-¦   ¦   evolution_engine.py
-¦   ¦   execution_engine.py
-¦   ¦   fast_router.py
-¦   ¦   feedback_analyzer.py
-¦   ¦   feedback_engine.py
-¦   ¦   feedback_loop.py
-¦   ¦   goal_executor.py
-¦   ¦   goal_manager.py
-¦   ¦   goal_planner.py
-¦   ¦   handler_registry.py
-¦   ¦   hermes_builder.py
-¦   ¦   hermes_planner.py
-¦   ¦   identity_engine.py
-¦   ¦   identity_versioning.py
-¦   ¦   intent_auto_applier.py
-¦   ¦   intent_engine.py
-¦   ¦   intent_executor.py
-¦   ¦   intent_handlers.py
-¦   ¦   intent_parser.py
-¦   ¦   intent_reflex_engine.py
-¦   ¦   job.py
-¦   ¦   job_history.py
-¦   ¦   job_queue.py
-¦   ¦   learning_engine.py
-¦   ¦   learning_loop.py
-¦   ¦   lifecycle_orchestrator.py
-¦   ¦   living_system.py
-¦   ¦   llm.py
-¦   ¦   llm_provider.py
-¦   ¦   llm_router.py
-¦   ¦   memory_context.py
-¦   ¦   memory_evolution.py
-¦   ¦   memory_intelligence.py
-¦   ¦   memory_profile.py
-¦   ¦   memory_retriever.py
-¦   ¦   meta_adaptive_engine.py
-¦   ¦   meta_cognition_engine.py
-¦   ¦   meta_router.py
-¦   ¦   model_cache.py
-¦   ¦   model_executor.py
-¦   ¦   model_executor_stream.py
-¦   ¦   multi_agent_core.py
-¦   ¦   oraculo_core.py
-¦   ¦   orchestrator.py
-¦   ¦   performance_controller.py
-¦   ¦   personality_engine.py
-¦   ¦   personality_evolution.py
-¦   ¦   plan_parser.py
-¦   ¦   plugin_loader.py
-¦   ¦   plugin_manager.py
-¦   ¦   plugin_registry.py
-¦   ¦   plugin_runner.py
-¦   ¦   providers.py
-¦   ¦   provider_router.py
-¦   ¦   provider_stats.py
-¦   ¦   realtime_router.py
-¦   ¦   reflection_engine.py
-¦   ¦   response_builder.py
-¦   ¦   response_cache.py
-¦   ¦   response_memory.py
-¦   ¦   router.py
-¦   ¦   rules.py
-¦   ¦   runtime_core.py
-¦   ¦   safe_import.py
-¦   ¦   self_adaptive_router.py
-¦   ¦   self_improvement_loop.py
-¦   ¦   self_observer.py
-¦   ¦   self_optimizer.py
-¦   ¦   self_optimizer_controlled.py
-¦   ¦   self_reflection.py
-¦   ¦   self_rewriter.py
-¦   ¦   service_controller.py
-¦   ¦   skill_creator.py
-¦   ¦   skill_designer.py
-¦   ¦   skill_evolver.py
-¦   ¦   skill_governor.py
-¦   ¦   skill_lifecycle.py
-¦   ¦   skill_loader.py
-¦   ¦   skill_metrics.py
-¦   ¦   skill_registry.py
-¦   ¦   skill_runner.py
-¦   ¦   skill_runtime.py
-¦   ¦   stealth.py
-¦   ¦   stream_executor.py
-¦   ¦   supervisor_layer.py
-¦   ¦   system_evolver.py
-¦   ¦   system_identity.py
-¦   ¦   system_runtime.py
-¦   ¦   system_status.py
-¦   ¦   system_supervisor.py
-¦   ¦   task_planner.py
-¦   ¦   tool_ecosystem.py
-¦   ¦   watchdog.py
-¦   ¦   worker.py
-¦   ¦   worker_manager.py
-¦   ¦   __init__.py
-¦   ¦   
-¦   +---distributed
-¦   ¦       agent_cluster.py
-¦   ¦       agent_factory.py
-¦   ¦       oraculo_replication.py
-¦   ¦       
-¦   +---handlers
-¦   ¦   ¦   memory_handlers.py
-¦   ¦   ¦   
-¦   ¦   +---__pycache__
-¦   ¦           memory_handlers.cpython-314.opt-1.pyc
-¦   ¦           memory_handlers.cpython-314.pyc
-¦   ¦           
-¦   +---providers
-¦   ¦   ¦   hermes_provider.py
-¦   ¦   ¦   qwen_provider.py
-¦   ¦   ¦   
-¦   ¦   +---__pycache__
-¦   ¦           hermes_provider.cpython-314.pyc
-¦   ¦           qwen_provider.cpython-314.pyc
-¦   ¦           
-¦   +---__pycache__
-¦           agent_core.cpython-314.pyc
-¦           attention.cpython-314.pyc
-¦           auto_router.cpython-314.pyc
-¦           bootstrap.cpython-314.pyc
-¦           bootstrap_handlers.cpython-314.opt-1.pyc
-¦           bootstrap_handlers.cpython-314.pyc
-¦           brain.cpython-314.opt-1.pyc
-¦           brain.cpython-314.pyc
-¦           capability_engine.cpython-314.pyc
-¦           context.cpython-314.pyc
-¦           context_engine.cpython-314.opt-1.pyc
-¦           context_engine.cpython-314.pyc
-¦           controller_listener.cpython-314.pyc
-¦           conversation_memory.cpython-314.pyc
-¦           conversation_summary.cpython-314.pyc
-¦           decision_engine.cpython-314.pyc
-¦           decision_log.cpython-314.pyc
-¦           decision_trace.cpython-314.pyc
-¦           episodic_memory.cpython-314.pyc
-¦           event_bus.cpython-314.pyc
-¦           execution_engine.cpython-314.pyc
-¦           fast_router.cpython-314.opt-1.pyc
-¦           fast_router.cpython-314.pyc
-¦           feedback_loop.cpython-314.pyc
-¦           goal_executor.cpython-314.pyc
-¦           goal_manager.cpython-314.pyc
-¦           goal_planner.cpython-314.pyc
-¦           handler_registry.cpython-314.opt-1.pyc
-¦           handler_registry.cpython-314.pyc
-¦           hermes_builder.cpython-314.pyc
-¦           hermes_planner.cpython-314.pyc
-¦           identity_engine.cpython-314.pyc
-¦           intent_auto_applier.cpython-314.pyc
-¦           intent_engine.cpython-314.opt-1.pyc
-¦           intent_engine.cpython-314.pyc
-¦           intent_executor.cpython-314.pyc
-¦           intent_handlers.cpython-314.opt-1.pyc
-¦           intent_handlers.cpython-314.pyc
-¦           intent_parser.cpython-314.pyc
-¦           intent_reflex_engine.cpython-314.pyc
-¦           job.cpython-314.pyc
-¦           job_history.cpython-314.pyc
-¦           job_queue.cpython-314.pyc
-¦           llm.cpython-314.opt-1.pyc
-¦           llm.cpython-314.pyc
-¦           llm_provider.cpython-314.pyc
-¦           llm_router.cpython-314.pyc
-¦           memory_context.cpython-314.pyc
-¦           memory_intelligence.cpython-314.pyc
-¦           memory_profile.cpython-314.pyc
-¦           memory_retriever.cpython-314.pyc
-¦           model_cache.cpython-314.pyc
-¦           model_executor.cpython-314.pyc
-¦           oraculo_core.cpython-314.pyc
-¦           performance_controller.cpython-314.opt-1.pyc
-¦           performance_controller.cpython-314.pyc
-¦           personality_engine.cpython-314.pyc
-¦           plan_parser.cpython-314.pyc
-¦           plugin_loader.cpython-314.pyc
-¦           plugin_manager.cpython-314.opt-1.pyc
-¦           plugin_manager.cpython-314.pyc
-¦           plugin_registry.cpython-314.pyc
-¦           plugin_runner.cpython-314.pyc
-¦           providers.cpython-314.pyc
-¦           provider_router.cpython-314.pyc
-¦           provider_stats.cpython-314.pyc
-¦           response_builder.cpython-314.opt-1.pyc
-¦           response_builder.cpython-314.pyc
-¦           response_cache.cpython-314.opt-1.pyc
-¦           response_cache.cpython-314.pyc
-¦           router.cpython-314.opt-1.pyc
-¦           router.cpython-314.pyc
-¦           rules.cpython-314.pyc
-¦           runtime_core.cpython-314.pyc
-¦           self_adaptive_router.cpython-314.pyc
-¦           self_improvement_loop.cpython-314.pyc
-¦           self_optimizer.cpython-314.pyc
-¦           self_reflection.cpython-314.pyc
-¦           service_controller.cpython-314.pyc
-¦           skill_creator.cpython-314.pyc
-¦           skill_designer.cpython-314.pyc
-¦           skill_governor.cpython-314.pyc
-¦           skill_lifecycle.cpython-314.pyc
-¦           skill_loader.cpython-314.pyc
-¦           skill_registry.cpython-314.pyc
-¦           skill_runner.cpython-314.pyc
-¦           skill_runtime.cpython-314.pyc
-¦           supervisor_layer.cpython-314.pyc
-¦           system_evolver.cpython-314.pyc
-¦           system_identity.cpython-314.pyc
-¦           system_status.cpython-314.pyc
-¦           task_planner.cpython-314.pyc
-¦           tool_ecosystem.cpython-314.pyc
-¦           worker.cpython-314.pyc
-¦           worker_manager.cpython-314.pyc
-¦           __init__.cpython-314.opt-1.pyc
-¦           __init__.cpython-314.pyc
-¦           
+|   |   action_engine.py
+|   |   adaptive_router.py
+|   |   agent_core.py
+|   |   agent_executor.py
+|   |   agent_executor_backup.py
+|   |   architecture_reflector.py
+|   |   architecture_versioning.py
+|   |   async_worker.py
+|   |   attention.py
+|   |   audit_engine.py
+|   |   autonomous_engine.py
+|   |   autonomous_scheduler.py
+|   |   auto_feedback.py
+|   |   auto_healer.py
+|   |   auto_rewrite_engine.py
+|   |   auto_router_DEPRECATED.py
+|   |   auto_tuner.py
+|   |   background_tasks.py
+|   |   bootstrap.py
+|   |   bootstrap_handlers.py
+|   |   brain.py
+|   |   capability_engine.py
+|   |   central_loop.py
+|   |   cognitive_ecosystem.py
+|   |   cognitive_router.py
+|   |   consciousness_engine.py
+|   |   consciousness_monitor.py
+|   |   context.py
+|   |   context_builder.py
+|   |   context_c
+|   |   context_cache.py
+|   |   context_engine.py
+|   |   controller_listener.py
+|   |   conversation_core.py
+|   |   conversation_engine.py
+|   |   conversation_gate.py
+|   |   conversation_handler.py
+|   |   conversation_memory.py
+|   |   conversation_summary.py
+|   |   creativity_engine.py
+|   |   curiosity_engine.py
+|   |   decision_engine.py
+|   |   decision_engine_v2.py
+|   |   decision_log.py
+|   |   decision_optimizer.py
+|   |   decision_trace.py
+|   |   distributed_core.py
+|   |   dream_consolidator.py
+|   |   dream_engine.py
+|   |   emotional_reasoning_engine.py
+|   |   emotional_state_engine.py
+|   |   emotion_layer.py
+|   |   episodic_memory.py
+|   |   event_bus.py
+|   |   evolution_engine.py
+|   |   execution_engine.py
+|   |   executive_function_engine.py
+|   |   fast_router.py
+|   |   feedback_analyzer.py
+|   |   feedback_core.py
+|   |   feedback_engine.py
+|   |   feedback_loop.py
+|   |   goal_cycle.py
+|   |   goal_engine.py
+|   |   goal_executor.py
+|   |   goal_manager.py
+|   |   goal_planner.py
+|   |   goal_planner_engine.py
+|   |   governance_engine.py
+|   |   governor_layer.py
+|   |   handler_registry.py
+|   |   hermes_bridge.py
+|   |   hermes_builder.py
+|   |   hermes_planner.py
+|   |   identity_cycle.py
+|   |   identity_engine.py
+|   |   identity_versioning.py
+|   |   imagination_engine.py
+|   |   intelligent_tool_router.py
+|   |   intent_auto_applier.py
+|   |   intent_engine.py
+|   |   intent_executor.py
+|   |   intent_handlers.py
+|   |   intent_parser.py
+|   |   intent_reflex_engine.py
+|   |   internal_dialogue_engine.py
+|   |   introspection_engine.py
+|   |   job.py
+|   |   job_history.py
+|   |   job_queue.py
+|   |   learning_engine.py
+|   |   learning_engine_v3.py
+|   |   learning_loop.py
+|   |   lifecycle_orchestrator.py
+|   |   living_system.py
+|   |   llm.py
+|   |   llm_provider.py
+|   |   llm_router.py
+|   |   long_term_planner.py
+|   |   memory_consolidation_cycle.py
+|   |   memory_consolidation_engine.py
+|   |   memory_context.py
+|   |   memory_evolution.py
+|   |   memory_intelligence.py
+|   |   memory_profile.py
+|   |   memory_retriever.py
+|   |   metacognition_engine.py
+|   |   meta_adaptive_engine.py
+|   |   meta_cognition_engine.py
+|   |   meta_router.py
+|   |   model_cache.py
+|   |   model_executor.py
+|   |   model_executor_stream.py
+|   |   mood_engine.py
+|   |   multi_agent_core.py
+|   |   multi_agent_system.py
+|   |   narrative_engine.py
+|   |   nervous_system.py
+|   |   neural_skill_engine.py
+|   |   optimizer_engine.py
+|   |   oraculo_brain.py
+|   |   oraculo_core.py
+|   |   oraculo_loop.py
+|   |   orchestrator.py
+|   |   performance_controller.py
+|   |   personality_cycle.py
+|   |   personality_engine.py
+|   |   personality_evolution.py
+|   |   planner_engine.py
+|   |   plan_parser.py
+|   |   plugin_loader.py
+|   |   plugin_manager.py
+|   |   plugin_registry.py
+|   |   plugin_runner.py
+|   |   project_engine.py
+|   |   providers.py
+|   |   provider_router_DEPRECATED.py
+|   |   provider_stats.py
+|   |   reflection_cycle.py
+|   |   reflection_engine.py
+|   |   reflection_engine_v2.py
+|   |   request_dispatcher.py
+|   |   response_builder.py
+|   |   response_cache.py
+|   |   response_memory.py
+|   |   router.py
+|   |   router_master.py
+|   |   rules.py
+|   |   runtime_core.py
+|   |   safe_import.py
+|   |   scheduler.py
+|   |   self_adaptive_router.py
+|   |   self_evolution_controller.py
+|   |   self_improvement_loop.py
+|   |   self_model_engine.py
+|   |   self_observer.py
+|   |   self_optimizer.py
+|   |   self_optimizer_controlled.py
+|   |   self_optimizer_real.py
+|   |   self_reflection.py
+|   |   self_rewriter.py
+|   |   service_controller.py
+|   |   skill_auto_discovery.py
+|   |   skill_auto_evolution.py
+|   |   skill_creator.py
+|   |   skill_designer.py
+|   |   skill_engine.py
+|   |   skill_evolver.py
+|   |   skill_governor.py
+|   |   skill_lifecycle.py
+|   |   skill_loader.py
+|   |   skill_metrics.py
+|   |   skill_neuron.py
+|   |   skill_registry.py
+|   |   skill_router.py
+|   |   skill_runner.py
+|   |   skill_runtime.py
+|   |   state_engine.py
+|   |   stealth.py
+|   |   stimulus_engine.py
+|   |   stream_executor.py
+|   |   supervisor_layer.py
+|   |   system_consistency_test.py
+|   |   system_evolver.py
+|   |   system_identity.py
+|   |   system_runtime.py
+|   |   system_status.py
+|   |   system_supervisor.py
+|   |   task_engine.py
+|   |   task_planner.py
+|   |   tool_ecosystem.py
+|   |   tool_ecosystem_backup.py
+|   |   tool_router.py
+|   |   watchdog.py
+|   |   wisdom_engine.py
+|   |   worker.py
+|   |   worker_manager.py
+|   |   __init__.py
+|   |   
+|   +---cognition
+|   |       architecture_reflector.py
+|   |       
+|   +---distributed
+|   |       agent_cluster.py
+|   |       agent_factory.py
+|   |       oraculo_replication.py
+|   |       
+|   +---handlers
+|   |       memory_handlers.py
+|   |       
+|   +---lifecycle
+|   |   |   dream_manager.py
+|   |   |   episodic_cycle.py
+|   |   |   evolution_cycle.py
+|   |   |   goal_cycle.py
+|   |   |   heartbeat.py
+|   |   |   identity_cycle.py
+|   |   |   lifecycle_manager.py
+|   |   |   maintenance_cycle.py
+|   |   |   memory_consolidation_cycle.py
+|   |   |   personality_cycle.py
+|   |   |   reflection_cycle.py
+|   |   |   semantic_cycle.py
+|   |   |   
+|   |   \---__pycache__
+|   |           goal_cycle.cpython-314.pyc
+|   |           identity_cycle.cpython-314.pyc
+|   |           personality_cycle.cpython-314.pyc
+|   |           
+|   +---magus
+|   |   |   action_engine.py
+|   |   |   decision_engine.py
+|   |   |   emotion_engine.py
+|   |   |   magus_core.py
+|   |   |   reflection_engine.py
+|   |   |   stimulus_engine.py
+|   |   |   __init__.py
+|   |   |   
+|   |   \---__pycache__
+|   |           action_engine.cpython-314.pyc
+|   |           decision_engine.cpython-314.pyc
+|   |           emotion_engine.cpython-314.pyc
+|   |           magus_core.cpython-314.pyc
+|   |           reflection_engine.cpython-314.pyc
+|   |           stimulus_engine.cpython-314.pyc
+|   |           __init__.cpython-314.pyc
+|   |           
+|   +---providers
+|   |   |   hermes_provider.py
+|   |   |   qwen_provider.py
+|   |   |   TYPE
+|   |   |   __init__.py
+|   |   |   
+|   |   \---__pycache__
+|   |           hermes_provider.cpython-314.pyc
+|   |           __init__.cpython-314.pyc
+|   |           
+|   +---utils
+|   |   |   json_safe.py
+|   |   |   
+|   |   \---__pycache__
+|   |           json_safe.cpython-314.pyc
+|   |           
+|   \---__pycache__
+|           adaptive_router.cpython-314.pyc
+|           agent_core.cpython-314.pyc
+|           agent_executor.cpython-314.pyc
+|           consciousness_engine.cpython-314.pyc
+|           context_engine.cpython-314.pyc
+|           conversation_engine.cpython-314.pyc
+|           conversation_gate.cpython-314.pyc
+|           event_bus.cpython-314.pyc
+|           executive_function_engine.cpython-314.pyc
+|           fast_router.cpython-314.pyc
+|           feedback_analyzer.cpython-314.pyc
+|           feedback_core.cpython-314.pyc
+|           feedback_engine.cpython-314.pyc
+|           governor_layer.cpython-314.pyc
+|           handler_registry.cpython-314.pyc
+|           hermes_planner.cpython-314.pyc
+|           intent_engine.cpython-314.pyc
+|           intent_handlers.cpython-314.pyc
+|           llm.cpython-314.pyc
+|           memory_intelligence.cpython-314.pyc
+|           model_executor.cpython-314.pyc
+|           oraculo_core.cpython-314.pyc
+|           performance_controller.cpython-314.pyc
+|           plan_parser.cpython-314.pyc
+|           plugin_manager.cpython-314.pyc
+|           providers.cpython-314.pyc
+|           provider_stats.cpython-314.pyc
+|           response_builder.cpython-314.pyc
+|           response_cache.cpython-314.pyc
+|           router.cpython-314.pyc
+|           router_master.cpython-314.pyc
+|           runtime_core.cpython-314.pyc
+|           self_adaptive_router.cpython-314.pyc
+|           self_improvement_loop.cpython-314.pyc
+|           self_model_engine.cpython-314.pyc
+|           skill_engine.cpython-314.pyc
+|           skill_loader.cpython-314.pyc
+|           skill_registry.cpython-314.pyc
+|           skill_router.cpython-314.pyc
+|           supervisor_layer.cpython-314.pyc
+|           system_evolver.cpython-314.pyc
+|           tool_ecosystem.cpython-314.pyc
+|           __init__.cpython-314.pyc
+|           
++---daemon
+|       daemon_main.py
+|       
 +---data
-¦   ¦   identity_history.json
-¦   ¦   memory.json
-¦   ¦   personality_history.json
-¦   ¦   traces.json
-¦   ¦   
-¦   +---cache
-¦   ¦       model_cache.json
-¦   ¦       
-¦   +---capabilities
-¦   ¦       capabilities.json
-¦   ¦       
-¦   +---conversation
-¦   ¦       history.json
-¦   ¦       
-¦   +---episodes
-¦   ¦       episodes.json
-¦   ¦       
-¦   +---goals
-¦   ¦       goals.json
-¦   ¦       
-¦   +---identity
-¦   ¦       identity.json
-¦   ¦       
-¦   +---jobs
-¦   ¦       finished_jobs.json
-¦   ¦       
-¦   +---logs
-¦   ¦       decision_log.json
-¦   ¦       
-¦   +---memory
-¦   ¦       response_memory.json
-¦   ¦       
-¦   +---personality
-¦   ¦       personality.json
-¦   ¦       
-¦   +---profile
-¦   ¦       memory_profile.json
-¦   ¦       
-¦   +---reflection
-¦   ¦       daily_reflection.json
-¦   ¦       
-¦   +---skills
-¦   ¦       created_skills.json
-¦   ¦       skill_proposals.json
-¦   ¦       
-¦   +---stats
-¦   ¦       provider_stats.json
-¦   ¦       
-¦   +---summary
-¦           conversation_summary.txt
-¦           
+|   |   episodic_memory.json
+|   |   goals.json
+|   |   identity_history.json
+|   |   long_term_memory.json
+|   |   memory.json
+|   |   mood.json
+|   |   personality_history.json
+|   |   projects.json
+|   |   state.json
+|   |   tasks.json
+|   |   traces.json
+|   |   
+|   +---cache
+|   |       model_cache.json
+|   |       
+|   +---capabilities
+|   |       capabilities.json
+|   |       
+|   +---conversation
+|   |       history.json
+|   |       
+|   +---episodes
+|   |       episodes.json
+|   |       
+|   +---episodic
+|   |       episodes.json
+|   |       
+|   +---evolution
+|   |   |   architecture_map.txt
+|   |   |   
+|   |   +---reports
+|   |   \---snapshots
+|   +---goals
+|   |       active_goals.json
+|   |       goals.json
+|   |       
+|   +---identity
+|   |       current_identity.json
+|   |       current_personality.json
+|   |       history.json
+|   |       identity.json
+|   |       
+|   +---jobs
+|   |       finished_jobs.json
+|   |       
+|   +---logs
+|   |       decision_log.json
+|   |       
+|   +---memory
+|   |       conversation_memory.json
+|   |       memory.json
+|   |       response_memory.json
+|   |       runtime_memory.json
+|   |       
+|   +---personality
+|   |       personality.json
+|   |       
+|   +---profile
+|   |       memory_profile.json
+|   |       
+|   +---reflection
+|   |       daily_reflection.json
+|   |       dream_reflections.json
+|   |       
+|   +---skills
+|   |       created_skills.json
+|   |       skill_proposals.json
+|   |       
+|   +---state
+|   |       system_state.json
+|   |       
+|   +---stats
+|   |       provider_stats.json
+|   |       
+|   \---summary
+|           conversation_summary.txt
+|           
++---deprecated
+|   +---consciousness
+|   +---feedback
+|   +---learning
+|   +---optimizers
+|   \---routers
 +---docs
-¦   ¦   ARCHITECTURE_V1.md
-¦   ¦   
-¦   +---inventory
-¦           SYSTEM_INVENTORY.md
-¦           
+|   |   ARCHITECTURE_V1.md
+|   |   CHANGELOG.md
+|   |   CORE_PRINCIPLES.md
+|   |   DECISIONS.md
+|   |   ROADMAP.md
+|   |   VISION.md
+|   |   
+|   +---architecture
+|   +---decisions
+|   +---inventory
+|   |   |   core_modules.txt
+|   |   |   skills.txt
+|   |   |   SYSTEM_INVENTORY.md
+|   |   |   tree.txt
+|   |   |   
+|   |   \---modules
+|   |           classes.txt
+|   |           functions.txt
+|   |           imports.txt
+|   |           largest_modules.txt
+|   |           
+|   +---releases
+|   \---roadmap
++---doctor
+|       architecture_doctor.py
+|       dependency_doctor.py
+|       duplicate_doctor.py
+|       empty_file_doctor.py
+|       health_monitor.py
+|       immune_system.py
+|       import_doctor.py
+|       oraculo_doctor.py
+|       orphan_doctor.py
+|       run_doctor.py
+|       self_healer.py
+|       surgeon.py
+|       
++---doctor_reports
+|       surgeon_report.json
+|       
++---dream
+|       dream_consolidator.py
+|       dream_cycle.py
+|       memory_consolidator.py
+|       
 +---hermes
-¦   ¦   .run_skill.py.swp
-¦   ¦   executor.py
-¦   ¦   gateway.py
-¦   ¦   intent_parser.py
-¦   ¦   llm_local.py
-¦   ¦   llm_remote.py
-¦   ¦   run_skill.py
-¦   ¦   safe_commands.py
-¦   ¦   safe_terminal.py
-¦   ¦   skills.py
-¦   ¦   skill_manager.py
-¦   ¦   smart_output.py
-¦   ¦   terminal.py
-¦   ¦   terminal_skill.py
-¦   ¦   __init__.py
-¦   ¦   
-¦   +---learning
-¦   ¦       pattern_detector.py
-¦   ¦       skill_learner.py
-¦   ¦       skill_memory.json
-¦   ¦       __init__.py
-¦   ¦       
-¦   +---skills
-¦           network_skill.py
-¦           system_skill.py
-¦           __init__.py
-¦           
+|   |   .run_skill.py.swp
+|   |   executor.py
+|   |   gateway.py
+|   |   intent_parser.py
+|   |   llm_local.py
+|   |   llm_remote.py
+|   |   run_skill.py
+|   |   safe_commands.py
+|   |   safe_terminal.py
+|   |   skills.py
+|   |   skill_manager.py
+|   |   smart_output.py
+|   |   terminal.py
+|   |   terminal_skill.py
+|   |   __init__.py
+|   |   
+|   +---learning
+|   |       pattern_detector.py
+|   |       skill_learner.py
+|   |       skill_memory.json
+|   |       __init__.py
+|   |       
+|   \---skills
+|           network_skill.py
+|           system_skill.py
+|           __init__.py
+|           
 +---integrations
-¦   ¦   hermes_adapter.py
-¦   ¦   __init__.py
-¦   ¦   
-¦   +---__pycache__
-¦           hermes_adapter.cpython-314.opt-1.pyc
-¦           hermes_adapter.cpython-314.pyc
-¦           __init__.cpython-314.opt-1.pyc
-¦           __init__.cpython-314.pyc
-¦           
+|   |   hermes_adapter.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           hermes_adapter.cpython-314.pyc
+|           __init__.cpython-314.pyc
+|           
++---legacy
 +---logs
-¦       observability.log
-¦       
+|       central_loop.log
+|       evolution.log
+|       heartbeat.log
+|       observability.log
+|       
 +---memory
-¦   ¦   conversation_memory.py
-¦   ¦   history.json
-¦   ¦   memories.json
-¦   ¦   memory.json
-¦   ¦   memory_engine.py
-¦   ¦   memory_manager.py
-¦   ¦   personality.json
-¦   ¦   user_memory.json
-¦   ¦   __init__.py
-¦   ¦   
-¦   +---agent
-¦   ¦   ¦   agent_memory.json
-¦   ¦   ¦   agent_memory.py
-¦   ¦   ¦   agent_query.py
-¦   ¦   ¦   auto_skill_discovery.py
-¦   ¦   ¦   dashboard.py
-¦   ¦   ¦   decision_log.json
-¦   ¦   ¦   decision_log.py
-¦   ¦   ¦   episodic_memory.json
-¦   ¦   ¦   episodic_memory.py
-¦   ¦   ¦   intent_classifier.py
-¦   ¦   ¦   intent_scorer.py
-¦   ¦   ¦   long_term.py
-¦   ¦   ¦   memory_cleaner.py
-¦   ¦   ¦   memory_cluster.py
-¦   ¦   ¦   memory_daemon.py
-¦   ¦   ¦   memory_migration.py
-¦   ¦   ¦   memory_organizer.py
-¦   ¦   ¦   memory_policy.py
-¦   ¦   ¦   memory_query.py
-¦   ¦   ¦   memory_router.py
-¦   ¦   ¦   memory_store.json
-¦   ¦   ¦   memory_store.py
-¦   ¦   ¦   memory_store_backup.json
-¦   ¦   ¦   memory_weight.py
-¦   ¦   ¦   observability.py
-¦   ¦   ¦   operational_memory.py
-¦   ¦   ¦   plugin_system.py
-¦   ¦   ¦   preference_memory.json
-¦   ¦   ¦   preference_memory.py
-¦   ¦   ¦   project_memory.json
-¦   ¦   ¦   project_memory.py
-¦   ¦   ¦   register_default_skills.py
-¦   ¦   ¦   semantic_memory.json
-¦   ¦   ¦   semantic_memory.py
-¦   ¦   ¦   short_term.py
-¦   ¦   ¦   skill_registry.json
-¦   ¦   ¦   skill_registry.py
-¦   ¦   ¦   
-¦   ¦   +---learning
-¦   ¦   ¦   ¦   intent_tuner.py
-¦   ¦   ¦   ¦   learning_core.py
-¦   ¦   ¦   ¦   memory_consolidation.py
-¦   ¦   ¦   ¦   pattern_tracker.py
-¦   ¦   ¦   ¦   
-¦   ¦   ¦   +---__pycache__
-¦   ¦   ¦           intent_tuner.cpython-314.pyc
-¦   ¦   ¦           learning_core.cpython-314.pyc
-¦   ¦   ¦           memory_consolidation.cpython-314.pyc
-¦   ¦   ¦           pattern_tracker.cpython-314.opt-1.pyc
-¦   ¦   ¦           pattern_tracker.cpython-314.pyc
-¦   ¦   ¦           
-¦   ¦   +---semantic
-¦   ¦   +---__pycache__
-¦   ¦           agent_memory.cpython-314.opt-1.pyc
-¦   ¦           agent_memory.cpython-314.pyc
-¦   ¦           agent_query.cpython-314.opt-1.pyc
-¦   ¦           agent_query.cpython-314.pyc
-¦   ¦           auto_skill_discovery.cpython-314.opt-1.pyc
-¦   ¦           auto_skill_discovery.cpython-314.pyc
-¦   ¦           cleaner.cpython-314.pyc
-¦   ¦           dashboard.cpython-314.pyc
-¦   ¦           decision_log.cpython-314.opt-1.pyc
-¦   ¦           decision_log.cpython-314.pyc
-¦   ¦           episodic_memory.cpython-314.pyc
-¦   ¦           intent_classifier.cpython-314.pyc
-¦   ¦           intent_scorer.cpython-314.pyc
-¦   ¦           long_term.cpython-314.opt-1.pyc
-¦   ¦           long_term.cpython-314.pyc
-¦   ¦           memory_cleaner.cpython-314.pyc
-¦   ¦           memory_cluster.cpython-314.pyc
-¦   ¦           memory_daemon.cpython-314.pyc
-¦   ¦           memory_organizer.cpython-314.pyc
-¦   ¦           memory_policy.cpython-314.pyc
-¦   ¦           memory_query.cpython-314.opt-1.pyc
-¦   ¦           memory_query.cpython-314.pyc
-¦   ¦           memory_router.cpython-314.opt-1.pyc
-¦   ¦           memory_router.cpython-314.pyc
-¦   ¦           memory_store.cpython-314.pyc
-¦   ¦           memory_weight.cpython-314.opt-1.pyc
-¦   ¦           memory_weight.cpython-314.pyc
-¦   ¦           observability.cpython-314.opt-1.pyc
-¦   ¦           observability.cpython-314.pyc
-¦   ¦           operational_memory.cpython-314.pyc
-¦   ¦           plugin_system.cpython-314.pyc
-¦   ¦           preference_memory.cpython-314.opt-1.pyc
-¦   ¦           preference_memory.cpython-314.pyc
-¦   ¦           project_memory.cpython-314.opt-1.pyc
-¦   ¦           project_memory.cpython-314.pyc
-¦   ¦           register_default_skills.cpython-314.pyc
-¦   ¦           semantic_memory.cpython-314.opt-1.pyc
-¦   ¦           semantic_memory.cpython-314.pyc
-¦   ¦           short_term.cpython-314.opt-1.pyc
-¦   ¦           short_term.cpython-314.pyc
-¦   ¦           skill_registry.cpython-314.opt-1.pyc
-¦   ¦           skill_registry.cpython-314.pyc
-¦   ¦           
-¦   +---__pycache__
-¦           conversation_memory.cpython-314.pyc
-¦           memory_engine.cpython-314.pyc
-¦           memory_manager.cpython-314.pyc
-¦           __init__.cpython-314.opt-1.pyc
-¦           __init__.cpython-314.pyc
-¦           
+|   |   autobiographical_memory.py
+|   |   auto_episode_detector.py
+|   |   conversation_memory.py
+|   |   episodic_core.py
+|   |   episodic_memory.py
+|   |   episodic_search_engine.py
+|   |   history.json
+|   |   knowledge_graph.py
+|   |   memories.json
+|   |   memory.json
+|   |   memory_engine.py
+|   |   memory_importer.py
+|   |   memory_manager.py
+|   |   memory_search_engine.py
+|   |   personality.json
+|   |   personality_state.py
+|   |   semantic_core.py
+|   |   semantic_memory.py
+|   |   user_memory.json
+|   |   __init__.py
+|   |   
+|   +---agent
+|   |   |   agent_memory.json
+|   |   |   agent_memory.py
+|   |   |   agent_query.py
+|   |   |   auto_skill_discovery.py
+|   |   |   cleaner.py
+|   |   |   dashboard.py
+|   |   |   decision_log.json
+|   |   |   decision_log.py
+|   |   |   episodic_memory.json
+|   |   |   episodic_memory.py
+|   |   |   intent_classifier.py
+|   |   |   intent_scorer.py
+|   |   |   long_term.py
+|   |   |   memory_cleaner.py
+|   |   |   memory_cluster.py
+|   |   |   memory_daemon.py
+|   |   |   memory_migration.py
+|   |   |   memory_organizer.py
+|   |   |   memory_policy.py
+|   |   |   memory_query.py
+|   |   |   memory_router.py
+|   |   |   memory_store.json
+|   |   |   memory_store.py
+|   |   |   memory_store_backup.json
+|   |   |   memory_weight.py
+|   |   |   observability.py
+|   |   |   operational_memory.py
+|   |   |   plugin_system.py
+|   |   |   preference_memory.json
+|   |   |   preference_memory.py
+|   |   |   project_memory.json
+|   |   |   project_memory.py
+|   |   |   register_default_skills.py
+|   |   |   semantic_memory.json
+|   |   |   semantic_memory.py
+|   |   |   short_term.py
+|   |   |   skill_registry.json
+|   |   |   skill_registry.py
+|   |   |   __init__.py
+|   |   |   
+|   |   +---learning
+|   |   |   |   intent_tuner.py
+|   |   |   |   learning_core.py
+|   |   |   |   memory_consolidation.py
+|   |   |   |   pattern_tracker.py
+|   |   |   |   
+|   |   |   \---__pycache__
+|   |   |           learning_core.cpython-314.pyc
+|   |   |           pattern_tracker.cpython-314.pyc
+|   |   |           
+|   |   +---semantic
+|   |   \---__pycache__
+|   |           agent_memory.cpython-314.pyc
+|   |           agent_query.cpython-314.pyc
+|   |           cleaner.cpython-314.pyc
+|   |           long_term.cpython-314.pyc
+|   |           memory_query.cpython-314.pyc
+|   |           memory_router.cpython-314.pyc
+|   |           memory_store.cpython-314.pyc
+|   |           memory_weight.cpython-314.pyc
+|   |           observability.cpython-314.pyc
+|   |           preference_memory.cpython-314.pyc
+|   |           project_memory.cpython-314.pyc
+|   |           semantic_memory.cpython-314.pyc
+|   |           short_term.cpython-314.pyc
+|   |           __init__.cpython-314.pyc
+|   |           
+|   \---__pycache__
+|           memory_engine.cpython-314.pyc
+|           semantic_memory.cpython-314.pyc
+|           __init__.cpython-314.pyc
+|           
 +---plugins
-¦   ¦   base_plugin.py
-¦   ¦   clock_plugin.py
-¦   ¦   hermes_plugin.py
-¦   ¦   loader.py
-¦   ¦   network_plugin.py
-¦   ¦   terminal_plugin.py
-¦   ¦   
-¦   +---core
-¦   ¦       plugin.py
-¦   ¦       
-¦   +---registry
-¦   ¦       skill_registry.py
-¦   ¦       
-¦   +---skills
-¦   ¦   +---echo
-¦   ¦           echo.py
-¦   ¦           
-¦   +---system
-¦   ¦       bootstrap.py
-¦   ¦       
-¦   +---__pycache__
-¦           base_plugin.cpython-314.pyc
-¦           clock_plugin.cpython-314.pyc
-¦           hermes_plugin.cpython-314.pyc
-¦           loader.cpython-314.pyc
-¦           network_plugin.cpython-314.pyc
-¦           terminal_plugin.cpython-314.pyc
-¦           
+|   |   base_plugin.py
+|   |   clock_plugin.py
+|   |   hermes_plugin.py
+|   |   loader.py
+|   |   network_plugin.py
+|   |   terminal_plugin.py
+|   |   
+|   +---core
+|   |       plugin.py
+|   |       
+|   +---registry
+|   |       skill_registry.py
+|   |       
+|   +---skills
+|   |   \---echo
+|   |           echo.py
+|   |           
+|   \---system
+|           bootstrap.py
+|           
++---prompts
+|       oraculo_personality.txt
+|       
 +---runtime
-¦       brain_dashboard.py
-¦       dashboard.py
-¦       run.py
-¦       __init__.py
-¦       
+|       brain_dashboard.py
+|       dashboard.py
+|       run.py
+|       __init__.py
+|       
 +---shell
-¦   ¦   async_think_engine.py
-¦   ¦   command_parser.py
-¦   ¦   command_registry.py
-¦   ¦   natural_shell.py
-¦   ¦   oraculo_os.py
-¦   ¦   shell_commands.py
-¦   ¦   shell_runtime.py
-¦   ¦   think_engine.py
-¦   ¦   __init__.py
-¦   ¦   
-¦   +---__pycache__
-¦           command_parser.cpython-314.pyc
-¦           command_registry.cpython-314.pyc
-¦           shell_commands.cpython-314.pyc
-¦           shell_runtime.cpython-314.pyc
-¦           think_engine.cpython-314.pyc
-¦           __init__.cpython-314.pyc
-¦           
+|       async_think_engine.py
+|       command_parser.py
+|       command_registry.py
+|       natural_shell.py
+|       oraculo_os.py
+|       shell_commands.py
+|       shell_runtime.py
+|       think_engine.py
+|       __init__.py
+|       
 +---skills
-¦   ¦   base_contract.py
-¦   ¦   ler_temperatura_do_esp32_via_s_skill.py
-¦   ¦   ler_temperatura_esp32_via_seri_skill.py
-¦   ¦   network_skill.py
-¦   ¦   terminal_skill.py
-¦   ¦   __init__.py
-¦   ¦   
-¦   +---__pycache__
-¦           base_contract.cpython-314.pyc
-¦           ler_temperatura_do_esp32_via_s_skill.cpython-314.pyc
-¦           ler_temperatura_esp32_via_seri_skill.cpython-314.pyc
-¦           network_skill.cpython-314.opt-1.pyc
-¦           network_skill.cpython-314.pyc
-¦           terminal_skill.cpython-314.opt-1.pyc
-¦           terminal_skill.cpython-314.pyc
-¦           __init__.cpython-314.opt-1.pyc
-¦           __init__.cpython-314.pyc
-¦           
+|   |   base_contract.py
+|   |   ler_temperatura_do_esp32_via_s_skill.py
+|   |   ler_temperatura_esp32_via_seri_skill.py
+|   |   network_skill.py
+|   |   studio_skill.py
+|   |   terminal_skill.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           base_contract.cpython-314.pyc
+|           ler_temperatura_do_esp32_via_s_skill.cpython-314.pyc
+|           ler_temperatura_esp32_via_seri_skill.cpython-314.pyc
+|           network_skill.cpython-314.pyc
+|           studio_skill.cpython-314.pyc
+|           terminal_skill.cpython-314.pyc
+|           __init__.cpython-314.pyc
+|           
 +---tests
-¦       test_core.py
-¦       test_hermes.py
-¦       test_oraculo_router.py
-¦       test_performance.py
-¦       test_plugins.py
-¦       test_router.py
-¦       
+|       test_agent_executor.py
+|       test_brain_cycle.py
+|       test_core.py
+|       test_ecosystem.py
+|       test_governance.py
+|       test_hermes.py
+|       test_hermes_bridge.py
+|       test_magus_core.py
+|       test_magus_phase1.py
+|       test_oraculo_router.py
+|       test_performance.py
+|       test_plugins.py
+|       test_router.py
+|       test_tool_router.py
+|       
 +---tools
-¦       automation.py
-¦       install_autostart.py
-¦       network_tools.py
-¦       system_check.py
-¦       system_tools.py
-¦       __init__.py
-¦       
-+---ui
-    ¦   dashboard.py
-    ¦   hotkeys.py
-    ¦   
-    +---__pycache__
-            dashboard.cpython-314.pyc
-            hotkeys.cpython-314.pyc
+|       automation.py
+|       install_autostart.py
+|       network_tools.py
+|       system_check.py
+|       system_tools.py
+|       __init__.py
+|       
+\---ui
+    |   dashboard.py
+    |   hotkeys.py
+    |   
+    \---panels
+            episodic_panel.py
+            evolution_panel.py
+            goals_panel.py
+            health_panel.py
+            heartbeat_panel.py
+            identity_panel.py
+            personality_panel.py
+            reflection_panel.py
+            semantic_panel.py
             

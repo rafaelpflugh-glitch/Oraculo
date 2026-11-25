@@ -1,0 +1,7 @@
+{
+  "telegram_token": "",
+  "telegram_chat_id": "",
+  "voice_enabled": false,
+  "cloud_enabled": true,
+  "local_model": "qwen2.5-coder:7b"
+}

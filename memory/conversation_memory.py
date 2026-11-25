@@ -35,3 +35,7 @@ def get_conversation_context():
 
     return text
 
+
+
+def load_conversation_memory():
+    return []

@@ -184,3 +184,4 @@ class GovernorLayer:
 # =====================================================
 
 governor = GovernorLayer()
+governor_layer = governor  # Mantém compatibilidade com quem importa com _layer

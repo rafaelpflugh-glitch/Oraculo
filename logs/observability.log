@@ -45,3 +45,33 @@
 2026-08-12T22:08:16.794164 | OBS | llm_fallback | git commit -m "checkpoint: primeiro runtime funcional"
 2026-08-12T22:08:16.796294 | DECISION | decision_error | git branch
 2026-08-12T22:08:16.796654 | OBS | decision_error | git branch
+2026-08-12T22:23:46.266079 | DECISION | decision_error | Explique em uma frase o que é um transistor.
+2026-08-12T22:23:46.266456 | OBS | decision_error | Explique em uma frase o que é um transistor.
+2026-08-12T22:24:02.234668 | DECISION | llm_fallback | Explique em uma frase o que é um transistor.
+2026-08-12T22:24:02.235123 | OBS | llm_fallback | Explique em uma frase o que é um transistor.
+2026-08-12T22:25:07.511287 | DECISION | decision_error | Quem é você?
+2026-08-12T22:25:07.511706 | OBS | decision_error | Quem é você?
+2026-08-12T22:25:15.279148 | DECISION | llm_fallback | Quem é você?
+2026-08-12T22:25:15.279534 | OBS | llm_fallback | Quem é você?
+2026-08-12T22:25:43.224388 | DECISION | decision_error | Qual é a capital da França?
+2026-08-12T22:25:43.224781 | OBS | decision_error | Qual é a capital da França?
+2026-08-12T22:25:49.234960 | DECISION | llm_fallback | Qual é a capital da França?
+2026-08-12T22:25:49.235330 | OBS | llm_fallback | Qual é a capital da França?
+2026-08-12T23:19:53.157895 | DECISION | decision_error | Explique em uma frase o que é um transistor.
+2026-08-12T23:19:53.158283 | OBS | decision_error | Explique em uma frase o que é um transistor.
+2026-08-12T23:20:25.383728 | DECISION | llm_fallback | Explique em uma frase o que é um transistor.
+2026-08-12T23:20:25.384102 | OBS | llm_fallback | Explique em uma frase o que é um transistor.
+2026-08-12T23:20:38.255824 | DECISION | decision_error | O projeto ORÁCULO está com um erro no router. Preciso investigar isso agora.
+2026-08-12T23:20:38.256188 | OBS | decision_error | O projeto ORÁCULO está com um erro no router. Preciso investigar isso agora.
+2026-08-12T23:21:27.563432 | DECISION | decision_error | Quero aprender mais sobre Python e programação.
+2026-08-12T23:21:27.563809 | OBS | decision_error | Quero aprender mais sobre Python e programação.
+2026-08-12T23:21:53.632182 | DECISION | llm_fallback | Quero aprender mais sobre Python e programação.
+2026-08-12T23:21:53.632521 | OBS | llm_fallback | Quero aprender mais sobre Python e programação.
+2026-08-14T00:23:18.080660 | DECISION | decision_error | teste de arquitetura
+2026-08-14T00:23:18.081824 | OBS | decision_error | teste de arquitetura
+2026-08-14T00:24:29.693089 | DECISION | llm_fallback | teste de arquitetura
+2026-08-14T00:24:29.695594 | OBS | llm_fallback | teste de arquitetura
+2026-09-21T23:33:24.571825 | DECISION | decision_error | quem é cove?
+2026-09-21T23:33:24.572937 | OBS | decision_error | quem é cove?
+2026-09-21T23:34:05.165838 | DECISION | llm_fallback | quem é cove?
+2026-09-21T23:34:05.166164 | OBS | llm_fallback | quem é cove?

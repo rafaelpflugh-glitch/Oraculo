@@ -1,0 +1,8 @@
+Protocolos de Reconhecimento de Rede e Perímetro do sIC mAGUS tECHNOMANCER:
+- Varredura Rápida de Portas: network_recon(target="<alvo>", mode="quick_scan")
+- Detecção de Versões e Serviços: network_recon(target="<alvo>", mode="service_scan")
+- Fingerprinting Web & Headers: network_recon(target="<url>", mode="web_recon")
+- Investigação DNS & WHOIS: network_recon(target="<dominio>", mode="dns_whois")
+- Descoberta de Hosts na LAN (ARP + Interfaces): network_recon(target="localhost", mode="lan_discovery")
+- Varredura de Espectro Wi-Fi (BSSID/Canais): wifi_recon_scan()
+- Varredura Bluetooth PnP: bluetooth_device_scan()

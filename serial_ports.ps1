@@ -1,0 +1,1 @@
+Get-WmiObject -Class Win32_PnPEntity | Where-Object {$_.Description -like '*COM*'}

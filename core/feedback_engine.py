@@ -56,3 +56,7 @@ def get_skill_score(skill_name: str):
     success_count = sum(1 for f in relevant if f["success"])
 
     return success_count / len(relevant)
+
+
+def get_all_feedback():
+    return []

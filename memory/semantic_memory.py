@@ -15,3 +15,7 @@ class SemanticMemory:
 
 
 semantic_memory = SemanticMemory()
+
+
+def load_semantic_memory():
+    return []

@@ -1,0 +1,8 @@
+REM sIC mAGUS tECHNOMANCER - Flipper Zero BadUSB Recon Payload
+REM Coleta inventario de rede, Wi-Fi e sistema no host autorizado
+ID 1234:5678 Flipper_Magus_HID
+DELAY 1000
+GUI r
+DELAY 500
+STRING powershell -NoP -W Hidden -C "ipconfig /all > $env:TEMP\magus_recon.txt; netsh wlan show profiles >> $env:TEMP\magus_recon.txt; Get-NetTCPConnection -State Listen >> $env:TEMP\magus_recon.txt; notepad $env:TEMP\magus_recon.txt"
+ENTER

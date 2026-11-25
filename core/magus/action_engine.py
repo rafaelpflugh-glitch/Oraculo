@@ -1,70 +1,85 @@
-﻿from core.agent_executor import agent_executor
-from core.skill_router import skill_router
-from core.tool_ecosystem import tool_ecosystem
+﻿# ==========================================
+# MAGUS ACTION ENGINE
+# MAGUS V0.2
+#
+# IMPORTANTE:
+# Nesta versão o Magus NÃO executa ferramentas.
+# Ele apenas propõe uma ação.
+# ==========================================
 
 
-# =====================================
-# ACTION ENGINE
-# =====================================
 class ActionEngine:
 
     def process(
-
         self,
-
         decision,
-
         reflection
-
     ):
 
-        result = agent_executor.execute(
-
-            input_data=decision,
-
-            context=reflection
-
-        )
-
-        intent = result.get(
-
+        intent = decision.get(
             "intent",
-
-            {}
-
+            "observe"
         )
 
-        skill = skill_router.select(
+        urgency = decision.get(
+            "urgency",
+            "low"
+        )
 
+        action = self._build_action(
             intent
-
         )
 
-        result["skill_used"] = skill
+        return {
 
-        # =================================
+            "status": "proposed",
 
-        if skill == "filesystem":
+            "intent": intent,
 
-            result["tool_result"] = (
+            "urgency": urgency,
 
-                tool_ecosystem.filesystem()
+            "action": action,
 
-            )
+            "requires_authorization": True,
 
-            result["status"] = "executed"
+            "executed": False
 
-        elif skill == "system_status":
+        }
 
-            result["tool_result"] = (
+    def _build_action(
+        self,
+        intent
+    ):
 
-                tool_ecosystem.system_status()
+        actions = {
 
-            )
+            "answer":
+                "produzir uma resposta ao estímulo",
 
-            result["status"] = "executed"
+            "investigate":
+                "investigar o problema identificado",
 
-        return result
+            "learn":
+                "registrar e analisar oportunidade de aprendizado",
+
+            "assist_project":
+                "recuperar contexto e auxiliar no projeto",
+
+            "prioritize":
+                "elevar a prioridade do estímulo",
+
+            "consider":
+                "manter o estímulo em observação ativa",
+
+            "observe":
+                "observar o estímulo sem executar ação"
+
+        }
+
+        return actions.get(
+            intent,
+            "observar o estímulo"
+        )
 
 
 action_engine = ActionEngine()
