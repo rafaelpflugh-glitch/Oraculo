@@ -195,7 +195,7 @@ def load_config():
         "telegram_token": "",
         "telegram_chat_id": "",
         "gemini_api_key": "",
-        "gemini_model": "gemini-2.5-flash",
+        "gemini_model": "gemini-3.8-flash",
         "voice_enabled": False,
         "cloud_enabled": True,
         "gatekeeper_interactive": False,
@@ -399,18 +399,16 @@ def get_memories_context(limit: int = 15) -> str:
 
 
 def load_dynamic_skills_text() -> str:
-    skills_text = ""
-    if os.path.exists(SKILLS_DIR):
-        for filename in sorted(os.listdir(SKILLS_DIR)):
-            filepath = os.path.join(SKILLS_DIR, filename)
-            if os.path.isfile(filepath) and filename.endswith((".txt", ".md", ".py")) and not filename.startswith("__"):
-                try:
-                    with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
-                        snippet = f.read()[:1200]
-                        skills_text += f"\n--- [SKILL: {filename}] ---\n{snippet}\n"
-                except Exception:
-                    pass
-    return skills_text
+    """Retorna apenas um índice compacto das skills .py forjadas (evita inflar o prompt do modelo local)."""
+    if not os.path.exists(SKILLS_DIR):
+        return ""
+    ignored = {"base_contract.py", "registry.py", "router.py", "loader.py"}
+    entries = []
+    for filename in sorted(os.listdir(SKILLS_DIR)):
+        filepath = os.path.join(SKILLS_DIR, filename)
+        if os.path.isfile(filepath) and filename.endswith(".py") and not filename.startswith("_") and filename.lower() not in ignored:
+            entries.append(f"- `{filename[:-3]}` (`skills/{filename}`)")
+    return "\n".join(entries[:12])
 
 
 def read_own_dna(args: dict = None) -> str:

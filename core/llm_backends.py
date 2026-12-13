@@ -35,7 +35,7 @@ CLOUD_PRESETS = {
 
 def check_ollama_online(base_url: str = DEFAULT_OLLAMA_URL) -> tuple[bool, list[str]]:
     try:
-        res = requests.get(f"{base_url.rstrip('/')}/api/tags", timeout=2.5)
+        res = requests.get(f"{base_url.rstrip('/')}/api/tags", timeout=0.6)
         if res.status_code == 200:
             return True, [m["name"] for m in res.json().get("models", [])]
     except Exception:
@@ -47,7 +47,7 @@ def check_llama_server_online(base_url: str = DEFAULT_LLAMA_SERVER_URL) -> tuple
     try:
         clean = base_url.rstrip("/")
         url = f"{clean}/models" if clean.endswith("/v1") else f"{clean}/v1/models"
-        res = requests.get(url, timeout=2.0)
+        res = requests.get(url, timeout=0.35)
         if res.status_code == 200:
             data = res.json()
             models = [m.get("id", "local-gguf") for m in data.get("data", [])]
@@ -226,7 +226,7 @@ def _convert_schema_to_gemini(schema: dict) -> dict:
 def chat_completion_gemini_native(
     messages: list[dict],
     api_key: str,
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-3.8-flash",
     tools: list[dict] | None = None,
     timeout: int = 120,
     max_tokens: int = 4096,
@@ -237,9 +237,9 @@ def chat_completion_gemini_native(
     """
     key = (api_key or "").strip()
     if not key:
-        raise ValueError("Chave Gemini API (Google AI Studio) não configurada. Cole sua chave gratuita em Configurações no HUD.")
+        raise ValueError("Chave Gemini API (Google AI Studio) não configurada. Cole sua chave em Config no HUD.")
 
-    model_id = (model or "gemini-2.5-flash").strip()
+    model_id = (model or "gemini-3.8-flash").strip()
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={key}"
 
     sys_parts = []
@@ -341,7 +341,7 @@ def chat_completion_auto_cascade(
     ollama_url: str = DEFAULT_OLLAMA_URL,
     llama_server_url: str = DEFAULT_LLAMA_SERVER_URL,
     gemini_api_key: str = "",
-    gemini_model: str = "gemini-2.5-flash",
+    gemini_model: str = "gemini-3.8-flash",
     nvidia_api_key: str = "",
     nvidia_model: str = "meta/llama-3.3-70b-instruct",
     openrouter_api_key: str = "",
@@ -471,7 +471,7 @@ def chat_completion_unified(
     cloud_api_key: str = "",
     cloud_model: str = "auto",
     gemini_api_key: str = "",
-    gemini_model: str = "gemini-2.5-flash",
+    gemini_model: str = "gemini-3.8-flash",
     nvidia_api_key: str = "",
     openrouter_api_key: str = "",
     think: bool | None = None,
@@ -546,13 +546,16 @@ def chat_completion_unified(
         )
 
     if chosen_backend == "auto":
-        ls_ok, ls_models = check_llama_server_online(llama_server_url)
         ol_ok, _ = check_ollama_online(ollama_url)
-        if ls_ok and not ol_ok:
-            chosen_backend = "llama_server"
-            chosen_model = ls_models[0]
-        else:
+        if ol_ok:
             chosen_backend = "ollama"
+        else:
+            ls_ok, ls_models = check_llama_server_online(llama_server_url)
+            if ls_ok:
+                chosen_backend = "llama_server"
+                chosen_model = ls_models[0]
+            else:
+                chosen_backend = "ollama"
 
     if chosen_backend == "llama_server":
         return chat_completion_openai_compat(

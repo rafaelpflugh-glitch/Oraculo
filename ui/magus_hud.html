@@ -34,10 +34,11 @@
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --sidebar-w: 276px;
+      --sidebar-w: 296px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    select, option { background-color: #16161D; color: #F3F4F6; }
 
     html, body {
       height: 100%;
@@ -100,22 +101,40 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 14.5px;
-      letter-spacing: 0.02em;
-      color: var(--text-primary);
+      min-width: 0;
     }
 
     .brand-mark {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #9333EA, #6D28D9);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(109, 40, 217, 0.14));
+      border: 1px solid rgba(168, 85, 247, 0.45);
       display: grid;
       place-items: center;
-      font-size: 13px;
-      box-shadow: 0 2px 10px rgba(147, 51, 234, 0.35);
       flex-shrink: 0;
+    }
+
+    .brand-text-wrap {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--accent-soft);
+      letter-spacing: 0.04em;
     }
 
     .version-tag {
@@ -291,29 +310,214 @@
 
     .ws-save-btn:hover { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-soft); }
 
-    .telemetry-strip {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-secondary);
-    }
-
-    .tele-pill {
+    /* Painel de Monitoramento do PC na Sidebar */
+    .monitor-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 8px;
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .monitor-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .kali-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--green);
+      background: var(--green-bg);
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    .metric-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+
+    .metric-lbl { color: var(--text-secondary); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .metric-val { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+
+    .meter-track {
+      height: 5px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 99px;
       overflow: hidden;
     }
 
-    .tele-pill b { color: var(--text-primary); font-weight: 500; }
-    .tele-ok { color: var(--green) !important; }
+    .meter-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #9333EA, #C084FC);
+      transition: width 0.35s ease;
+    }
+
+    .meter-fill.ok { background: linear-gradient(90deg, #10B981, #34D399); }
+    .meter-fill.warn { background: linear-gradient(90deg, #D97706, #FBBF24); }
+    .meter-fill.danger { background: linear-gradient(90deg, #E11D48, #FB7185); }
+
+    .monitor-drives {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .monitor-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding-top: 5px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Seletor de Cérebro Customizado (Dark Popover confiável no Windows Chrome) */
+    .brain-dropdown {
+      position: relative;
+    }
+
+    .brain-trigger {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .brain-trigger:hover { background: var(--bg-surface-hover); border-color: var(--border-accent); }
+
+    .brain-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 310px;
+      background: #14141C;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 80;
+    }
+
+    .brain-menu.open { display: flex; }
+
+    .brain-option {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 10px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .brain-option:hover { background: var(--bg-surface-hover); }
+    .brain-option.active {
+      background: rgba(168, 85, 247, 0.14);
+      border-color: rgba(168, 85, 247, 0.42);
+    }
+
+    .brain-opt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .brain-opt-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .brain-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.07);
+      color: var(--text-secondary);
+    }
+
+    .brain-tag.ready { background: var(--green-bg); color: var(--green); }
+    .brain-tag.need { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
+
+    .gemini-highlight-box {
+      background: rgba(168, 85, 247, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.30);
+      border-radius: 11px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gemini-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .gemini-link {
+      font-size: 12px;
+      color: var(--accent-soft);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .gemini-link:hover { text-decoration: underline; }
+
+    .gemini-test-status {
+      font-size: 12.5px;
+      min-height: 18px;
+      color: var(--text-secondary);
+    }
 
     /* ==================== ÁREA PRINCIPAL ==================== */
     .main-area {
@@ -980,10 +1184,17 @@
       <div class="sidebar-header">
         <div class="brand-row">
           <div class="brand-title">
-            <div class="brand-mark">⚡</div>
-            <span>sIC mAGUS</span>
+            <div class="brand-mark">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C084FC" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 20.66 7 20.66 17 12 22 3.34 17 3.34 7 12 2"></polygon>
+                <circle cx="12" cy="12" r="2.8" fill="#A855F7"></circle>
+              </svg>
+            </div>
+            <div class="brand-text-wrap">
+              <span class="brand-name">MAGUS TECHNOMANCER</span>
+              <span class="brand-sub">ORÁCULO • <span id="versionTag">v35.1</span></span>
+            </div>
           </div>
-          <span class="version-tag" id="versionTag">v32.0</span>
         </div>
         <button class="btn-new-chat" id="btnNewChat" onclick="createNewSession()">
           <span>＋</span> Nova conversa
@@ -999,7 +1210,7 @@
         <div class="ws-box">
           <div class="ws-label">
             <span>Workspace</span>
-            <span class="ws-tools-count" id="toolsCountBadge">43 tools</span>
+            <span class="ws-tools-count" id="toolsCountBadge">51 tools</span>
           </div>
           <div class="ws-input-row">
             <input type="text" id="workspaceInput" class="ws-input" value="C:\ORACULO" placeholder="C:\meu_projeto" />
@@ -1007,11 +1218,41 @@
           </div>
         </div>
 
-        <div class="telemetry-strip">
-          <div class="tele-pill"><span>CPU</span><b id="teleCpu">--%</b></div>
-          <div class="tele-pill"><span>RAM</span><b id="teleRam">-- GB</b></div>
-          <div class="tele-pill"><span>C:\</span><b id="teleDiskC">-- GB</b></div>
-          <div class="tele-pill"><span>Kali</span><b class="tele-ok" id="teleKali">OK</b></div>
+        <div class="monitor-card" id="pcMonitorCard">
+          <div class="monitor-head">
+            <span>Monitor do PC</span>
+            <span class="kali-pill" id="teleKali">KALI OK</span>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-top">
+              <span class="metric-lbl" id="teleCpuName">CPU</span>
+              <span class="metric-val" id="teleCpu">--%</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="barCpu" style="width:0%"></div></div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-top">
+              <span class="metric-lbl">RAM</span>
+              <span class="metric-val" id="teleRam">-- / -- GB</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="barRam" style="width:0%"></div></div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-top">
+              <span class="metric-lbl" id="teleGpuName">GPU RX 6600</span>
+              <span class="metric-val" style="color:var(--accent-soft);">VULKAN</span>
+            </div>
+          </div>
+
+          <div class="monitor-drives" id="teleDrivesList"></div>
+
+          <div class="monitor-foot">
+            <span id="teleLedger">Ledger: -- blocos</span>
+            <span>SHA-256</span>
+          </div>
         </div>
       </div>
     </aside>
@@ -1029,12 +1270,43 @@
         </div>
 
         <div class="topbar-right">
-          <select id="brainSelect" class="top-select" title="Cérebro ativo" onchange="onBrainChange()">
-            <option value="local">Local (RX 6600)</option>
-            <option value="cascade">⚡ Cascata Auto-Fallback</option>
-            <option value="gemini">Gemini Frontier</option>
-            <option value="cloud">Nuvem (Camada 3)</option>
-          </select>
+          <div class="brain-dropdown" id="brainDropdown">
+            <button class="brain-trigger" id="brainTriggerBtn" onclick="toggleBrainMenu(event)">
+              <span class="status-dot" id="brainTriggerDot"></span>
+              <span id="brainTriggerLabel">Local (RX 6600)</span>
+              <span style="color:var(--text-muted);font-size:11px;">▾</span>
+            </button>
+            <div class="brain-menu" id="brainMenu">
+              <button class="brain-option" data-mode="local" onclick="selectBrainMode('local')">
+                <div class="brain-opt-head">
+                  <span>Local (RX 6600)</span>
+                  <span class="brain-tag ready">Offline</span>
+                </div>
+                <span class="brain-opt-sub" id="optLocalDesc">qwen3:8b rodando 100% na sua GPU</span>
+              </button>
+              <button class="brain-option" data-mode="gemini" onclick="selectBrainMode('gemini')">
+                <div class="brain-opt-head">
+                  <span>Gemini API (Moderno)</span>
+                  <span class="brain-tag" id="optGeminiBadge">Configurar</span>
+                </div>
+                <span class="brain-opt-sub" id="optGeminiDesc">gemini-3.8-flash • Google AI Studio</span>
+              </button>
+              <button class="brain-option" data-mode="cascade" onclick="selectBrainMode('cascade')">
+                <div class="brain-opt-head">
+                  <span>Cascata Auto-Fallback</span>
+                  <span class="brain-tag">Auto</span>
+                </div>
+                <span class="brain-opt-sub">Gemini → NVIDIA → OpenRouter → RX 6600</span>
+              </button>
+              <button class="brain-option" data-mode="cloud" onclick="selectBrainMode('cloud')">
+                <div class="brain-opt-head">
+                  <span>Nuvem / Proxy (Camada 3)</span>
+                  <span class="brain-tag" id="optCloudBadge">Preset</span>
+                </div>
+                <span class="brain-opt-sub" id="optCloudDesc">NVIDIA / OpenRouter / EasyCLI / Colab</span>
+              </button>
+            </div>
+          </div>
           <button class="top-btn" onclick="openJobsModal()">⏱ Rotinas</button>
           <button class="top-btn" onclick="openCleanerModal()">🧹 Faxineiro</button>
           <button class="top-btn" onclick="openConfigModal()">⚙ Config</button>
@@ -1103,17 +1375,31 @@
         </div>
       </div>
 
-      <div class="field-row">
-        <div class="field-group">
-          <label>Chave Google AI Studio (Gemini Frontier)</label>
-          <input type="password" id="cfgGeminiKey" class="field-input" placeholder="AIza... (deixe vazio para manter)" />
+      <div class="gemini-highlight-box">
+        <div class="gemini-box-head">
+          <span>Gemini API (Google AI Studio — Modelos Modernos)</span>
+          <a class="gemini-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gerar chave no AI Studio ↗</a>
         </div>
-        <div class="field-group">
-          <label>Modelo Gemini</label>
-          <select id="cfgGeminiModel" class="field-select">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Rápido + Visão)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (Arquitetura pesada)</option>
-          </select>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Chave API Gemini (AIza...)</label>
+            <input type="password" id="cfgGeminiKey" class="field-input" placeholder="AIza... (cole sua chave do Google AI Studio)" />
+          </div>
+          <div class="field-group">
+            <label>Modelo Gemini</label>
+            <select id="cfgGeminiModel" class="field-select">
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Recomendado — Agentes & Código)</option>
+              <option value="gemini-3.7-flash">gemini-3.7-flash (Rápido para agentes)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra-leve)</option>
+              <option value="gemini-4-argon">gemini-4-argon (Gemini 4)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Clássico estável)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Raciocínio pesado)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <span class="gemini-test-status" id="geminiTestStatus">Cole a chave acima e clique em testar para ativar.</span>
+          <button class="top-btn" id="btnTestGemini" style="border-color:var(--border-accent);color:var(--accent-soft);" onclick="testAndActivateGemini()">Testar & Ativar Gemini</button>
         </div>
       </div>
 
@@ -1209,6 +1495,7 @@
     let isStreaming = false;
     let lastTelemetry = null;
     let currentAgentMode = 'build';
+    let currentBrainMode = 'local';
 
     // ==================== UTILITÁRIOS ====================
     function showToast(msg) {
@@ -1620,7 +1907,7 @@
           body: JSON.stringify({
             message: msg,
             agent: document.getElementById('agentSelect').value,
-            brain_mode: document.getElementById('brainSelect').value,
+            brain_mode: currentBrainMode,
             agent_mode: currentAgentMode,
             session_id: activeSessionId,
           }),
@@ -1710,47 +1997,157 @@
       } catch {}
     }
 
-    // ==================== TELEMETRIA & WORKSPACE ====================
+    // ==================== TELEMETRIA & MONITOR DO PC ====================
+    function meterClass(pct) {
+      if (pct >= 88) return 'meter-fill danger';
+      if (pct >= 72) return 'meter-fill warn';
+      return 'meter-fill';
+    }
+
+    function renderBrainUI(t) {
+      const mode = currentBrainMode || (t && t.brain_mode) || 'local';
+      const triggerLbl = document.getElementById('brainTriggerLabel');
+      const statusText = document.getElementById('statusText');
+      const optGeminiBadge = document.getElementById('optGeminiBadge');
+      const optGeminiDesc = document.getElementById('optGeminiDesc');
+      const optLocalDesc = document.getElementById('optLocalDesc');
+      const optCloudDesc = document.getElementById('optCloudDesc');
+
+      const localModel = (t && t.local_model) || 'qwen3:8b';
+      const gemModel = (t && t.gemini_model) || 'gemini-3.8-flash';
+      const hasGem = Boolean(t && t.has_gemini_key);
+
+      if (optLocalDesc) optLocalDesc.textContent = `${localModel} • 100% offline na sua GPU`;
+      if (optGeminiDesc) optGeminiDesc.textContent = `${gemModel} • Google AI Studio`;
+      if (optGeminiBadge) {
+        optGeminiBadge.textContent = hasGem ? 'Chave OK' : 'Configurar';
+        optGeminiBadge.className = hasGem ? 'brain-tag ready' : 'brain-tag need';
+      }
+      if (optCloudDesc && t && t.cloud_preset) {
+        optCloudDesc.textContent = `Preset ativo: ${t.cloud_preset.toUpperCase()}`;
+      }
+
+      if (mode === 'gemini') {
+        triggerLbl.textContent = `Gemini (${gemModel})`;
+        statusText.textContent = hasGem ? `Gemini • ${gemModel}` : 'Gemini (cole a chave em Config)';
+      } else if (mode === 'cascade') {
+        const provs = [];
+        if (hasGem) provs.push('Gemini');
+        if (t && t.has_nvidia_key) provs.push('NVIDIA');
+        if (t && t.has_openrouter_key) provs.push('OpenRouter');
+        provs.push('RX 6600');
+        triggerLbl.textContent = 'Cascata Auto-Fallback';
+        statusText.textContent = `Cascata: ${provs.join(' → ')}`;
+      } else if (mode === 'cloud') {
+        const cp = (t && t.cloud_preset) || 'nuvem';
+        triggerLbl.textContent = `Nuvem (${cp})`;
+        statusText.textContent = `Camada 3 • ${cp}`;
+      } else {
+        triggerLbl.textContent = 'Local (RX 6600)';
+        statusText.textContent = `${localModel} • RX 6600`;
+      }
+
+      document.querySelectorAll('.brain-option').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+    }
+
+    function toggleBrainMenu(ev) {
+      ev.stopPropagation();
+      document.getElementById('brainMenu').classList.toggle('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('brainDropdown');
+      const menu = document.getElementById('brainMenu');
+      if (dd && menu && !dd.contains(e.target)) menu.classList.remove('open');
+    });
+
+    async function selectBrainMode(mode) {
+      document.getElementById('brainMenu').classList.remove('open');
+      currentBrainMode = mode;
+      renderBrainUI(lastTelemetry);
+
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brain_mode: mode }),
+      });
+      await refreshTelemetry();
+
+      if (mode === 'gemini' && lastTelemetry && !lastTelemetry.has_gemini_key) {
+        showToast('Cole sua chave do Google AI Studio para ativar o Gemini!');
+        await openConfigModal();
+        setTimeout(() => document.getElementById('cfgGeminiKey').focus(), 120);
+        return;
+      }
+      showToast(`Cérebro ativo: ${mode.toUpperCase()}`);
+    }
+
     async function refreshTelemetry() {
       try {
         const res = await fetch('/api/telemetry');
         const t = await res.json();
         lastTelemetry = t;
 
-        document.getElementById('versionTag').textContent = (t.version || 'v32.0').split(' ')[0];
-        document.getElementById('toolsCountBadge').textContent = `${t.total_tools || 43} tools`;
-        document.getElementById('teleCpu').textContent = `${Math.round(t.cpu_percent || 0)}%`;
-        document.getElementById('teleRam').textContent = `${t.ram_used_gb}G`;
+        document.getElementById('versionTag').textContent = (t.version || 'v35.1').split(' ')[0];
+        document.getElementById('toolsCountBadge').textContent = `${t.total_tools || 51} tools`;
 
-        const cDrive = (t.drives || []).find(d => String(d.drive || '').toUpperCase().startsWith('C'));
-        if (cDrive) document.getElementById('teleDiskC').textContent = `${Math.round(cDrive.free_gb)}G`;
+        // CPU
+        const cpuPct = Math.round(t.cpu_percent || 0);
+        const cpuName = (t.cpu_name || 'CPU').replace(/with Radeon.*$/i, '').trim();
+        document.getElementById('teleCpuName').textContent = `CPU • ${cpuName.slice(0, 22)}`;
+        document.getElementById('teleCpu').textContent = `${cpuPct}%`;
+        const barCpu = document.getElementById('barCpu');
+        barCpu.style.width = `${Math.min(100, Math.max(2, cpuPct))}%`;
+        barCpu.className = meterClass(cpuPct);
+
+        // RAM
+        const ramPct = Math.round(t.ram_percent || 0);
+        document.getElementById('teleRam').textContent = `${t.ram_used_gb} / ${t.ram_total_gb} GB (${ramPct}%)`;
+        const barRam = document.getElementById('barRam');
+        barRam.style.width = `${Math.min(100, Math.max(2, ramPct))}%`;
+        barRam.className = meterClass(ramPct);
+
+        // GPU
+        const gpuShort = (t.gpu_name || 'RX 6600').replace(/\(.*?\)/g, '').trim();
+        document.getElementById('teleGpuName').textContent = `GPU • ${gpuShort.slice(0, 24)}`;
+
+        // Discos (C:, D:, F:...)
+        const drivesEl = document.getElementById('teleDrivesList');
+        if (drivesEl && Array.isArray(t.drives)) {
+          drivesEl.innerHTML = t.drives.map(d => {
+            const pct = Math.round(d.used_percent ?? d.percent ?? 0);
+            const cls = pct >= 90 ? 'meter-fill danger' : (pct >= 78 ? 'meter-fill warn' : 'meter-fill ok');
+            return `
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-lbl">Disco ${escapeHtml(d.drive)}</span>
+                  <span class="metric-val">${d.free_gb} GB livres</span>
+                </div>
+                <div class="meter-track"><div class="${cls}" style="width:${Math.min(100, Math.max(2, pct))}%"></div></div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Kali + Ledger
+        const kaliEl = document.getElementById('teleKali');
+        if (kaliEl) kaliEl.textContent = `${(t.kali_distro || 'kali').toUpperCase()} OK`;
+        const ledEl = document.getElementById('teleLedger');
+        if (ledEl) ledEl.textContent = `Ledger: ${t.ledger_blocks || 0} blocos`;
 
         const wsInput = document.getElementById('workspaceInput');
         if (document.activeElement !== wsInput && t.active_workspace) {
           wsInput.value = t.active_workspace;
         }
 
-        const brainSel = document.getElementById('brainSelect');
-        if (t.brain_mode) brainSel.value = t.brain_mode;
+        if (t.brain_mode) currentBrainMode = t.brain_mode;
+        renderBrainUI(t);
+
         if (t.agent_mode) {
           currentAgentMode = t.agent_mode;
           updateModeButtonUI();
-        }
-
-        const statusText = document.getElementById('statusText');
-        if (t.brain_mode === 'cascade') {
-          const provs = [];
-          if (t.has_gemini_key) provs.push('Gemini');
-          if (t.has_nvidia_key) provs.push('NVIDIA');
-          if (t.has_openrouter_key) provs.push('OpenRouter');
-          provs.push('RX 6600');
-          statusText.textContent = `Cascata: ${provs.join(' → ')}`;
-        } else if (t.brain_mode === 'gemini') {
-          statusText.textContent = t.has_gemini_key ? `Gemini • ${t.gemini_model}` : 'Gemini (sem chave)';
-        } else if (t.brain_mode === 'cloud') {
-          statusText.textContent = `Nuvem • ${t.cloud_preset}`;
-        } else {
-          statusText.textContent = `${t.local_model} • RX 6600`;
         }
       } catch {}
     }
@@ -1767,15 +2164,41 @@
       else showToast(data.error || 'Pasta não encontrada');
     }
 
-    async function onBrainChange() {
-      const brain_mode = document.getElementById('brainSelect').value;
-      await fetch('/api/config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ brain_mode }),
-      });
-      await refreshTelemetry();
-      showToast(`Cérebro alterado para: ${brain_mode.toUpperCase()}`);
+    async function testAndActivateGemini() {
+      const btn = document.getElementById('btnTestGemini');
+      const statusEl = document.getElementById('geminiTestStatus');
+      const key = document.getElementById('cfgGeminiKey').value.trim();
+      const model = document.getElementById('cfgGeminiModel').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Testando...';
+      statusEl.style.color = 'var(--text-secondary)';
+      statusEl.textContent = `Conectando em ${model}...`;
+
+      try {
+        const res = await fetch('/api/gemini/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gemini_api_key: key, gemini_model: model, activate: true }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          statusEl.style.color = 'var(--green)';
+          statusEl.textContent = `✓ Conectado e ativo em ${data.model}!`;
+          currentBrainMode = 'gemini';
+          await refreshTelemetry();
+          showToast(`Gemini ${data.model} ativado!`);
+        } else {
+          statusEl.style.color = 'var(--red)';
+          statusEl.textContent = `✕ ${data.error || 'Falha na chave Gemini'}`;
+        }
+      } catch (e) {
+        statusEl.style.color = 'var(--red)';
+        statusEl.textContent = `✕ Erro: ${e.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Testar & Ativar Gemini';
+      }
     }
 
     function updateModeButtonUI() {
@@ -1832,8 +2255,13 @@
       if (t.local_model) selModel.value = t.local_model;
 
       document.getElementById('cfgThinking').value = t.thinking_mode || 'auto';
-      document.getElementById('cfgGeminiModel').value = t.gemini_model || 'gemini-2.5-flash';
+      document.getElementById('cfgGeminiModel').value = t.gemini_model || 'gemini-3.8-flash';
       document.getElementById('cfgCloudPreset').value = t.cloud_preset || 'freellmapi';
+      const gStatus = document.getElementById('geminiTestStatus');
+      if (gStatus) {
+        gStatus.style.color = t.has_gemini_key ? 'var(--green)' : 'var(--text-secondary)';
+        gStatus.textContent = t.has_gemini_key ? `✓ Chave Gemini salva (${t.gemini_model || 'gemini-3.8-flash'}).` : 'Cole a chave acima e clique em testar para ativar.';
+      }
       document.getElementById('cfgGeminiKey').value = '';
       document.getElementById('cfgNvidiaKey').value = '';
       document.getElementById('cfgOpenRouterKey').value = '';

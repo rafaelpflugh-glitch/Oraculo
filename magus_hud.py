@@ -63,12 +63,12 @@ def api_telemetry():
         for a in list_specialists()
     ]
     return jsonify({
-        "version": "v35.0 OMNI",
+        "version": "v35.1 OMNI",
         "operator": cfg.get("operator", "RAFAEL"),
         "active_workspace": cfg.get("active_workspace", CURRENT_ROOT),
         "agent_mode": cfg.get("agent_mode", "build"),
         "brain_mode": cfg.get("brain_mode", "local"),
-        "gemini_model": cfg.get("gemini_model", "gemini-2.5-flash"),
+        "gemini_model": cfg.get("gemini_model", "gemini-3.8-flash"),
         "has_gemini_key": bool((cfg.get("gemini_api_key") or "").strip()),
         "has_nvidia_key": bool((cfg.get("nvidia_api_key") or "").strip()),
         "has_openrouter_key": bool((cfg.get("openrouter_api_key") or "").strip()),
@@ -148,6 +148,41 @@ def api_workspace_undo():
     ws = cfg.get("active_workspace", CURRENT_ROOT)
     msg = workspace_undo_tool(steps=steps, workspace_root=ws)
     return jsonify({"ok": True, "message": msg})
+
+
+@app.route("/api/gemini/test", methods=["POST"])
+def api_gemini_test():
+    """Testa ao vivo a chave da Google AI Studio Gemini API com o modelo escolhido."""
+    from core.llm_backends import chat_completion_gemini_native
+    data = request.get_json(silent=True) or {}
+    cfg = load_config()
+    key = str(data.get("gemini_api_key") or "").strip() or str(cfg.get("gemini_api_key") or "").strip()
+    model = str(data.get("gemini_model") or "").strip() or str(cfg.get("gemini_model") or "gemini-3.8-flash").strip()
+    if not key:
+        return jsonify({"ok": False, "error": "Cole sua chave do Google AI Studio (AIza...) primeiro."}), 400
+    try:
+        res = chat_completion_gemini_native(
+            messages=[{"role": "user", "content": "Responda apenas: OK"}],
+            api_key=key,
+            model=model,
+            tools=None,
+            timeout=25,
+            max_tokens=32,
+        )
+        # Se passou no teste, salva automaticamente a chave + modelo
+        cfg["gemini_api_key"] = key
+        cfg["gemini_model"] = model
+        if data.get("activate"):
+            cfg["brain_mode"] = "gemini"
+        save_config(cfg)
+        return jsonify({
+            "ok": True,
+            "model": res.get("model", model),
+            "reply": (res.get("content") or "OK")[:120],
+            "brain_mode": cfg.get("brain_mode", "local"),
+        })
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 400
 
 
 @app.route("/api/config", methods=["POST"])

@@ -112,9 +112,9 @@ def stream_magus_agent(
         agent_name = f"{agent_name} [CASCATA AUTO-FALLBACK]"
     elif brain_mode == "gemini":
         backend_pref = "gemini"
-        selected_model = cfg.get("gemini_model", "gemini-2.5-flash")
+        selected_model = cfg.get("gemini_model", "gemini-3.8-flash")
         active_manifest = get_base_manifest()
-        agent_name = f"{agent_name} [GEMINI FRONTIER]"
+        agent_name = f"{agent_name} [GEMINI API]"
     elif brain_mode == "cloud":
         backend_pref = "cloud"
         selected_model = cfg.get("cloud_model", "auto")
@@ -154,7 +154,8 @@ def stream_magus_agent(
             f"[WORKSPACE ATIVO]: {active_ws}\n"
             f"Você opera como um engenheiro/agente autônomo em modo BUILD: planeje, inspecione arquivos reais "
             f"com list_dir/find_files/grep_search/read_lines/repo_knowledge_graph, faça edições cirúrgicas com patch_file "
-            f"(que grava snapshot automático para /undo), execute comandos e verifique resultados antes de concluir."
+            f"(que grava snapshot automático para /undo), execute comandos e verifique resultados antes de concluir. "
+            f"Quando uma ferramenta retornar números ou fatos reais (CPU, RAM, discos, portas, arquivos), cite os valores exatos na resposta."
         )
 
     agents_md_txt = read_workspace_agent_instructions(active_ws)
@@ -221,7 +222,7 @@ def stream_magus_agent(
     cloud_key = cfg.get("cloud_api_key", "")
     cloud_model = cfg.get("cloud_model", "auto")
     gemini_key = cfg.get("gemini_api_key", "")
-    gemini_model = cfg.get("gemini_model", "gemini-2.5-flash")
+    gemini_model = cfg.get("gemini_model", "gemini-3.8-flash")
     nvidia_key = cfg.get("nvidia_api_key", "")
     openrouter_key = cfg.get("openrouter_api_key", "")
 
