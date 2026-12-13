@@ -26,6 +26,8 @@ CLOUD_PRESETS = {
     "freellmapi": {"url": "http://127.0.0.1:31415/v1", "model": "auto", "needs_key": False},
     "nvidia": {"url": "https://integrate.api.nvidia.com/v1", "model": "deepseek-ai/deepseek-r1", "needs_key": True},
     "openrouter": {"url": "https://openrouter.ai/api/v1", "model": "deepseek/deepseek-r1:free", "needs_key": True},
+    "strata": {"url": "http://127.0.0.1:8080/v1", "model": "local-gguf", "needs_key": False},
+    "kaggle": {"url": "http://127.0.0.1:8080/v1", "model": "local-gguf", "needs_key": False},
     "colab": {"url": "http://127.0.0.1:8080/v1", "model": "local-gguf", "needs_key": False},
 }
 
@@ -194,6 +196,143 @@ def chat_completion_openai_compat(
     }
 
 
+def _convert_schema_to_gemini(schema: dict) -> dict:
+    """Converte um JSON Schema de parâmetros OpenAI/Ollama para o formato esperado pela Gemini API v1beta."""
+    if not isinstance(schema, dict):
+        return {"type": "OBJECT", "properties": {}}
+    type_map = {
+        "object": "OBJECT",
+        "string": "STRING",
+        "integer": "INTEGER",
+        "number": "NUMBER",
+        "boolean": "BOOLEAN",
+        "array": "ARRAY",
+    }
+    raw_t = str(schema.get("type", "object")).lower()
+    out = {"type": type_map.get(raw_t, "STRING")}
+    if "description" in schema:
+        out["description"] = str(schema["description"])
+    if raw_t == "object":
+        props = schema.get("properties", {}) or {}
+        out["properties"] = {k: _convert_schema_to_gemini(v) for k, v in props.items()}
+        if schema.get("required"):
+            out["required"] = list(schema["required"])
+    elif raw_t == "array":
+        out["items"] = _convert_schema_to_gemini(schema.get("items", {"type": "string"}))
+    return out
+
+
+def chat_completion_gemini_native(
+    messages: list[dict],
+    api_key: str,
+    model: str = "gemini-2.5-flash",
+    tools: list[dict] | None = None,
+    timeout: int = 120,
+    max_tokens: int = 4096,
+) -> dict:
+    """
+    Chama diretamente a Google AI Studio Gemini API v1beta com suporte nativo completo a
+    Function Calling (functionDeclarations -> functionCall -> functionResponse).
+    """
+    key = (api_key or "").strip()
+    if not key:
+        raise ValueError("Chave Gemini API (Google AI Studio) não configurada. Cole sua chave gratuita em Configurações no HUD.")
+
+    model_id = (model or "gemini-2.5-flash").strip()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={key}"
+
+    sys_parts = []
+    contents = []
+
+    for m in messages:
+        role = m.get("role", "user")
+        content_txt = str(m.get("content") or "")
+        if role == "system":
+            if content_txt.strip():
+                sys_parts.append(content_txt.strip())
+        elif role == "user":
+            contents.append({"role": "user", "parts": [{"text": content_txt}]})
+        elif role == "assistant":
+            parts = []
+            if content_txt.strip():
+                parts.append({"text": content_txt})
+            for tc in (m.get("tool_calls") or []):
+                fn = tc.get("function", {})
+                args_val = fn.get("arguments", {})
+                if isinstance(args_val, str):
+                    try:
+                        args_val = json.loads(args_val) if args_val.strip() else {}
+                    except Exception:
+                        args_val = {}
+                parts.append({"functionCall": {"name": fn.get("name", ""), "args": args_val}})
+            if parts:
+                contents.append({"role": "model", "parts": parts})
+        elif role == "tool":
+            t_name = m.get("name") or "tool"
+            contents.append({
+                "role": "user",
+                "parts": [{"functionResponse": {"name": t_name, "response": {"output": content_txt}}}],
+            })
+
+    payload = {
+        "contents": contents or [{"role": "user", "parts": [{"text": "Olá"}]}],
+        "generationConfig": {
+            "temperature": 0.25,
+            "maxOutputTokens": max_tokens,
+        },
+    }
+    if sys_parts:
+        payload["systemInstruction"] = {"parts": [{"text": "\n\n".join(sys_parts)}]}
+
+    if tools:
+        decls = []
+        for t in tools:
+            fn = t.get("function", {})
+            if not fn.get("name"):
+                continue
+            decl = {
+                "name": fn["name"],
+                "description": fn.get("description", ""),
+            }
+            params = fn.get("parameters") or {}
+            if params.get("properties"):
+                decl["parameters"] = _convert_schema_to_gemini(params)
+            decls.append(decl)
+        if decls:
+            payload["tools"] = [{"functionDeclarations": decls}]
+
+    res = requests.post(url, headers={"Content-Type": "application/json"}, json=payload, timeout=timeout)
+    if res.status_code != 200:
+        raise RuntimeError(f"Gemini HTTP {res.status_code}: {res.text[:400]}")
+
+    data = res.json()
+    cand = (data.get("candidates") or [{}])[0]
+    parts = cand.get("content", {}).get("parts", []) or []
+
+    text_chunks = []
+    tool_calls = []
+    for idx, p in enumerate(parts):
+        if "text" in p and p["text"]:
+            text_chunks.append(p["text"])
+        if "functionCall" in p:
+            fc = p["functionCall"]
+            tool_calls.append({
+                "id": f"gemini_call_{idx}",
+                "type": "function",
+                "function": {
+                    "name": fc.get("name", ""),
+                    "arguments": fc.get("args", {}) or {},
+                },
+            })
+
+    return {
+        "content": "\n".join(text_chunks).strip(),
+        "tool_calls": tool_calls,
+        "backend": "gemini-frontier",
+        "model": model_id,
+    }
+
+
 def chat_completion_unified(
     messages: list[dict],
     model: str,
@@ -204,17 +343,37 @@ def chat_completion_unified(
     cloud_url: str = DEFAULT_CLOUD_URL,
     cloud_api_key: str = "",
     cloud_model: str = "auto",
+    gemini_api_key: str = "",
+    gemini_model: str = "gemini-2.5-flash",
     think: bool | None = None,
     max_tokens: int = 1536,
     timeout: int = 120,
 ) -> dict:
     """
-    Chama o motor configurado ('ollama', 'llama_server', 'cloud' ou 'auto').
+    Chama o motor configurado ('ollama', 'llama_server', 'gemini', 'cloud' ou 'auto').
     Inclui compactação automática de contexto e trava anti-loop (`num_predict` / `max_tokens`).
     """
     compacted = compact_history(messages)
     chosen_backend = backend
     chosen_model = model
+
+    if chosen_backend == "gemini":
+        last_user = next((str(m.get("content", "")) for m in reversed(compacted) if m.get("role") == "user"), "")
+        if has_sensitive_secrets(last_user):
+            return {
+                "content": "[SENTRY PRIVACIDADE]: Possível chave/token privado detectado no texto. Envio para Gemini bloqueado — execute localmente no qwen3:8b.",
+                "tool_calls": [],
+                "backend": "sentry-blocked",
+                "model": "local-guard",
+            }
+        return chat_completion_gemini_native(
+            messages=compacted,
+            api_key=gemini_api_key,
+            model=gemini_model or "gemini-2.5-flash",
+            tools=tools,
+            timeout=timeout,
+            max_tokens=max(max_tokens, 3072),
+        )
 
     if chosen_backend == "cloud":
         # Proteção de privacidade: bloqueia envio acidental de chaves privadas para endpoints externos

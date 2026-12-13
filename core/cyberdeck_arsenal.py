@@ -190,9 +190,12 @@ seed_default_flipper_files()
 def load_config():
     default_cfg = {
         "operator": "RAFAEL",
+        "active_workspace": CURRENT_ROOT,
+        "brain_mode": "local",  # "local" | "gemini" | "cloud"
         "telegram_token": "",
         "telegram_chat_id": "",
         "gemini_api_key": "",
+        "gemini_model": "gemini-2.5-flash",
         "voice_enabled": False,
         "cloud_enabled": True,
         "gatekeeper_interactive": False,
@@ -200,7 +203,7 @@ def load_config():
         "llm_backend": "auto",  # "auto" | "ollama" | "llama_server"
         "thinking_mode": "auto",  # "auto" | "turbo" | "deep"
         "llama_server_url": "http://localhost:8080",
-        "cloud_preset": "freellmapi",  # "freellmapi" | "nvidia" | "openrouter" | "colab"
+        "cloud_preset": "freellmapi",  # "freellmapi" | "nvidia" | "openrouter" | "strata" | "kaggle" | "colab"
         "cloud_url": "http://127.0.0.1:31415/v1",
         "cloud_api_key": "",
         "cloud_model": "auto",
@@ -1552,6 +1555,162 @@ def run_software_factory_tool(args: dict) -> str:
     return res
 
 
+def analyze_youtube_video_tool(args: dict) -> str:
+    from core.video_analyst import analyze_youtube_videos
+    url_text = str(args.get("url") or args.get("urls") or args.get("text") or "").strip()
+    save_note = bool(args.get("save_note", False))
+    res = analyze_youtube_videos(url_text, save_note=save_note, docs_dir=DOCS_DIR)
+    append_ledger(f"VIDEO_ANALYST: {url_text[:120]}", "EXECUTADO", res[:220])
+    return res
+
+
+def _get_active_ws() -> str:
+    ws = str(load_config().get("active_workspace", CURRENT_ROOT) or CURRENT_ROOT).strip()
+    return ws if os.path.isdir(ws) else CURRENT_ROOT
+
+
+def list_dir_wrapper(args: dict = None) -> str:
+    from core.workspace_engine import list_dir_tool
+    args = args or {}
+    return list_dir_tool(
+        path=args.get("path", "."),
+        workspace_root=_get_active_ws(),
+        max_depth=int(args.get("max_depth", 2)),
+    )
+
+
+def find_files_wrapper(args: dict = None) -> str:
+    from core.workspace_engine import find_files_tool
+    args = args or {}
+    return find_files_tool(
+        pattern=args.get("pattern", "*"),
+        path=args.get("path", "."),
+        workspace_root=_get_active_ws(),
+    )
+
+
+def grep_search_wrapper(args: dict) -> str:
+    from core.workspace_engine import grep_search_tool
+    return grep_search_tool(
+        query=args.get("query", ""),
+        path=args.get("path", "."),
+        workspace_root=_get_active_ws(),
+        file_glob=args.get("file_glob", "*"),
+        is_regex=bool(args.get("is_regex", False)),
+    )
+
+
+def read_lines_wrapper(args: dict) -> str:
+    from core.workspace_engine import read_lines_tool
+    return read_lines_tool(
+        file_path=args.get("file_path", ""),
+        start_line=int(args.get("start_line", 1)),
+        end_line=int(args.get("end_line", 200)),
+        workspace_root=_get_active_ws(),
+    )
+
+
+def patch_file_wrapper(args: dict) -> str:
+    from core.workspace_engine import patch_file_tool
+    fp = str(args.get("file_path", "")).strip()
+    res = patch_file_tool(
+        file_path=fp,
+        target=str(args.get("target", "")),
+        replacement=str(args.get("replacement", "")),
+        workspace_root=_get_active_ws(),
+    )
+    append_ledger(f"PATCH_FILE: {fp}", "EXECUTADO", res[:220])
+    return res
+
+
+def write_project_file_wrapper(args: dict) -> str:
+    from core.workspace_engine import write_project_file_tool
+    fp = str(args.get("file_path", "")).strip()
+    res = write_project_file_tool(
+        file_path=fp,
+        content=str(args.get("content", "")),
+        workspace_root=_get_active_ws(),
+    )
+    append_ledger(f"WRITE_PROJECT_FILE: {fp}", "EXECUTADO", res[:220])
+    return res
+
+
+def browser_open_and_read_wrapper(args: dict) -> str:
+    from core.browser_agent import browser_open_and_read
+    url = str(args.get("url", "")).strip()
+    wait_ms = int(args.get("wait_ms", 2000))
+    shot = bool(args.get("take_screenshot", True))
+    res = browser_open_and_read(url, wait_ms=wait_ms, take_screenshot=shot)
+    append_ledger(f"BROWSER_OPEN: {url[:120]}", "EXECUTADO", res[:200])
+    return res
+
+
+def browser_interact_wrapper(args: dict) -> str:
+    from core.browser_agent import browser_interact
+    url = str(args.get("url", "")).strip()
+    actions = args.get("actions", [])
+    if isinstance(actions, str):
+        try:
+            actions = json.loads(actions)
+        except Exception:
+            actions = []
+    res = browser_interact(url, actions=actions, take_screenshot=bool(args.get("take_screenshot", True)))
+    append_ledger(f"BROWSER_INTERACT: {url[:120]}", "EXECUTADO", res[:200])
+    return res
+
+
+def see_my_screen_wrapper(args: dict = None) -> str:
+    from core.vision_engine import see_my_screen
+    args = args or {}
+    q = str(args.get("question", "Analise detalhadamente o que está aparecendo na minha tela agora.")).strip()
+    res = see_my_screen(question=q, cfg=load_config(), root_dir=CURRENT_ROOT)
+    append_ledger("SCREEN_VISION_READ", "EXECUTADO", res[:200])
+    return res
+
+
+def run_parallel_subagents_wrapper(args: dict) -> str:
+    from core.background_swarm import run_parallel_subagents
+    tasks = args.get("tasks", [])
+    if isinstance(tasks, str):
+        tasks = [t.strip() for t in tasks.split("|") if t.strip()]
+    res = run_parallel_subagents(tasks)
+    append_ledger(f"PARALLEL_SWARM ({len(tasks)} tasks)", "EXECUTADO", res[:200])
+    return res
+
+
+def scheduler_manage_wrapper(args: dict = None) -> str:
+    from core.background_swarm import scheduler
+    args = args or {}
+    action = str(args.get("action", "list")).strip().lower()
+    if action == "list":
+        jobs = scheduler.list_jobs()
+        if not jobs:
+            return "[AGENDADOR]: Nenhuma rotina cadastrada."
+        lines = ["[AGENDADOR AUTÔNOMO // ROTINAS EM SEGUNDO PLANO]:"]
+        for j in jobs:
+            st = "ATIVO" if j.get("enabled") else "PAUSADO"
+            lines.append(f"  - [{j['id']}] ({st} | a cada {j['interval_min']}m) {j['name']} -> {j.get('last_status', '')}")
+        return "\n".join(lines)
+    if action == "add":
+        rec = scheduler.add_job(
+            name=args.get("name", "Nova Rotina"),
+            kind=args.get("kind", "agent_prompt"),
+            payload=args.get("payload", ""),
+            interval_min=int(args.get("interval_min", 60)),
+            enabled=True,
+        )
+        return f"[AGENDADOR]: Rotina criada e ativada -> {rec['id']} ({rec['name']}, a cada {rec['interval_min']} min)."
+    if action == "run_now":
+        return scheduler.execute_job_now(str(args.get("job_id", "")))
+    if action == "toggle":
+        ok = scheduler.toggle_job(str(args.get("job_id", "")))
+        return "[AGENDADOR]: Status alternado." if ok else "[AGENDADOR]: Job não encontrado."
+    if action == "delete":
+        ok = scheduler.delete_job(str(args.get("job_id", "")))
+        return "[AGENDADOR]: Job removido." if ok else "[AGENDADOR]: Job não encontrado."
+    return scheduler_manage_wrapper({"action": "list"})
+
+
 # =====================================================================
 # MANIFESTO COMPLETO DE FERRAMENTAS PARA O LLM (TOOL CALLING)
 # =====================================================================
@@ -1948,6 +2107,197 @@ def get_base_manifest() -> list:
                 },
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "analyze_youtube_video",
+                "description": "Extrai título, canal, duração, descrição, capítulos, links GitHub/HuggingFace e legendas de um ou mais links do YouTube.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "url": {"type": "string", "description": "URL(s) do YouTube para analisar."},
+                        "save_note": {"type": "boolean", "description": "true para salvar a análise em docs/video_notes/."},
+                    },
+                    "required": ["url"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "list_dir",
+                "description": "Lista a árvore de pastas e arquivos dentro do workspace ativo (ou caminho informado).",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {"type": "string", "description": "Subpasta relativa ou caminho absoluto (padrão '.')."},
+                        "max_depth": {"type": "integer", "description": "Profundidade máxima (padrão 2)."},
+                    },
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "find_files",
+                "description": "Procura arquivos por nome ou padrão glob (ex: '*.py', '*router*') em todo o workspace ativo.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "pattern": {"type": "string", "description": "Padrão de nome/glob."},
+                        "path": {"type": "string", "description": "Diretório base opcional."},
+                    },
+                    "required": ["pattern"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "grep_search",
+                "description": "Busca texto ou regex em todos os arquivos de código do workspace ativo, retornando arquivo:linha.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string", "description": "Texto ou expressão regular a buscar."},
+                        "path": {"type": "string", "description": "Subpasta ou arquivo opcional."},
+                        "file_glob": {"type": "string", "description": "Filtro opcional de arquivo (ex: '*.py')."},
+                    },
+                    "required": ["query"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "read_lines",
+                "description": "Lê um arquivo de código com números de linha (ex: linhas 1 a 200) em qualquer projeto do workspace ativo.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "file_path": {"type": "string", "description": "Caminho relativo ao workspace ou absoluto."},
+                        "start_line": {"type": "integer", "description": "Linha inicial (padrão 1)."},
+                        "end_line": {"type": "integer", "description": "Linha final (padrão 200)."},
+                    },
+                    "required": ["file_path"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "patch_file",
+                "description": "Edição cirúrgica estilo Antigravity: substitui o bloco exato `target` por `replacement` em um arquivo existente e retorna o unified diff.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "file_path": {"type": "string", "description": "Caminho do arquivo."},
+                        "target": {"type": "string", "description": "Bloco exato existente a ser substituído."},
+                        "replacement": {"type": "string", "description": "Novo conteúdo que substitui `target`."},
+                    },
+                    "required": ["file_path", "target", "replacement"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "write_project_file",
+                "description": "Cria ou sobrescreve um arquivo em qualquer pasta do workspace ativo (bloqueando pastas críticas do Windows).",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "file_path": {"type": "string", "description": "Caminho relativo ao workspace ou absoluto."},
+                        "content": {"type": "string", "description": "Conteúdo completo do arquivo."},
+                    },
+                    "required": ["file_path", "content"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "browser_open_and_read",
+                "description": "Abre um site real com JavaScript usando Chrome/Playwright, extrai o texto renderizado, links interativos e salva screenshot.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "url": {"type": "string", "description": "URL do site para abrir."},
+                        "wait_ms": {"type": "integer", "description": "Tempo de espera em ms para JS carregar (padrão 2000)."},
+                        "take_screenshot": {"type": "boolean", "description": "true para salvar screenshot PNG."},
+                    },
+                    "required": ["url"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "browser_interact",
+                "description": "Abre um site real e executa ações sequenciais (click, fill, press, scroll, wait) retornando o estado final da página.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "url": {"type": "string", "description": "URL inicial."},
+                        "actions": {
+                            "type": "array",
+                            "items": {"type": "object"},
+                            "description": "Lista de ações: {type: 'fill'|'click'|'press'|'wait'|'scroll', selector, value, ms}.",
+                        },
+                    },
+                    "required": ["url", "actions"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "see_my_screen",
+                "description": "Captura a tela do operador e analisa visualmente o que está aberto usando Gemini Vision ou modelo VLM local.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "question": {"type": "string", "description": "O que observar ou responder sobre a tela atual."},
+                    },
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "run_parallel_subagents",
+                "description": "Lança até 4 subagentes especialistas em paralelo para resolver subtarefas independentes ao mesmo tempo e consolida tudo.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "tasks": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "Lista de 2 a 4 subtarefas independentes.",
+                        }
+                    },
+                    "required": ["tasks"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "scheduler_manage",
+                "description": "Gerencia rotinas autônomas agendadas em segundo plano (list, add, run_now, toggle, delete).",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "description": "list, add, run_now, toggle ou delete."},
+                        "job_id": {"type": "string", "description": "ID da rotina (para run_now/toggle/delete)."},
+                        "name": {"type": "string", "description": "Nome da nova rotina."},
+                        "kind": {"type": "string", "description": "disk_check, security_audit, kali_cmd ou agent_prompt."},
+                        "payload": {"type": "string", "description": "Prompt ou comando da rotina."},
+                        "interval_min": {"type": "integer", "description": "Intervalo em minutos (padrão 60)."},
+                    },
+                },
+            },
+        },
     ]
 
 
@@ -1997,6 +2347,18 @@ TOOL_DISPATCHER = {
     "extract_binary_strings": extract_binary_strings_tool,
     "firmware_binwalk_scan": firmware_binwalk_scan_tool,
     "run_software_factory": run_software_factory_tool,
+    "analyze_youtube_video": analyze_youtube_video_tool,
+    "list_dir": list_dir_wrapper,
+    "find_files": find_files_wrapper,
+    "grep_search": grep_search_wrapper,
+    "read_lines": read_lines_wrapper,
+    "patch_file": patch_file_wrapper,
+    "write_project_file": write_project_file_wrapper,
+    "browser_open_and_read": browser_open_and_read_wrapper,
+    "browser_interact": browser_interact_wrapper,
+    "see_my_screen": see_my_screen_wrapper,
+    "run_parallel_subagents": run_parallel_subagents_wrapper,
+    "scheduler_manage": scheduler_manage_wrapper,
 }
 
 
@@ -2073,10 +2435,12 @@ def get_available_ollama_models() -> list:
     try:
         res = requests.get(OLLAMA_TAGS_URL, timeout=3)
         if res.status_code == 200:
-            return [m["name"] for m in res.json().get("models", [])]
+            models = [m["name"] for m in res.json().get("models", [])]
+            if models:
+                return models
     except Exception:
         pass
-    return [DEFAULT_EXECUTOR_MODEL, DEFAULT_ORACLE_MODEL, DEFAULT_AUDITOR_MODEL]
+    return list(dict.fromkeys([DEFAULT_EXECUTOR_MODEL, DEFAULT_FAST_MODEL]))
 
 
 def select_best_installed_model(role: str, avail: list, cfg: dict) -> str:
@@ -2285,7 +2649,24 @@ def query_magus_swarm(history: list, user_input: str, verbose: bool = True, max_
         })
 
     tool_outputs = []
-    if do_web_presearch:
+    # Pré-extração automática de vídeos do YouTube (garante 100% de precisão mesmo em modelos 7B/8B!)
+    from core.video_analyst import extract_youtube_urls
+    yt_urls = extract_youtube_urls(user_input)
+    if yt_urls:
+        yt_data = analyze_youtube_video_tool({"url": " ".join(yt_urls), "save_note": True})
+        tool_outputs.append(("analyze_youtube_video", yt_data))
+        working_hist.append({
+            "role": "system",
+            "content": (
+                f"[DADOS REAIS EXTRAÍDOS DO(S) VÍDEO(S) DO YOUTUBE — NÃO CHAME analyze_youtube_video NOVAMENTE]:\n"
+                f"{yt_data}\n\n"
+                f"Agora faça uma análise técnica clara, direta e útil em português do Brasil para o Operador Rafael "
+                f"(avaliando também compatibilidade com Ryzen 5 5500 + RX 6600 8GB VRAM + 16GB RAM e integração com o ORÁCULO)."
+            ),
+        })
+        active_manifest = None  # evita chamada duplicada e acelera a síntese final!
+
+    if do_web_presearch and not yt_urls:
         web_data = sovereign_web_search(user_input)
         tool_outputs.append(("sovereign_web_search", web_data))
         working_hist.append({

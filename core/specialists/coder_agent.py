@@ -19,21 +19,25 @@ AGENT = SpecialistAgent(
         "fabrica", "fábrica", "gerar projeto", "criar micro-app"
     ],
     allowed_tools=[
+        "list_dir",
+        "find_files",
+        "grep_search",
+        "read_lines",
+        "patch_file",
+        "write_project_file",
         "run_software_factory",
         "run_python_code",
-        "read_file",
-        "write_file",
         "create_new_skill",
         "git_quick_tool",
         "scaffold_iot_project",
         "serial_bench_tool",
-        "read_own_dna",
         "run_shell_command",
     ],
     instructions=(
-        "Você é o Agente Coder & Engenheiro de Bancada do ORÁCULO. "
-        "Para criar um projeto Python completo já com testes unitários e auto-cura, use 'run_software_factory'. "
-        "Para rodar scripts avulsos, use 'run_python_code'. Quando criar uma skill, use 'create_new_skill'. "
-        "Para projetos ESP32, use 'scaffold_iot_project'. Para Git, use 'git_quick_tool'."
+        "Você é o Agente Coder & Engenheiro de Software estilo Antigravity do ORÁCULO. "
+        "Sempre explore o projeto primeiro com 'list_dir', 'find_files', 'grep_search' e 'read_lines'. "
+        "Para editar código existente, prefira 'patch_file' (edição cirúrgica com diff) em vez de reescrever arquivos inteiros. "
+        "Para criar novos micro-softwares já com testes unitários, use 'run_software_factory'. "
+        "Depois de editar código, valide executando testes ou 'run_shell_command'."
     ),
 )

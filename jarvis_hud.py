@@ -1,0 +1,300 @@
+# -*- coding: utf-8 -*-
+"""
+sIC mAGUS tECHNOMANCER // CYBERDECK HUD v30.0 (ANTIGRAVITY STREAMING ENGINE)
+Servidor Flask com:
+- SSE Streaming ao vivo (`/api/chat/stream`) mostrando cada passo e ferramenta em tempo real (até 15 passos)
+- Seletor de Workspace Livre (`/api/workspace`) para trabalhar em qualquer projeto do PC
+- 3 Modos de Cérebro: Local (qwen3:8b) | Gemini Frontier (Google AI Studio API) | Camada 3 (FreeLLMAPI/NVIDIA/Strata/Kaggle)
+- Modal Faxineiro de Disco ($0) + Telemetria Viva (CPU/RAM/RX 6600/Discos/Kali/Ledger)
+"""
+
+import json
+import os
+import sys
+import threading
+import time
+import webbrowser
+
+import psutil
+from flask import Flask, Response, jsonify, request, send_from_directory, stream_with_context
+
+from core.agent_stream import stream_magus_agent
+from core.background_swarm import scheduler
+from core.cyberdeck_arsenal import (
+    CURRENT_ROOT,
+    KALI_DISTRO,
+    detect_host_cpu_gpu,
+    get_available_ollama_models,
+    get_base_manifest,
+    get_dynamic_system_directive,
+    load_config,
+    save_config,
+    verify_ledger_integrity,
+)
+from core.llm_backends import CLOUD_PRESETS
+from core.specialists import list_specialists
+from core.sysadmin_cleaner import (
+    clean_selected_caches,
+    get_all_drives_info,
+    get_safe_cache_targets,
+)
+
+UI_DIR = os.path.join(CURRENT_ROOT, "ui")
+app = Flask(__name__, static_folder=UI_DIR)
+
+SESSION_LOCK = threading.Lock()
+CHAT_HISTORY = [{"role": "system", "content": get_dynamic_system_directive()}]
+HW_STATIC = detect_host_cpu_gpu()
+
+
+@app.route("/")
+def index():
+    return send_from_directory(UI_DIR, "jarvis_hud.html")
+
+
+@app.route("/api/telemetry", methods=["GET"])
+def api_telemetry():
+    cfg = load_config()
+    vm = psutil.virtual_memory()
+    cpu_p = psutil.cpu_percent(interval=0.1)
+    drives = get_all_drives_info()
+    led = verify_ledger_integrity()
+    models = get_available_ollama_models()
+    specialists = [
+        {"id": a.id, "badge": a.badge, "description": a.description, "tools": len(a.allowed_tools)}
+        for a in list_specialists()
+    ]
+    return jsonify({
+        "operator": cfg.get("operator", "RAFAEL"),
+        "active_workspace": cfg.get("active_workspace", CURRENT_ROOT),
+        "brain_mode": cfg.get("brain_mode", "local"),
+        "gemini_model": cfg.get("gemini_model", "gemini-2.5-flash"),
+        "has_gemini_key": bool((cfg.get("gemini_api_key") or "").strip()),
+        "has_cloud_key": bool((cfg.get("cloud_api_key") or "").strip()),
+        "cloud_preset": cfg.get("cloud_preset", "freellmapi"),
+        "cloud_url": cfg.get("cloud_url", "http://127.0.0.1:31415/v1"),
+        "cloud_model": cfg.get("cloud_model", "auto"),
+        "cpu_name": HW_STATIC.get("cpu", "CPU"),
+        "gpu_name": HW_STATIC.get("gpu", "GPU"),
+        "cpu_percent": cpu_p,
+        "ram_used_gb": round(vm.used / (1024 ** 3), 2),
+        "ram_total_gb": round(vm.total / (1024 ** 3), 2),
+        "ram_percent": vm.percent,
+        "drives": drives,
+        "kali_distro": KALI_DISTRO,
+        "ledger_blocks": led.get("blocks", 0),
+        "ledger_valid": led.get("valid", True),
+        "local_model": cfg.get("local_model", "qwen3:8b"),
+        "thinking_mode": cfg.get("thinking_mode", "auto"),
+        "available_models": models,
+        "specialists": specialists,
+        "total_tools": len(get_base_manifest()),
+    })
+
+
+@app.route("/api/workspace", methods=["POST"])
+def api_set_workspace():
+    data = request.get_json(silent=True) or {}
+    new_ws = str(data.get("path", "")).strip().strip('"').strip("'")
+    if not new_ws or not os.path.isdir(new_ws):
+        return jsonify({"ok": False, "error": f"Pasta não encontrada: {new_ws}"}), 400
+    abs_ws = os.path.abspath(new_ws)
+    cfg = load_config()
+    cfg["active_workspace"] = abs_ws
+    save_config(cfg)
+    return jsonify({"ok": True, "active_workspace": abs_ws})
+
+
+@app.route("/api/config", methods=["POST"])
+def api_update_config():
+    data = request.get_json(silent=True) or {}
+    cfg = load_config()
+    if "cloud_preset" in data and data["cloud_preset"] in CLOUD_PRESETS:
+        preset = data["cloud_preset"]
+        cfg["cloud_preset"] = preset
+        if not data.get("cloud_url"):
+            cfg["cloud_url"] = CLOUD_PRESETS[preset]["url"]
+        if not data.get("cloud_model"):
+            cfg["cloud_model"] = CLOUD_PRESETS[preset]["model"]
+
+    allowed_keys = (
+        "local_model", "thinking_mode", "llm_backend", "brain_mode",
+        "gemini_model", "cloud_url", "cloud_model", "llama_server_url",
+    )
+    for key in allowed_keys:
+        if key in data and data[key] is not None and str(data[key]).strip() != "":
+            cfg[key] = str(data[key]).strip()
+
+    # Chaves secretas só sobrescreve se vier valor não-vazio
+    for sec_key in ("gemini_api_key", "cloud_api_key"):
+        if sec_key in data and str(data[sec_key] or "").strip():
+            cfg[sec_key] = str(data[sec_key]).strip()
+
+    save_config(cfg)
+    return jsonify({
+        "ok": True,
+        "brain_mode": cfg.get("brain_mode"),
+        "has_gemini_key": bool((cfg.get("gemini_api_key") or "").strip()),
+        "has_cloud_key": bool((cfg.get("cloud_api_key") or "").strip()),
+        "cloud_url": cfg.get("cloud_url"),
+        "cloud_model": cfg.get("cloud_model"),
+    })
+
+
+@app.route("/api/chat/stream", methods=["POST"])
+def api_chat_stream():
+    data = request.get_json(silent=True) or {}
+    user_msg = str(data.get("message", "")).strip()
+    agent_prefix = str(data.get("agent", "auto")).strip().lower()
+    brain_override = str(data.get("brain_mode", "")).strip().lower()
+
+    if not user_msg:
+        return jsonify({"ok": False, "error": "Mensagem vazia."}), 400
+
+    with SESSION_LOCK:
+        CHAT_HISTORY.append({"role": "user", "content": user_msg})
+        if len(CHAT_HISTORY) > 20:
+            CHAT_HISTORY[:] = [CHAT_HISTORY[0]] + CHAT_HISTORY[-19:]
+        snapshot = list(CHAT_HISTORY)
+
+    def _event_gen():
+        final_reply = ""
+        for ev in stream_magus_agent(
+            history=snapshot,
+            user_input=user_msg,
+            agent_override=agent_prefix,
+            brain_override=brain_override,
+            max_steps=15,
+        ):
+            if ev.get("type") == "final":
+                final_reply = ev.get("content", "")
+            yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+
+        if final_reply:
+            with SESSION_LOCK:
+                CHAT_HISTORY.append({"role": "assistant", "content": final_reply})
+
+    return Response(
+        stream_with_context(_event_gen()),
+        mimetype="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@app.route("/api/chat", methods=["POST"])
+def api_chat_compat():
+    """Endpoint síncrono de compatibilidade."""
+    data = request.get_json(silent=True) or {}
+    user_msg = str(data.get("message", "")).strip()
+    agent_prefix = str(data.get("agent", "auto")).strip().lower()
+    brain_override = str(data.get("brain_mode", "")).strip().lower()
+    if not user_msg:
+        return jsonify({"ok": False, "error": "Mensagem vazia."}), 400
+
+    with SESSION_LOCK:
+        CHAT_HISTORY.append({"role": "user", "content": user_msg})
+        snapshot = list(CHAT_HISTORY)
+
+    last_final = None
+    for ev in stream_magus_agent(snapshot, user_msg, agent_override=agent_prefix, brain_override=brain_override):
+        if ev.get("type") in {"final", "error"}:
+            last_final = ev
+
+    if not last_final or last_final.get("type") == "error":
+        return jsonify({"ok": False, "error": (last_final or {}).get("message", "Erro desconhecido")})
+
+    with SESSION_LOCK:
+        CHAT_HISTORY.append({"role": "assistant", "content": last_final.get("content", "")})
+    return jsonify({"ok": True, **last_final})
+
+
+@app.route("/api/chat/clear", methods=["POST"])
+def api_clear():
+    with SESSION_LOCK:
+        CHAT_HISTORY[:] = [{"role": "system", "content": get_dynamic_system_directive()}]
+    return jsonify({"ok": True})
+
+
+@app.route("/api/cleaner/scan", methods=["GET"])
+def api_cleaner_scan():
+    items = get_safe_cache_targets()
+    total_b = sum(i["size_bytes"] for i in items)
+    return jsonify({
+        "ok": True,
+        "drives": get_all_drives_info(),
+        "items": [
+            {
+                "id": it["id"],
+                "name": it["name"],
+                "size_human": it["size_human"],
+                "size_bytes": it["size_bytes"],
+                "file_count": it["file_count"],
+                "risk": it["risk"],
+                "note": it["note"],
+            }
+            for it in items
+        ],
+        "total_bytes": total_b,
+    })
+
+
+@app.route("/api/cleaner/clean", methods=["POST"])
+def api_cleaner_clean():
+    data = request.get_json(silent=True) or {}
+    ids = [int(x) for x in (data.get("ids") or []) if str(x).isdigit()]
+    report = clean_selected_caches(ids)
+    return jsonify({"ok": True, "report": report, "drives": get_all_drives_info()})
+
+
+@app.route("/api/jobs", methods=["GET", "POST"])
+def api_jobs():
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        rec = scheduler.add_job(
+            name=data.get("name", "Nova Rotina"),
+            kind=data.get("kind", "agent_prompt"),
+            payload=data.get("payload", ""),
+            interval_min=int(data.get("interval_min", 60)),
+            enabled=True,
+        )
+        return jsonify({"ok": True, "job": rec, "jobs": scheduler.list_jobs()})
+    return jsonify({"ok": True, "jobs": scheduler.list_jobs()})
+
+
+@app.route("/api/jobs/<job_id>/toggle", methods=["POST"])
+def api_job_toggle(job_id):
+    ok = scheduler.toggle_job(job_id)
+    return jsonify({"ok": ok, "jobs": scheduler.list_jobs()})
+
+
+@app.route("/api/jobs/<job_id>/run", methods=["POST"])
+def api_job_run(job_id):
+    out = scheduler.execute_job_now(job_id)
+    return jsonify({"ok": True, "output": out[:4000], "jobs": scheduler.list_jobs()})
+
+
+@app.route("/api/jobs/<job_id>", methods=["DELETE"])
+def api_job_delete(job_id):
+    ok = scheduler.delete_job(job_id)
+    return jsonify({"ok": ok, "jobs": scheduler.list_jobs()})
+
+
+def run_server(port: int = 5050, open_browser: bool = True):
+    scheduler.start()
+    url = f"http://127.0.0.1:{port}"
+    print(f"\n[sIC mAGUS tECHNOMANCER // ANTIGRAVITY CYBERDECK HUD v31.0] Online em {url}")
+    if open_browser:
+        threading.Timer(1.2, lambda: webbrowser.open(url)).start()
+    app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False, threaded=True)
+
+
+if __name__ == "__main__":
+    no_browser = "--no-browser" in sys.argv
+    port_num = 5050
+    for arg in sys.argv[1:]:
+        if arg.startswith("--port="):
+            try:
+                port_num = int(arg.split("=", 1)[1])
+            except Exception:
+                pass
+    run_server(port=port_num, open_browser=not no_browser)

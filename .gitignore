@@ -9,6 +9,7 @@ env/
 
 # Logs
 logs/
+jobs_logs/
 *.log
 
 # Cache
@@ -38,6 +39,7 @@ patch_*.py
 fix*.py
 magus_screen_capture.png
 magus_vision.png
+browser_shots/
 *.mp3
 *.wav
 

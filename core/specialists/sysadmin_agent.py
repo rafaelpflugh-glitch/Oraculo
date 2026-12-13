@@ -44,7 +44,8 @@ AGENT = SpecialistAgent(
         "faxina", "faxineiro", "limpar disco", "limpeza", "lixeira", "duplicada", "duplicadas",
         "organizar pasta", "organiza pasta", "downloads", "saude", "saúde", "ram", "cpu",
         "gpu", "temperatura", "cryptominer", "processo", "processos", "janela", "janelas",
-        "screenshot", "print", "clipboard", "abrir app", "fechar processo"
+        "screenshot", "print", "ver minha tela", "olha minha tela", "enxerga minha tela",
+        "agendar", "rotina", "cron", "subagentes", "em paralelo", "clipboard", "abrir app", "fechar processo"
     ],
     allowed_tools=[
         "disk_drives_status",
@@ -54,6 +55,9 @@ AGENT = SpecialistAgent(
         "organize_folder",
         "get_system_health",
         "audit_cryptominers",
+        "see_my_screen",
+        "scheduler_manage",
+        "run_parallel_subagents",
         "desktop_automation",
         "run_shell_command",
     ],

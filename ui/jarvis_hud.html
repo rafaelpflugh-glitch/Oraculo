@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sIC mAGUS tECHNOMANCER // CYBERDECK HUD v29.0</title>
+  <style>
+    :root {
+      --bg: #030711;
+      --panel: rgba(8, 16, 32, 0.72);
+      --panel-border: rgba(0, 240, 255, 0.22);
+      --cyan: #00f0ff;
+      --violet: #b04bff;
+      --emerald: #00ff9d;
+      --amber: #ffbe3d;
+      --red: #ff3b5c;
+      --text: #e4f3ff;
+      --muted: #7d9ab8;
+      --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(0, 240, 255, 0.08), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(176, 75, 255, 0.10), transparent 46%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      grid-template-rows: 58px 1fr;
+    }
+
+    /* Subtle cyber grid background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* TOP BAR */
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      background: rgba(4, 10, 22, 0.85);
+      border-bottom: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan), 0 0 24px var(--cyan);
+      animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .brand h1 {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      letter-spacing: 2.5px;
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+    }
+    .brand span {
+      font-size: 0.72rem;
+      color: var(--violet);
+      font-family: var(--font-mono);
+      border: 1px solid rgba(176, 75, 255, 0.4);
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(176, 75, 255, 0.12);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .top-controls select, .top-controls button {
+      background: rgba(10, 22, 44, 0.9);
+      color: var(--cyan);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .top-controls select:hover, .top-controls button:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+    .btn-danger { color: var(--red) !important; border-color: rgba(255, 59, 92, 0.35) !important; }
+    .btn-danger:hover { background: rgba(255, 59, 92, 0.14) !important; }
+
+    /* LEFT SIDEBAR: ARC REACTOR + TELEMETRY */
+    aside {
+      grid-row: 2;
+      grid-column: 1;
+      border-right: 1px solid var(--panel-border);
+      background: rgba(5, 11, 24, 0.75);
+      backdrop-filter: blur(14px);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      z-index: 5;
+    }
+
+    .core-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 8px 10px;
+      border-radius: 14px;
+      background: radial-gradient(circle at center, rgba(0, 240, 255, 0.08), rgba(6, 12, 26, 0.85));
+      border: 1px solid var(--panel-border);
+      box-shadow: inset 0 0 28px rgba(0, 240, 255, 0.06);
+    }
+    #coreCanvas {
+      width: 170px;
+      height: 170px;
+      display: block;
+    }
+    .core-state {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .hud-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+    .hud-card-title {
+      color: var(--cyan);
+      font-size: 0.7rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .metric-row { margin-bottom: 8px; }
+    .metric-head {
+      display: flex; justify-content: space-between;
+      color: var(--text); font-size: 0.73rem; margin-bottom: 4px;
+    }
+    .metric-sub { color: var(--muted); font-size: 0.68rem; }
+    .bar-bg {
+      height: 5px; width: 100%; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.07); overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      transition: width 0.5s ease;
+    }
+    .bar-fill.warn { background: linear-gradient(90deg, var(--amber), var(--red)); }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .agent-pill {
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 240, 255, 0.16);
+      background: rgba(10, 22, 42, 0.65);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s;
+    }
+    .agent-pill:hover { border-color: var(--cyan); color: var(--text); }
+    .agent-pill.active {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.14);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.18);
+    }
+
+    /* MAIN CHAT & CONSOLE */
+    main {
+      grid-row: 2;
+      grid-column: 2;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 58px);
+      position: relative;
+      z-index: 5;
+    }
+
+    #chatStream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      max-width: 900px;
+      border-radius: 14px;
+      padding: 14px 18px;
+      line-height: 1.58;
+      font-size: 0.94rem;
+      animation: fadeUp 0.22s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(176, 75, 255, 0.14));
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: #f3fbff;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      width: min(900px, 100%);
+      background: rgba(8, 17, 34, 0.84);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-left: 3px solid var(--cyan);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(12px);
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--cyan);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.12);
+    }
+    .msg-meta .model-tag {
+      color: var(--violet);
+      background: rgba(176, 75, 255, 0.12);
+      padding: 1px 7px;
+      border-radius: 99px;
+      border: 1px solid rgba(176, 75, 255, 0.3);
+    }
+
+    .msg-body h1, .msg-body h2, .msg-body h3 {
+      color: var(--cyan);
+      margin: 10px 0 6px;
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+    }
+    .msg-body ul, .msg-body ol { padding-left: 20px; margin: 6px 0; }
+    .msg-body li { margin: 3px 0; }
+    .msg-body p { margin: 6px 0; }
+    .msg-body strong { color: #ffffff; }
+    .msg-body code {
+      font-family: var(--font-mono);
+      background: rgba(0, 240, 255, 0.09);
+      color: var(--emerald);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.84rem;
+    }
+    .msg-body pre {
+      background: #02060f;
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 8px;
+      padding: 12px;
+      margin: 10px 0;
+      overflow-x: auto;
+      position: relative;
+    }
+    .msg-body pre code {
+      background: transparent;
+      color: #c8f5e4;
+      padding: 0;
+      font-size: 0.82rem;
+    }
+    .msg-body a { color: var(--cyan); text-decoration: underline; }
+
+    details.tool-box {
+      margin-top: 10px;
+      background: rgba(2, 8, 18, 0.85);
+      border: 1px solid rgba(0, 255, 157, 0.25);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+    details.tool-box summary {
+      cursor: pointer;
+      color: var(--emerald);
+      font-weight: 600;
+    }
+    details.tool-box pre {
+      margin-top: 8px;
+      white-space: pre-wrap;
+      color: #9be8cb;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    /* QUICK ACTION CHIPS + COMPOSER */
+    .composer-wrap {
+      padding: 12px 28px 18px;
+      background: linear-gradient(180deg, transparent, rgba(3, 7, 17, 0.95) 28%);
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: rgba(10, 24, 48, 0.8);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      color: #c4e8ff;
+      border-radius: 99px;
+      padding: 5px 13px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .chip:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.22);
+    }
+
+    .input-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: rgba(8, 18, 38, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.08);
+    }
+    .input-bar:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.22);
+    }
+    #promptInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 0.96rem;
+      resize: none;
+      max-height: 130px;
+      line-height: 1.45;
+    }
+    #sendBtn {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #030711;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    #sendBtn:hover { filter: brightness(1.12); transform: scale(1.02); }
+    #sendBtn:disabled { opacity: 0.45; cursor: wait; transform: none; }
+
+    /* MODAL FAXINEIRO */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 15, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(680px, 92vw);
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #071124;
+      border: 1px solid var(--cyan);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.2);
+      font-family: var(--font-mono);
+    }
+    .modal h2 { color: var(--cyan); font-size: 1.05rem; margin-bottom: 12px; }
+    .cache-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.8rem;
+    }
+    .cache-row label { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
+    .cache-size { color: var(--emerald); font-weight: 700; min-width: 90px; text-align: right; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    .modal-actions button {
+      padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: var(--font-mono);
+      border: 1px solid var(--panel-border); background: #0c1b36; color: var(--text);
+    }
+    .modal-actions .primary { background: var(--emerald); color: #030711; font-weight: 700; border: none; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.25); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-dot" id="statusDot"></div>
+      <h1>sIC mAGUS tECHNOMANCER // CYBERDECK</h1>
+      <span>v31.0 OMNI</span>
+    </div>
+    <div class="top-controls">
+      <select id="brainSelect" title="Escolher Cérebro (Local 8B vs Gemini Frontier vs Camada 3)">
+        <option value="local">🧠 LOCAL (RX 6600)</option>
+        <option value="gemini">✨ GEMINI FRONTIER</option>
+        <option value="cloud">☁️ CAMADA 3 (API)</option>
+      </select>
+      <select id="modelSelect" title="Modelo Local Principal"></select>
+      <select id="thinkSelect" title="Modo Qwen3">
+        <option value="auto">AUTO</option>
+        <option value="turbo">TURBO (2x)</option>
+        <option value="deep">DEEP</option>
+      </select>
+      <button onclick="openJobsModal()" title="Agendador Autônomo em Segundo Plano">⏱️ Rotinas</button>
+      <button onclick="openKeysModal()" title="Configurar Gemini API Key, FreeLLMAPI, NVIDIA, Strata ou Kaggle">⚙️ Chaves</button>
+      <button onclick="openCleanerModal()">🧹 Faxineiro</button>
+      <button class="btn-danger" onclick="clearChat()">Limpar</button>
+    </div>
+  </header>
+
+  <aside>
+    <div class="core-box">
+      <canvas id="coreCanvas" width="340" height="340"></canvas>
+      <div class="core-state" id="coreStateText">MAGUS CORE STANDBY</div>
+    </div>
+
+    <div class="hud-card">
+      <div class="hud-card-title">
+        <span>📁 WORKSPACE ATIVO</span>
+        <span id="toolsCountTag" style="color:var(--violet)">38 TOOLS</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input id="wsInput" type="text" value="C:\ORACULO" style="flex:1; background:#030916; border:1px solid var(--panel-border); color:var(--emerald); padding:5px 7px; border-radius:6px; font-family:var(--font-mono); font-size:0.72rem;" />
+        <button onclick="applyWorkspace()" style="background:rgba(0,240,255,0.14); border:1px solid var(--cyan); color:var(--cyan); border-radius:6px; padding:4px 9px; cursor:pointer; font-family:var(--font-mono); font-size:0.72rem;">OK</button>
+      </div>
+      <div id="wsFeedback" class="metric-sub" style="margin-top:5px;">Qualquer pasta do PC (grep, patch_file, diff)</div>
+    </div>
+
+    <div class="hud-card">
+      <div class="hud-card-title">
+        <span>AGENTES ESPECIALISTAS</span>
+        <span id="activeAgentTag" style="color:var(--emerald)">AUTO</span>
+      </div>
+      <div class="badge-grid" id="agentGrid">
+        <button class="agent-pill active" data-agent="auto">⚡ AUTO</button>
+        <button class="agent-pill" data-agent="sysadmin">🧹 @sysadmin</button>
+        <button class="agent-pill" data-agent="cyber">🐉 @cyber</button>
+        <button class="agent-pill" data-agent="coder">💻 @coder</button>
+        <button class="agent-pill" data-agent="navegador">🌐 @navegador</button>
+        <button class="agent-pill" data-agent="video">📺 @video</button>
+        <button class="agent-pill" data-agent="reverso">🔬 @reverso</button>
+        <button class="agent-pill" data-agent="pesquisador">🔎 @pesquisa</button>
+        <button class="agent-pill" data-agent="nuvem" style="grid-column:span 2;">☁️ @nuvem (Camada 3)</button>
+      </div>
+    </div>
+
+    <div class="hud-card">
+      <div class="hud-card-title"><span>TELEMETRIA CYBERDECK</span><span id="kaliBadge" style="color:var(--emerald)">KALI OK</span></div>
+      <div class="metric-row">
+        <div class="metric-head"><span>CPU</span><span id="cpuVal">--%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="cpuBar" style="width:0%"></div></div>
+        <div class="metric-sub" id="cpuName">Detectando...</div>
+      </div>
+      <div class="metric-row">
+        <div class="metric-head"><span>RAM</span><span id="ramVal">-- GB</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="ramBar" style="width:0%"></div></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric-head"><span>GPU</span><span style="color:var(--violet)">VULKAN</span></div>
+        <div class="metric-sub" id="gpuName">Detectando...</div>
+      </div>
+      <div id="drivesBox" style="margin-top:8px;"></div>
+      <div class="metric-sub" style="margin-top:8px; color:var(--emerald);" id="ledgerText">🔒 Ledger: -- blocos SHA-256</div>
+    </div>
+  </aside>
+
+  <main>
+    <div id="chatStream">
+      <div class="msg assistant">
+        <div class="msg-meta">
+          <span>⚡ ORÁCULO // sIC mAGUS tECHNOMANCER</span>
+          <span class="model-tag">ONLINE • RX 6600</span>
+        </div>
+        <div class="msg-body">
+          <p><strong>Sistemas operacionais estabilizados, Rafael.</strong> Você não precisa decorar menus — basta digitar o que precisa ou colar qualquer <strong>link do YouTube</strong> aqui embaixo.</p>
+          <ul>
+            <li><strong>Discos &amp; Faxina ($0):</strong> pergunte pelos discos ou clique em <code>🧹 Faxineiro ($0)</code> lá em cima.</li>
+            <li><strong>Analista de Vídeos (<code>@video</code>):</strong> cole 1 ou vários links do YouTube e eu faço o Raio-X técnico completo.</li>
+            <li><strong>Kali Linux (<code>@cyber</code>):</strong> peça scans Nmap, WhatWeb, Wi-Fi, LAN ou auditoria de segurança.</li>
+            <li><strong>Fábrica de Software (<code>@coder</code>):</strong> peça para criar um micro-software Python já com testes unitários.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="quick-chips">
+        <button class="chip" onclick="sendQuick('discos', 'sysadmin')">🧹 Discos ($0)</button>
+        <button class="chip" onclick="sendQuick('faz um scan rapido de portas em 127.0.0.1', 'cyber')">🐉 Scan 127.0.0.1</button>
+        <button class="chip" onclick="sendQuick('use see_my_screen para ver e descrever minha tela atual', 'sysadmin')">👁️ Ver Minha Tela</button>
+        <button class="chip" onclick="focusBrowserPrompt()">🌐 Abrir Site (Playwright)</button>
+        <button class="chip" onclick="focusYoutubePrompt()">📺 Analisar YouTube</button>
+        <button class="chip" onclick="focusFactoryPrompt()">🏭 Fábrica de Software</button>
+      </div>
+      <div class="input-bar">
+        <textarea id="promptInput" rows="1" placeholder="Peça para editar projetos, buscar no código, rodar Kali, limpar disco ou cole links do YouTube..."></textarea>
+        <button id="stopBtn" onclick="abortStream()" style="display:none; background:#ff3b5c; color:#fff; border:none; border-radius:10px; padding:9px 14px; font-family:var(--font-mono); font-weight:700; font-size:0.82rem; cursor:pointer;">⏹ PARAR</button>
+        <button id="sendBtn" onclick="sendMessage()">ENVIAR ⚡</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL CHAVES & CÉREBRO FRONTIER -->
+  <div class="modal-backdrop" id="keysModal">
+    <div class="modal">
+      <h2>⚙️ CHAVES &amp; CÉREBRO FRONTIER (GEMINI / FREELLMAPI / NVIDIA / STRATA)</h2>
+      <p style="color:var(--muted); font-size:0.76rem; margin-bottom:14px;">
+        Salvo apenas localmente em <code>C:\ORACULO\oraculo_config.json</code>. Nunca é enviado para terceiros.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px; font-size:0.8rem;">
+        <div>
+          <div style="color:var(--cyan); margin-bottom:4px;">✨ Google AI Studio — Gemini API Key (Grátis em aistudio.google.com/apikey)</div>
+          <input id="cfgGeminiKey" type="password" placeholder="Cole sua AIza... (deixe em branco para manter a atual)" style="width:100%; background:#02060f; border:1px solid var(--panel-border); color:#fff; padding:8px; border-radius:7px; font-family:var(--font-mono);" />
+          <div id="geminiKeyStatus" style="font-size:0.72rem; color:var(--muted); margin-top:3px;"></div>
+        </div>
+        <div>
+          <div style="color:var(--cyan); margin-bottom:4px;">Modelo Gemini Frontier</div>
+          <select id="cfgGeminiModel" style="width:100%; background:#02060f; border:1px solid var(--panel-border); color:var(--cyan); padding:8px; border-radius:7px; font-family:var(--font-mono);">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Rápido + Grátis + Tool Calling)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Raciocínio Máximo)</option>
+          </select>
+        </div>
+        <hr style="border:none; border-top:1px solid rgba(255,255,255,0.08); margin:4px 0;"/>
+        <div>
+          <div style="color:var(--violet); margin-bottom:4px;">☁️ Preset Camada 3 (FreeLLMAPI / NVIDIA / OpenRouter / Strata / Kaggle)</div>
+          <select id="cfgCloudPreset" style="width:100%; background:#02060f; border:1px solid var(--panel-border); color:var(--violet); padding:8px; border-radius:7px; font-family:var(--font-mono);">
+            <option value="freellmapi">FreeLLMAPI Local (http://127.0.0.1:31415/v1)</option>
+            <option value="nvidia">NVIDIA NIM Grátis (https://integrate.api.nvidia.com/v1)</option>
+            <option value="openrouter">OpenRouter Free (https://openrouter.ai/api/v1)</option>
+            <option value="strata">Strata Local (http://127.0.0.1:8080/v1)</option>
+            <option value="kaggle">Kaggle 2xT4 / Colab Túnel</option>
+          </select>
+        </div>
+        <div>
+          <div style="color:var(--muted); margin-bottom:4px;">URL Customizada Camada 3 (opcional)</div>
+          <input id="cfgCloudUrl" type="text" placeholder="http://127.0.0.1:31415/v1" style="width:100%; background:#02060f; border:1px solid var(--panel-border); color:#fff; padding:8px; border-radius:7px; font-family:var(--font-mono);" />
+        </div>
+        <div>
+          <div style="color:var(--muted); margin-bottom:4px;">API Key Camada 3 (se NVIDIA/OpenRouter)</div>
+          <input id="cfgCloudKey" type="password" placeholder="Cole nvapi-... ou sk-or-... (opcional)" style="width:100%; background:#02060f; border:1px solid var(--panel-border); color:#fff; padding:8px; border-radius:7px; font-family:var(--font-mono);" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeKeysModal()">Fechar</button>
+        <button class="primary" onclick="saveKeysConfig()">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AGENDADOR & ROTINAS AUTÔNOMAS -->
+  <div class="modal-backdrop" id="jobsModal">
+    <div class="modal">
+      <h2>⏱️ AGENDADOR AUTÔNOMO EM SEGUNDO PLANO (DAEMON)</h2>
+      <div id="jobsList" style="color:var(--muted); font-size:0.8rem; margin-bottom:14px;">Carregando rotinas...</div>
+      <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; display:flex; flex-direction:column; gap:8px; font-size:0.78rem;">
+        <div style="color:var(--cyan);">+ Criar Nova Rotina Automática</div>
+        <input id="newJobName" type="text" placeholder="Nome (ex: Monitorar Notícias Cyber)" style="background:#02060f; border:1px solid var(--panel-border); color:#fff; padding:7px; border-radius:6px; font-family:var(--font-mono);" />
+        <div style="display:flex; gap:8px;">
+          <select id="newJobKind" style="flex:1; background:#02060f; border:1px solid var(--panel-border); color:var(--cyan); padding:7px; border-radius:6px; font-family:var(--font-mono);">
+            <option value="disk_check">Checar Discos & Caches ($0)</option>
+            <option value="security_audit">Auditoria Anti-Cryptominer ($0)</option>
+            <option value="agent_prompt">Executar Prompt no Magus</option>
+            <option value="kali_cmd">Comando no Kali Linux</option>
+          </select>
+          <input id="newJobInt" type="number" value="60" min="1" style="width:110px; background:#02060f; border:1px solid var(--panel-border); color:#fff; padding:7px; border-radius:6px; font-family:var(--font-mono);" title="Intervalo em minutos" />
+        </div>
+        <input id="newJobPayload" type="text" placeholder="Prompt ou comando (opcional para disk_check/security_audit)" style="background:#02060f; border:1px solid var(--panel-border); color:#fff; padding:7px; border-radius:6px; font-family:var(--font-mono);" />
+      </div>
+      <pre id="jobRunOut" style="display:none; margin-top:10px; background:#02060f; padding:10px; border-radius:8px; color:var(--emerald); white-space:pre-wrap; max-height:180px; overflow-y:auto; font-size:0.74rem;"></pre>
+      <div class="modal-actions">
+        <button onclick="closeJobsModal()">Fechar</button>
+        <button class="primary" onclick="createNewJob()">Adicionar Rotina</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FAXINEIRO DE DISCO -->
+  <div class="modal-backdrop" id="cleanerModal">
+    <div class="modal">
+      <h2>🧹 FAXINEIRO DE DISCO SEGURO (CUSTO $0 — ZERO IA)</h2>
+      <div id="cleanerContent" style="color:var(--muted); font-size:0.82rem;">Escaneando caches seguros...</div>
+      <pre id="cleanerResult" style="display:none; margin-top:12px; background:#02060f; padding:10px; border-radius:8px; color:var(--emerald); white-space:pre-wrap;"></pre>
+      <div class="modal-actions">
+        <button onclick="closeCleanerModal()">Fechar</button>
+        <button class="primary" id="cleanConfirmBtn" onclick="executeCleanSelected()">Limpar Selecionados</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. ARC REACTOR / ORÁCULO HOLOGRAPHIC CORE (CANVAS 60FPS)
+    // =========================================================
+    const canvas = document.getElementById("coreCanvas");
+    const ctx = canvas.getContext("2d");
+    let coreState = "standby"; // standby | thinking | success | error
+    let angle = 0;
+
+    function setCoreState(state, label) {
+      coreState = state;
+      const el = document.getElementById("coreStateText");
+      const dot = document.getElementById("statusDot");
+      el.textContent = label;
+      const colorMap = { standby: "#00f0ff", thinking: "#b04bff", success: "#00ff9d", error: "#ff3b5c" };
+      const c = colorMap[state] || "#00f0ff";
+      el.style.color = c;
+      dot.style.background = c;
+      dot.style.boxShadow = `0 0 12px ${c}, 0 0 24px ${c}`;
+    }
+
+    function drawCore() {
+      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      const speed = coreState === "thinking" ? 0.045 : 0.011;
+      angle += speed;
+
+      const primary = coreState === "thinking" ? "0, 240, 255" :
+                      coreState === "success"  ? "0, 255, 157" :
+                      coreState === "error"    ? "255, 59, 92" : "176, 75, 255";
+
+      const pulse = 1 + Math.sin(angle * 3.5) * (coreState === "thinking" ? 0.08 : 0.03);
+
+      // Glow central Technomancer
+      const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 125 * pulse);
+      grad.addColorStop(0, `rgba(${primary}, 0.85)`);
+      grad.addColorStop(0.35, `rgba(${primary}, 0.25)`);
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 130, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Anel externo segmentado
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.strokeStyle = `rgba(${primary}, 0.6)`;
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 124, i * (Math.PI / 3) + 0.12, (i + 1) * (Math.PI / 3) - 0.12);
+        ctx.stroke();
+      }
+      // Selo geométrico Technomancer (hexagrama arcano rotativo)
+      ctx.strokeStyle = `rgba(0, 255, 157, 0.35)`;
+      ctx.lineWidth = 1.6;
+      for (let t = 0; t < 2; t++) {
+        ctx.beginPath();
+        for (let k = 0; k < 3; k++) {
+          const a = (k * 2 * Math.PI / 3) + (t * Math.PI / 3);
+          const x = Math.cos(a) * 96, y = Math.sin(a) * 96;
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Anel intermediário contra-rotativo com ticks
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-angle * 1.6);
+      ctx.strokeStyle = `rgba(${primary}, 0.8)`;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        const r1 = i % 3 === 0 ? 86 : 94;
+        const r2 = 104;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+        ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Anel interno brilhante
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle * 2.4);
+      ctx.strokeStyle = `rgba(${primary}, 0.95)`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 56 * pulse, 0, Math.PI * 1.4);
+      ctx.stroke();
+      ctx.restore();
+
+      // Núcleo sólido
+      ctx.fillStyle = `rgba(${primary}, 0.92)`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      requestAnimationFrame(drawCore);
+    }
+    drawCore();
+
+    // =========================================================
+    // 2. MARKDOWN RENDERER LIMPO & SEGURO
+    // =========================================================
+    function escapeHtml(str) {
+      return (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderMarkdown(md) {
+      let text = escapeHtml(md || "");
+      // Blocos de código ```lang ... ```
+      const codeBlocks = [];
+      text = text.replace(/```([\w-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre><code>${code.trim()}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      text = text.replace(/^###\s+(.*)$/gm, "<h3>$1</h3>");
+      text = text.replace(/^##\s+(.*)$/gm, "<h2>$1</h2>");
+      text = text.replace(/^#\s+(.*)$/gm, "<h1>$1</h1>");
+      text = text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      text = text.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+      text = text.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+      text = text.replace(/^\s*[-*]\s+(.*)$/gm, "<li>$1</li>");
+      text = text.replace(/(<li>.*<\/li>)/gs, "<ul>$1</ul>");
+      text = text.replace(/\n{2,}/g, "</p><p>");
+      text = "<p>" + text.replace(/\n/g, "<br/>") + "</p>";
+
+      codeBlocks.forEach((htmlBlock, idx) => {
+        text = text.replace(`@@CODEBLOCK_${idx}@@`, htmlBlock);
+      });
+      return text;
+    }
+
+    // =========================================================
+    // 3. AGENTES, TELEMETRIA & CONFIGURAÇÃO
+    // =========================================================
+    let selectedAgent = "auto";
+    document.querySelectorAll(".agent-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".agent-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedAgent = btn.dataset.agent;
+        document.getElementById("activeAgentTag").textContent = selectedAgent.toUpperCase();
+      });
+    });
+
+    async function loadTelemetry() {
+      try {
+        const res = await fetch("/api/telemetry");
+        const d = await res.json();
+
+        document.getElementById("cpuVal").textContent = `${d.cpu_percent}%`;
+        document.getElementById("cpuBar").style.width = `${Math.min(100, d.cpu_percent)}%`;
+        document.getElementById("cpuName").textContent = d.cpu_name;
+
+        document.getElementById("ramVal").textContent = `${d.ram_used_gb} / ${d.ram_total_gb} GB`;
+        const ramBar = document.getElementById("ramBar");
+        ramBar.style.width = `${Math.min(100, d.ram_percent)}%`;
+        ramBar.classList.toggle("warn", d.ram_percent > 85);
+
+        document.getElementById("gpuName").textContent = d.gpu_name;
+        document.getElementById("ledgerText").textContent = `🔒 Ledger: ${d.ledger_blocks} blocos SHA-256`;
+
+        // Discos
+        const dBox = document.getElementById("drivesBox");
+        dBox.innerHTML = d.drives.filter(dr => dr.total_gb > 1).map(dr => `
+          <div class="metric-row">
+            <div class="metric-head"><span>DISCO ${dr.drive}</span><span>${dr.free_gb} GB livres</span></div>
+            <div class="bar-bg"><div class="bar-fill ${dr.free_gb < 30 ? 'warn' : ''}" style="width:${dr.percent}%"></div></div>
+          </div>
+        `).join("");
+
+        // Modelos no select (preenche uma vez ou quando mudar)
+        const mSel = document.getElementById("modelSelect");
+        if (mSel.options.length === 0 && d.available_models) {
+          d.available_models.forEach(m => {
+            const opt = document.createElement("option");
+            opt.value = m; opt.textContent = `MODELO: ${m}`;
+            if (m === d.local_model) opt.selected = true;
+            mSel.appendChild(opt);
+          });
+        }
+        document.getElementById("thinkSelect").value = d.thinking_mode || "auto";
+        document.getElementById("brainSelect").value = d.brain_mode || "local";
+        if (document.activeElement !== document.getElementById("wsInput")) {
+          document.getElementById("wsInput").value = d.active_workspace || "C:\\ORACULO";
+        }
+        document.getElementById("toolsCountTag").textContent = `${d.total_tools || 38} TOOLS`;
+        document.getElementById("geminiKeyStatus").textContent = d.has_gemini_key
+          ? "✅ Chave Gemini API salva no Magus (pronta para uso!)"
+          : "⚠️ Nenhuma chave Gemini salva ainda.";
+        document.getElementById("cfgGeminiModel").value = d.gemini_model || "gemini-2.5-flash";
+        document.getElementById("cfgCloudPreset").value = d.cloud_preset || "freellmapi";
+        if (!document.getElementById("cfgCloudUrl").value) {
+          document.getElementById("cfgCloudUrl").value = d.cloud_url || "";
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById("brainSelect").addEventListener("change", async (e) => {
+      await fetch("/api/config", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ brain_mode: e.target.value }) });
+    });
+    document.getElementById("modelSelect").addEventListener("change", async (e) => {
+      await fetch("/api/config", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ local_model: e.target.value }) });
+    });
+    document.getElementById("thinkSelect").addEventListener("change", async (e) => {
+      await fetch("/api/config", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ thinking_mode: e.target.value }) });
+    });
+
+    async function applyWorkspace() {
+      const p = document.getElementById("wsInput").value.trim();
+      const fb = document.getElementById("wsFeedback");
+      const r = await fetch("/api/workspace", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ path: p }) });
+      const d = await r.json();
+      if (d.ok) {
+        fb.style.color = "var(--emerald)";
+        fb.textContent = "✅ Workspace ativo: " + d.active_workspace;
+      } else {
+        fb.style.color = "var(--red)";
+        fb.textContent = "❌ " + d.error;
+      }
+    }
+
+    function openKeysModal() { document.getElementById("keysModal").classList.add("open"); }
+    function closeKeysModal() { document.getElementById("keysModal").classList.remove("open"); }
+    async function saveKeysConfig() {
+      const payload = {
+        gemini_api_key: document.getElementById("cfgGeminiKey").value.trim(),
+        gemini_model: document.getElementById("cfgGeminiModel").value,
+        cloud_preset: document.getElementById("cfgCloudPreset").value,
+        cloud_url: document.getElementById("cfgCloudUrl").value.trim(),
+        cloud_api_key: document.getElementById("cfgCloudKey").value.trim(),
+      };
+      await fetch("/api/config", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload) });
+      document.getElementById("cfgGeminiKey").value = "";
+      document.getElementById("cfgCloudKey").value = "";
+      closeKeysModal();
+      loadTelemetry();
+    }
+
+    loadTelemetry();
+    setInterval(loadTelemetry, 6000);
+
+    // =========================================================
+    // 4. ENVIO DE MENSAGENS & ATALHOS
+    // =========================================================
+    const stream = document.getElementById("chatStream");
+    const inputEl = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function appendMsg(role, content, meta = null, tools = []) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      if (role === "user") {
+        div.textContent = content;
+      } else {
+        let toolsHtml = "";
+        if (tools && tools.length > 0) {
+          toolsHtml = tools.map(t => `
+            <details class="tool-box">
+              <summary>🔧 Ferramenta acionada: ${escapeHtml(t.tool)}</summary>
+              <pre>${escapeHtml(t.output)}</pre>
+            </details>
+          `).join("");
+        }
+        div.innerHTML = `
+          <div class="msg-meta">
+            <span>⚡ ${escapeHtml(meta?.agent || "ORÁCULO")}</span>
+            <span class="model-tag">${escapeHtml(meta?.model || "")} • ${meta?.elapsed_s || 0}s</span>
+          </div>
+          <div class="msg-body">${renderMarkdown(content)}</div>
+          ${toolsHtml}
+        `;
+      }
+      stream.appendChild(div);
+      stream.scrollTop = stream.scrollHeight;
+      return div;
+    }
+
+    let currentAbort = null;
+    function abortStream() {
+      if (currentAbort) { currentAbort.abort(); currentAbort = null; }
+    }
+
+    async function sendMessage(overrideText = null, overrideAgent = null) {
+      const txt = (overrideText !== null ? overrideText : inputEl.value).trim();
+      if (!txt) return;
+      const ag = overrideAgent || selectedAgent;
+      const brainMode = document.getElementById("brainSelect").value;
+
+      if (overrideText === null) {
+        inputEl.value = "";
+        inputEl.style.height = "auto";
+      }
+
+      appendMsg("user", ag !== "auto" && !txt.startsWith("@") ? `@${ag} ${txt}` : txt);
+      sendBtn.disabled = true;
+      document.getElementById("stopBtn").style.display = "inline-block";
+      setCoreState("thinking", "EXECUTANDO LOOP AGÊNTICO...");
+
+      // Cria card vivo com timeline de passos em tempo real (estilo Antigravity!)
+      const liveDiv = document.createElement("div");
+      liveDiv.className = "msg assistant";
+      liveDiv.innerHTML = `
+        <div class="msg-meta">
+          <span class="live-agent">⚡ MAGUS CORE // INICIANDO...</span>
+          <span class="model-tag live-model">${escapeHtml(brainMode.toUpperCase())}</span>
+        </div>
+        <div class="live-steps" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--emerald); display:flex; flex-direction:column; gap:5px; margin-bottom:10px;"></div>
+        <div class="msg-body live-body"><p style="color:var(--muted);"><em>Analisando workspace e planejando passos...</em></p></div>
+      `;
+      stream.appendChild(liveDiv);
+      stream.scrollTop = stream.scrollHeight;
+
+      const stepsBox = liveDiv.querySelector(".live-steps");
+      const bodyBox = liveDiv.querySelector(".live-body");
+      const agentEl = liveDiv.querySelector(".live-agent");
+      const modelEl = liveDiv.querySelector(".live-model");
+
+      currentAbort = new AbortController();
+
+      try {
+        const res = await fetch("/api/chat/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: txt, agent: ag, brain_mode: brainMode }),
+          signal: currentAbort.signal
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split("\n\n");
+          buffer = parts.pop() || "";
+
+          for (const part of parts) {
+            if (!part.startsWith("data: ")) continue;
+            const ev = JSON.parse(part.slice(6));
+
+            if (ev.type === "status") {
+              agentEl.textContent = `⚡ ${ev.agent || "MAGUS"}`;
+              modelEl.textContent = ev.model || "";
+              setCoreState("thinking", (ev.message || "PROCESSANDO...").slice(0, 28).toUpperCase());
+            } else if (ev.type === "tool_start") {
+              const stepRow = document.createElement("div");
+              stepRow.className = `step-item step-${ev.step}-${ev.tool}`;
+              const argsPreview = escapeHtml(JSON.stringify(ev.args || {})).slice(0, 110);
+              stepRow.innerHTML = `⏳ <strong>[Passo ${ev.step}]</strong> Executando <code>${escapeHtml(ev.tool)}</code> <span style="color:var(--muted)">${argsPreview}</span>`;
+              stepsBox.appendChild(stepRow);
+              stream.scrollTop = stream.scrollHeight;
+            } else if (ev.type === "tool_done") {
+              const det = document.createElement("details");
+              det.className = "tool-box";
+              det.innerHTML = `<summary>✅ [Passo ${ev.step}] ${escapeHtml(ev.tool)} (${ev.elapsed_s}s)</summary><pre>${escapeHtml(ev.output || "")}</pre>`;
+              const pending = stepsBox.querySelector(`.step-${ev.step}-${ev.tool}`);
+              if (pending) pending.replaceWith(det); else stepsBox.appendChild(det);
+              stream.scrollTop = stream.scrollHeight;
+            } else if (ev.type === "final") {
+              agentEl.textContent = `⚡ ${ev.agent || "MAGUS"}`;
+              modelEl.textContent = `${ev.model || ""} • ${ev.elapsed_s}s`;
+              bodyBox.innerHTML = renderMarkdown(ev.content || "");
+              setCoreState("success", "OPERAÇÃO CONCLUÍDA");
+              setTimeout(() => setCoreState("standby", "MAGUS CORE STANDBY"), 2200);
+              stream.scrollTop = stream.scrollHeight;
+            } else if (ev.type === "error") {
+              bodyBox.innerHTML = renderMarkdown(ev.message || "Erro desconhecido.");
+              setCoreState("error", "ERRO NA OPERAÇÃO");
+            }
+          }
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          bodyBox.innerHTML = "<p style='color:var(--amber);'>⏹ Execução interrompida pelo Operador.</p>";
+          setCoreState("standby", "INTERROMPIDO");
+        } else {
+          bodyBox.innerHTML = `<p style="color:var(--red);">[ERRO DE CONEXÃO]: ${escapeHtml(String(err))}</p>`;
+          setCoreState("error", "ERRO DE CONEXÃO");
+        }
+      } finally {
+        currentAbort = null;
+        sendBtn.disabled = false;
+        document.getElementById("stopBtn").style.display = "none";
+        inputEl.focus();
+      }
+    }
+
+    function sendQuick(text, agent) { sendMessage(text, agent); }
+    function focusYoutubePrompt() {
+      inputEl.value = "Analise esse vídeo: ";
+      inputEl.focus();
+    }
+    function focusBrowserPrompt() {
+      inputEl.value = "@navegador abra e leia o site: https://";
+      inputEl.focus();
+    }
+    function focusFactoryPrompt() {
+      inputEl.value = "@coder use a fabrica de software para criar um micro-app Python de: ";
+      inputEl.focus();
+    }
+
+    async function openJobsModal() {
+      document.getElementById("jobsModal").classList.add("open");
+      document.getElementById("jobRunOut").style.display = "none";
+      await refreshJobsList();
+    }
+    function closeJobsModal() { document.getElementById("jobsModal").classList.remove("open"); }
+    async function refreshJobsList() {
+      const r = await fetch("/api/jobs");
+      const d = await r.json();
+      const box = document.getElementById("jobsList");
+      box.innerHTML = (d.jobs || []).map(j => `
+        <div class="cache-row">
+          <div>
+            <strong>${escapeHtml(j.name)}</strong> <span style="color:${j.enabled ? 'var(--emerald)' : 'var(--muted)'}">[${j.enabled ? 'ATIVO' : 'PAUSADO'} • ${j.interval_min}m]</span><br/>
+            <small style="color:var(--muted)">${escapeHtml(j.kind)} • ${escapeHtml(j.last_status || '')}</small>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button onclick="runJobNow('${j.id}')" style="padding:4px 8px; border-radius:6px; border:1px solid var(--cyan); background:#07192e; color:var(--cyan); cursor:pointer; font-size:0.72rem;">▶ Rodar</button>
+            <button onclick="toggleJob('${j.id}')" style="padding:4px 8px; border-radius:6px; border:1px solid var(--violet); background:#180c2e; color:var(--violet); cursor:pointer; font-size:0.72rem;">${j.enabled ? 'Pausar' : 'Ativar'}</button>
+            <button onclick="deleteJob('${j.id}')" style="padding:4px 8px; border-radius:6px; border:1px solid var(--red); background:#2a0b15; color:var(--red); cursor:pointer; font-size:0.72rem;">✕</button>
+          </div>
+        </div>
+      `).join("") || "Nenhuma rotina cadastrada.";
+    }
+    async function createNewJob() {
+      const name = document.getElementById("newJobName").value.trim();
+      const kind = document.getElementById("newJobKind").value;
+      const interval_min = parseInt(document.getElementById("newJobInt").value || "60");
+      const payload = document.getElementById("newJobPayload").value.trim();
+      if (!name) return alert("Digite um nome para a rotina.");
+      await fetch("/api/jobs", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ name, kind, interval_min, payload }) });
+      document.getElementById("newJobName").value = "";
+      document.getElementById("newJobPayload").value = "";
+      await refreshJobsList();
+    }
+    async function toggleJob(id) { await fetch(`/api/jobs/${id}/toggle`, { method: "POST" }); await refreshJobsList(); }
+    async function deleteJob(id) { await fetch(`/api/jobs/${id}`, { method: "DELETE" }); await refreshJobsList(); }
+    async function runJobNow(id) {
+      const outEl = document.getElementById("jobRunOut");
+      outEl.style.display = "block";
+      outEl.textContent = "Executando rotina...";
+      const r = await fetch(`/api/jobs/${id}/run`, { method: "POST" });
+      const d = await r.json();
+      outEl.textContent = d.output || "(sem saída)";
+      await refreshJobsList();
+    }
+
+    async function clearChat() {
+      await fetch("/api/chat/clear", { method: "POST" });
+      stream.innerHTML = "";
+      appendMsg("assistant", "Buffer de contexto purificado. Pronto para a próxima missão, Rafael.", { agent: "ORÁCULO CORE", model: "limpo", elapsed_s: 0 });
+    }
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    inputEl.addEventListener("input", () => {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + "px";
+    });
+
+    // =========================================================
+    // 5. MODAL FAXINEIRO DE DISCO ($0)
+    // =========================================================
+    async function openCleanerModal() {
+      document.getElementById("cleanerModal").classList.add("open");
+      const box = document.getElementById("cleanerContent");
+      const resPre = document.getElementById("cleanerResult");
+      resPre.style.display = "none";
+      box.innerHTML = "Escaneando caches seguros (C:, D:, F:)...";
+      try {
+        const r = await fetch("/api/cleaner/scan");
+        const d = await r.json();
+        box.innerHTML = d.items.map(it => `
+          <div class="cache-row">
+            <label>
+              <input type="checkbox" class="cache-chk" value="${it.id}" ${it.size_bytes > 0 && it.id !== 8 ? "checked" : ""}/>
+              <span><strong>[${it.id}] ${escapeHtml(it.name)}</strong><br/><small style="color:var(--muted)">${escapeHtml(it.note)} (${it.risk})</small></span>
+            </label>
+            <div class="cache-size">${escapeHtml(it.size_human)}</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        box.textContent = "Erro ao escanear: " + e;
+      }
+    }
+
+    function closeCleanerModal() {
+      document.getElementById("cleanerModal").classList.remove("open");
+    }
+
+    async function executeCleanSelected() {
+      const ids = Array.from(document.querySelectorAll(".cache-chk:checked")).map(el => parseInt(el.value));
+      if (!ids.length) return alert("Selecione pelo menos um cache para limpar.");
+      const btn = document.getElementById("cleanConfirmBtn");
+      btn.disabled = true; btn.textContent = "Limpando...";
+      try {
+        const r = await fetch("/api/cleaner/clean", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ids })
+        });
+        const d = await r.json();
+        const resPre = document.getElementById("cleanerResult");
+        resPre.textContent = d.report;
+        resPre.style.display = "block";
+        loadTelemetry();
+      } finally {
+        btn.disabled = false; btn.textContent = "Limpar Selecionados";
+      }
+    }
+  </script>
+</body>
+</html>

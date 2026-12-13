@@ -1,0 +1,22 @@
+[
+  {
+    "id": "disk_guard",
+    "name": "Guardião de Disco C:/D:/F: ($0)",
+    "kind": "disk_check",
+    "payload": "",
+    "interval_min": 60,
+    "enabled": false,
+    "last_run": 1797137435,
+    "last_status": "OK às 01:50:35"
+  },
+  {
+    "id": "security_watch",
+    "name": "Auditoria Anti-Cryptominer & Portas ($0)",
+    "kind": "security_audit",
+    "payload": "",
+    "interval_min": 180,
+    "enabled": false,
+    "last_run": 0,
+    "last_status": "Aguardando ativação"
+  }
+]
