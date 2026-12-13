@@ -2225,9 +2225,17 @@
           body: JSON.stringify({ gemini_api_key: key, gemini_model: model, activate: true }),
         });
         const data = await res.json();
+        if (Array.isArray(data.available_gemini_models) && data.available_gemini_models.length) {
+          const sel = document.getElementById('cfgGeminiModel');
+          const curVal = data.model || sel.value;
+          sel.innerHTML = data.available_gemini_models
+            .map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`)
+            .join('');
+          if (data.available_gemini_models.includes(curVal)) sel.value = curVal;
+        }
         if (data.ok) {
           statusEl.style.color = 'var(--green)';
-          statusEl.textContent = `✓ Conectado e ativo em ${data.model}!`;
+          statusEl.textContent = `✓ Conectado e ativo em ${data.model}!${data.note || ''}`;
           currentBrainMode = 'gemini';
           await refreshTelemetry();
           showToast(`Gemini ${data.model} ativado!`);

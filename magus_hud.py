@@ -152,37 +152,91 @@ def api_workspace_undo():
 
 @app.route("/api/gemini/test", methods=["POST"])
 def api_gemini_test():
-    """Testa ao vivo a chave da Google AI Studio Gemini API com o modelo escolhido."""
+    """Valida a chave do Google AI Studio, descobre modelos reais habilitados na conta e ativa o mais moderno."""
+    import requests as _req
     from core.llm_backends import chat_completion_gemini_native
     data = request.get_json(silent=True) or {}
     cfg = load_config()
     key = str(data.get("gemini_api_key") or "").strip() or str(cfg.get("gemini_api_key") or "").strip()
-    model = str(data.get("gemini_model") or "").strip() or str(cfg.get("gemini_model") or "gemini-3.8-flash").strip()
+    requested_model = str(data.get("gemini_model") or "").strip() or str(cfg.get("gemini_model") or "gemini-3.8-flash").strip()
     if not key:
         return jsonify({"ok": False, "error": "Cole sua chave do Google AI Studio (AIza...) primeiro."}), 400
+
+    # 1. Lista os modelos realmente ativos na conta via /v1beta/models (validação rápida de chave!)
+    live_models = []
     try:
-        res = chat_completion_gemini_native(
-            messages=[{"role": "user", "content": "Responda apenas: OK"}],
-            api_key=key,
-            model=model,
-            tools=None,
-            timeout=25,
-            max_tokens=32,
-        )
-        # Se passou no teste, salva automaticamente a chave + modelo
-        cfg["gemini_api_key"] = key
-        cfg["gemini_model"] = model
-        if data.get("activate"):
-            cfg["brain_mode"] = "gemini"
-        save_config(cfg)
-        return jsonify({
-            "ok": True,
-            "model": res.get("model", model),
-            "reply": (res.get("content") or "OK")[:120],
-            "brain_mode": cfg.get("brain_mode", "local"),
-        })
+        mr = _req.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={key}", timeout=(10, 15))
+        if mr.status_code != 200:
+            return jsonify({"ok": False, "error": f"Chave rejeitada pela Google API (HTTP {mr.status_code}): {mr.text[:220]}"}), 400
+        for m in mr.json().get("models", []):
+            methods = m.get("supportedGenerationMethods") or []
+            name = str(m.get("name", "")).replace("models/", "")
+            if "generateContent" in methods and name.startswith("gemini-") and not any(
+                skip in name for skip in ("embedding", "imagen", "veo", "tts", "live", "aqa", "robotics")
+            ):
+                live_models.append(name)
     except Exception as e:
-        return jsonify({"ok": False, "error": str(e)}), 400
+        return jsonify({"ok": False, "error": f"Falha de rede ao consultar Google AI Studio: {e}"}), 400
+
+    # 2. Escolhe o modelo pedido se existir na conta, senão auto-seleciona o Flash mais moderno disponível
+    preferred_order = [
+        requested_model,
+        "gemini-3.8-flash",
+        "gemini-3.7-flash",
+        "gemini-3.6-flash",
+        "gemini-3.5-flash",
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-pro",
+        "gemini-2.0-flash",
+    ]
+    candidates = [m for m in dict.fromkeys(preferred_order) if (not live_models or m in live_models)]
+    if not candidates and live_models:
+        candidates = live_models[:4]
+
+    last_err = ""
+    chosen_model = requested_model
+    reply_txt = "OK"
+    for cand in candidates[:3]:
+        try:
+            res = chat_completion_gemini_native(
+                messages=[{"role": "user", "content": "Responda apenas: OK"}],
+                api_key=key,
+                model=cand,
+                tools=None,
+                timeout=35,
+                max_tokens=128,
+            )
+            chosen_model = res.get("model", cand)
+            reply_txt = (res.get("content") or "OK")[:120]
+            last_err = ""
+            break
+        except Exception as e:
+            last_err = f"{cand}: {e}"
+            continue
+
+    if last_err:
+        return jsonify({
+            "ok": False,
+            "error": last_err,
+            "available_gemini_models": live_models[:20],
+        }), 400
+
+    cfg["gemini_api_key"] = key
+    cfg["gemini_model"] = chosen_model
+    if data.get("activate"):
+        cfg["brain_mode"] = "gemini"
+    save_config(cfg)
+    note = "" if chosen_model == requested_model else f" (ajustado automaticamente de {requested_model} para {chosen_model})"
+    return jsonify({
+        "ok": True,
+        "model": chosen_model,
+        "note": note,
+        "reply": reply_txt,
+        "brain_mode": cfg.get("brain_mode", "local"),
+        "available_gemini_models": live_models[:20],
+    })
 
 
 @app.route("/api/config", methods=["POST"])

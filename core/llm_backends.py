@@ -302,7 +302,7 @@ def chat_completion_gemini_native(
         if decls:
             payload["tools"] = [{"functionDeclarations": decls}]
 
-    res = requests.post(url, headers={"Content-Type": "application/json"}, json=payload, timeout=timeout)
+    res = requests.post(url, headers={"Content-Type": "application/json"}, json=payload, timeout=(10, timeout))
     if res.status_code != 200:
         raise RuntimeError(f"Gemini HTTP {res.status_code}: {res.text[:400]}")
 
@@ -313,7 +313,7 @@ def chat_completion_gemini_native(
     text_chunks = []
     tool_calls = []
     for idx, p in enumerate(parts):
-        if "text" in p and p["text"]:
+        if "text" in p and p["text"] and not p.get("thought"):
             text_chunks.append(p["text"])
         if "functionCall" in p:
             fc = p["functionCall"]
