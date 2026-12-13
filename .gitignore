@@ -34,6 +34,7 @@ memory/*.db
 Thumbs.db
 
 # Temporários
+.oraculo_undo/
 temp_*
 *.tmp
 patch_*.py

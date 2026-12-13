@@ -12,12 +12,14 @@ Permite ao Magus trabalhar em QUALQUER pasta/projeto do PC com ferramentas cirú
 
 import difflib
 import fnmatch
+import json
 import os
 import re
+import time
 from pathlib import Path
 
 IGNORED_DIRS = {
-    ".git", "__pycache__", "node_modules", "venv", ".venv", "env",
+    ".git", ".oraculo_undo", "__pycache__", "node_modules", "venv", ".venv", "env",
     ".idea", ".vscode", "dist", "build", ".next", "backups",
     "backup_arquitetura", "backup_cleanup", "backup_plugin_system", "backup_v2",
 }
@@ -196,10 +198,104 @@ def read_lines_tool(file_path: str, start_line: int = 1, end_line: int = 200, wo
     return f"[ARQUIVO: {abs_p} (linhas {s}-{e} de {total})]:\n" + "\n".join(chunk)
 
 
+def _undo_store_path(workspace_root: str) -> str:
+    undo_dir = os.path.join(os.path.abspath(workspace_root), ".oraculo_undo")
+    os.makedirs(undo_dir, exist_ok=True)
+    return os.path.join(undo_dir, "history.json")
+
+
+def _save_undo_snapshot(abs_path: str, workspace_root: str, op: str = "edit") -> None:
+    """Salva snapshot automático antes de qualquer patch/escrita para suportar `/undo`."""
+    try:
+        store_path = _undo_store_path(workspace_root)
+        history = []
+        if os.path.isfile(store_path):
+            with open(store_path, "r", encoding="utf-8", errors="ignore") as f:
+                data = json.load(f)
+                if isinstance(data, list):
+                    history = data
+
+        existed = os.path.isfile(abs_path)
+        prev_content = ""
+        if existed:
+            with open(abs_path, "r", encoding="utf-8", errors="replace") as f:
+                prev_content = f.read()
+
+        history.append({
+            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "op": op,
+            "path": os.path.abspath(abs_path),
+            "existed": existed,
+            "content": prev_content,
+        })
+        history = history[-40:]
+        with open(store_path, "w", encoding="utf-8") as f:
+            json.dump(history, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+
+def workspace_undo_tool(steps: int = 1, workspace_root: str = r"C:\ORACULO") -> str:
+    """Desfaz as últimas N edições feitas via `patch_file` ou `write_project_file` no workspace."""
+    store_path = _undo_store_path(workspace_root)
+    if not os.path.isfile(store_path):
+        return "[UNDO]: Nenhum histórico de edição disponível para desfazer neste workspace."
+
+    try:
+        with open(store_path, "r", encoding="utf-8", errors="ignore") as f:
+            history = json.load(f)
+        if not isinstance(history, list) or not history:
+            return "[UNDO]: Pilha de edições vazia."
+    except Exception as e:
+        return f"[UNDO ERRO]: {e}"
+
+    count = max(1, min(int(steps or 1), len(history)))
+    reverted = []
+    for _ in range(count):
+        entry = history.pop()
+        fpath = entry.get("path", "")
+        if not fpath:
+            continue
+        safe, err_msg = _is_safe_write_path(fpath)
+        if not safe:
+            reverted.append(f"- Ignorado ({err_msg})")
+            continue
+        if entry.get("existed"):
+            os.makedirs(os.path.dirname(fpath), exist_ok=True)
+            with open(fpath, "w", encoding="utf-8") as f:
+                f.write(entry.get("content", ""))
+            reverted.append(f"- Restaurado `{fpath}` (snapshot de {entry.get('timestamp', '?')})")
+        else:
+            if os.path.isfile(fpath):
+                os.remove(fpath)
+            reverted.append(f"- Removido arquivo novo `{fpath}` (criado em {entry.get('timestamp', '?')})")
+
+    with open(store_path, "w", encoding="utf-8") as f:
+        json.dump(history, f, ensure_ascii=False)
+
+    return f"## ↩ Undo Concluído ({len(reverted)} passo(s) revertido(s))\n" + "\n".join(reverted) + f"\n\n*(Restam {len(history)} snapshots na pilha.)*"
+
+
+def read_workspace_agent_instructions(workspace_root: str = r"C:\ORACULO", max_chars: int = 3200) -> str:
+    """Lê automaticamente `AGENTS.md` ou `CLAUDE.md` na raiz do workspace (compatível com OpenCode/Claude Code)."""
+    base = os.path.abspath(workspace_root)
+    for fname in ("AGENTS.md", "CLAUDE.md"):
+        fpath = os.path.join(base, fname)
+        if os.path.isfile(fpath):
+            try:
+                with open(fpath, "r", encoding="utf-8", errors="ignore") as f:
+                    txt = f.read().strip()
+                if txt:
+                    return f"[INSTRUÇÕES DO PROJETO ({fname})]:\n{txt[:max_chars]}"
+            except Exception:
+                continue
+    return ""
+
+
 def patch_file_tool(file_path: str, target: str, replacement: str, workspace_root: str = r"C:\ORACULO") -> str:
     """
-    Edição cirúrgica estilo Antigravity: substitui o bloco exato `target` por `replacement`
-    e devolve o unified diff real do que mudou!
+    Edição cirúrgica estilo Antigravity: substitui o bloco exato `target` por `replacement`,
+    salva snapshot automático para `/undo` e devolve o unified diff real do que mudou!
     """
     abs_p = _resolve_path(file_path, workspace_root)
     safe, err_msg = _is_safe_write_path(abs_p)
@@ -222,6 +318,7 @@ def patch_file_tool(file_path: str, target: str, replacement: str, workspace_roo
             f"Use 'read_lines' primeiro para conferir a indentação e o texto exato."
         )
 
+    _save_undo_snapshot(abs_p, workspace_root, op="patch_file")
     occurrences = original.count(target)
     updated = original.replace(target, replacement, 1)
 
@@ -249,6 +346,7 @@ def write_project_file_tool(file_path: str, content: str, workspace_root: str = 
     if not safe:
         return err_msg
     try:
+        _save_undo_snapshot(abs_p, workspace_root, op="write_project_file")
         os.makedirs(os.path.dirname(abs_p), exist_ok=True)
         with open(abs_p, "w", encoding="utf-8") as f:
             f.write(str(content))

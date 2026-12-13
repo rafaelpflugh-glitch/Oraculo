@@ -30,6 +30,22 @@ from core.cyberdeck_arsenal import (
 from core.llm_backends import chat_completion_unified, should_use_deep_thinking
 from core.specialists import route_to_specialist
 from core.video_analyst import extract_youtube_urls
+from core.workspace_engine import read_workspace_agent_instructions
+
+PLAN_MODE_BLOCKED_TOOLS = {
+    "patch_file",
+    "write_project_file",
+    "write_file",
+    "disk_cache_clean",
+    "organize_folder",
+    "run_shell_command",
+    "kali_cyberdeck_exec",
+    "trigger_webhook",
+    "run_software_factory",
+    "opencode_delegate",
+    "desktop_automation",
+    "create_new_skill",
+}
 
 
 def stream_magus_agent(
@@ -37,12 +53,16 @@ def stream_magus_agent(
     user_input: str,
     agent_override: str = "auto",
     brain_override: str = "",
+    mode_override: str = "",
     max_steps: int = 15,
 ) -> Generator[dict, None, None]:
     t_global = time.perf_counter()
     cfg = load_config()
     active_ws = cfg.get("active_workspace", r"C:\ORACULO")
     brain_mode = (brain_override or cfg.get("brain_mode", "local") or "local").strip().lower()
+    agent_mode = (mode_override or cfg.get("agent_mode", "build") or "build").strip().lower()
+    if agent_mode not in {"build", "plan"}:
+        agent_mode = "build"
 
     routed_input = user_input
     if agent_override and agent_override != "auto" and not user_input.lower().startswith(f"@{agent_override}"):
@@ -106,21 +126,40 @@ def stream_magus_agent(
         selected_model = select_best_installed_model(role, avail, cfg)
         active_manifest = get_manifest_for_tools(specialist.allowed_tools) if specialist else get_base_manifest()
 
+    if agent_mode == "plan" and active_manifest:
+        active_manifest = [
+            t for t in active_manifest
+            if t.get("function", {}).get("name") not in PLAN_MODE_BLOCKED_TOOLS
+        ]
+        agent_name = f"{agent_name} [MODO PLAN]"
+
     yield {
         "type": "status",
         "agent": agent_name,
         "model": selected_model,
         "workspace": active_ws,
-        "message": f"Workspace: {active_ws} • Cérebro: {selected_model}",
+        "message": f"Modo: {agent_mode.upper()} • Workspace: {active_ws} • Cérebro: {selected_model}",
     }
 
     working_hist = list(history)
-    ws_context = (
-        f"[WORKSPACE ATIVO]: {active_ws}\n"
-        f"Você opera como um engenheiro/agente autônomo estilo Antigravity: planeje, inspecione arquivos reais "
-        f"com list_dir/find_files/grep_search/read_lines, faça edições cirúrgicas com patch_file, execute comandos "
-        f"e verifique resultados antes de concluir."
-    )
+    if agent_mode == "plan":
+        ws_context = (
+            f"[WORKSPACE ATIVO]: {active_ws}\n"
+            f"[MODO PLAN ATIVO — SOMENTE LEITURA]: Ferramentas de escrita/alteração estão travadas. "
+            f"Inspecione arquivos com list_dir, find_files, grep_search, read_lines e repo_knowledge_graph, "
+            f"e entregue um plano técnico objetivo passo a passo aguardando aprovação para mudar para BUILD."
+        )
+    else:
+        ws_context = (
+            f"[WORKSPACE ATIVO]: {active_ws}\n"
+            f"Você opera como um engenheiro/agente autônomo em modo BUILD: planeje, inspecione arquivos reais "
+            f"com list_dir/find_files/grep_search/read_lines/repo_knowledge_graph, faça edições cirúrgicas com patch_file "
+            f"(que grava snapshot automático para /undo), execute comandos e verifique resultados antes de concluir."
+        )
+
+    agents_md_txt = read_workspace_agent_instructions(active_ws)
+    if agents_md_txt:
+        ws_context += f"\n\n{agents_md_txt}"
     if specialist and specialist.instructions:
         ws_context += f"\n\n[ESPECIALISTA ATIVO: @{specialist.id}]\n{specialist.instructions}"
     working_hist.append({"role": "system", "content": ws_context})
@@ -274,7 +313,10 @@ def stream_magus_agent(
             fn_args = tc["function"]["arguments"]
             yield {"type": "tool_start", "step": step, "tool": fn_name, "args": fn_args}
             t_tool = time.perf_counter()
-            out_str = execute_tool_call(tc, verbose=False)
+            if agent_mode == "plan" and fn_name in PLAN_MODE_BLOCKED_TOOLS:
+                out_str = f"[MODO PLAN — BLOQUEADO]: A ferramenta '{fn_name}' modifica arquivos ou estado. Proponha a alteração no plano sem executá-la."
+            else:
+                out_str = execute_tool_call(tc, verbose=False)
             dt_tool = round(time.perf_counter() - t_tool, 2)
             tool_outputs.append({"tool": fn_name, "output": str(out_str)[:4000]})
             yield {

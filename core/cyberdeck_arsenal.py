@@ -1771,6 +1771,29 @@ def trigger_webhook_wrapper(args: dict = None) -> str:
     return out
 
 
+def workspace_undo_wrapper(args: dict = None) -> str:
+    from core.workspace_engine import workspace_undo_tool
+    args = args or {}
+    cfg = load_config()
+    ws = cfg.get("active_workspace", CURRENT_ROOT)
+    steps = int(args.get("steps", 1) or 1)
+    return workspace_undo_tool(steps=steps, workspace_root=ws)
+
+
+def opencode_delegate_wrapper(args: dict = None) -> str:
+    from core.opencode_bridge import opencode_delegate
+    args = args or {}
+    cfg = load_config()
+    ws = str(args.get("path", "")).strip() or cfg.get("active_workspace", CURRENT_ROOT)
+    return opencode_delegate(
+        task=str(args.get("task", "")),
+        workspace_path=ws,
+        default_root=CURRENT_ROOT,
+        model=str(args.get("model", "")),
+        agent=str(args.get("agent", "")),
+    )
+
+
 # =====================================================================
 # MANIFESTO COMPLETO DE FERRAMENTAS PARA O LLM (TOOL CALLING)
 # =====================================================================
@@ -2447,6 +2470,36 @@ def get_base_manifest() -> list:
                 },
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "workspace_undo",
+                "description": "Desfaz as últimas N edições feitas via patch_file ou write_project_file no workspace ativo (rollback automático via .oraculo_undo).",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "steps": {"type": "integer", "description": "Quantidade de edições para desfazer (padrão: 1)."},
+                    },
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "opencode_delegate",
+                "description": "Delega uma tarefa de programação ou refatoração pesada para o OpenCode CLI instalado no host (`opencode run`) no workspace ativo.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "task": {"type": "string", "description": "Descrição completa da tarefa de código para o OpenCode executar."},
+                        "path": {"type": "string", "description": "Pasta do projeto (vazio = workspace ativo)."},
+                        "model": {"type": "string", "description": "Modelo opcional (ex: ollama/qwen3:8b)."},
+                        "agent": {"type": "string", "description": "Agente opcional do OpenCode (ex: plan ou build)."},
+                    },
+                    "required": ["task"],
+                },
+            },
+        },
     ]
 
 
@@ -2514,6 +2567,8 @@ TOOL_DISPATCHER = {
     "skills_manager": skills_manager_wrapper,
     "repo_knowledge_graph": repo_knowledge_graph_wrapper,
     "trigger_webhook": trigger_webhook_wrapper,
+    "workspace_undo": workspace_undo_wrapper,
+    "opencode_delegate": opencode_delegate_wrapper,
 }
 
 

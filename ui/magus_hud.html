@@ -1068,6 +1068,8 @@
                 <option value="pesquisador">@pesquisador — Web & Memória</option>
                 <option value="nuvem">@nuvem — Escalar Camada 3</option>
               </select>
+              <button class="mini-chip" id="modeToggleBtn" title="Alternar entre BUILD (edita arquivos) e PLAN (somente leitura)" onclick="toggleAgentMode()">🛠 BUILD</button>
+              <button class="mini-chip" title="Desfazer última edição no workspace" onclick="runWorkspaceUndo()">↩ Undo</button>
               <button class="mini-chip" onclick="quickSend('Olhe minha tela atual com see_my_screen e me diga o que está aberto.')">👁 Ver Tela</button>
               <button class="mini-chip" onclick="quickSend('Mostre o espaço livre nos discos C:, D: e F:')">💾 Discos</button>
             </div>
@@ -1206,6 +1208,7 @@
     let sessionsCache = [];
     let isStreaming = false;
     let lastTelemetry = null;
+    let currentAgentMode = 'build';
 
     // ==================== UTILITÁRIOS ====================
     function showToast(msg) {
@@ -1618,6 +1621,7 @@
             message: msg,
             agent: document.getElementById('agentSelect').value,
             brain_mode: document.getElementById('brainSelect').value,
+            agent_mode: currentAgentMode,
             session_id: activeSessionId,
           }),
         });
@@ -1728,6 +1732,10 @@
 
         const brainSel = document.getElementById('brainSelect');
         if (t.brain_mode) brainSel.value = t.brain_mode;
+        if (t.agent_mode) {
+          currentAgentMode = t.agent_mode;
+          updateModeButtonUI();
+        }
 
         const statusText = document.getElementById('statusText');
         if (t.brain_mode === 'cascade') {
@@ -1768,6 +1776,50 @@
       });
       await refreshTelemetry();
       showToast(`Cérebro alterado para: ${brain_mode.toUpperCase()}`);
+    }
+
+    function updateModeButtonUI() {
+      const btn = document.getElementById('modeToggleBtn');
+      if (!btn) return;
+      if (currentAgentMode === 'plan') {
+        btn.textContent = '🧭 PLAN';
+        btn.style.borderColor = 'var(--amber)';
+        btn.style.color = 'var(--amber)';
+      } else {
+        btn.textContent = '🛠 BUILD';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }
+    }
+
+    async function toggleAgentMode() {
+      currentAgentMode = currentAgentMode === 'build' ? 'plan' : 'build';
+      updateModeButtonUI();
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ agent_mode: currentAgentMode }),
+      });
+      showToast(currentAgentMode === 'plan' ? 'Modo PLAN ativo (somente leitura)' : 'Modo BUILD ativo (edição liberada)');
+    }
+
+    async function runWorkspaceUndo() {
+      const res = await fetch('/api/workspace/undo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ steps: 1 }),
+      });
+      const data = await res.json();
+      if (data.ok && data.message) {
+        appendAssistantMessage({
+          agent: 'WORKSPACE // UNDO',
+          model: 'rollback',
+          elapsed_s: 0.01,
+          steps: [],
+          content: data.message,
+        });
+        showToast('Última edição revertida!');
+      }
     }
 
     // ==================== MODAIS ====================

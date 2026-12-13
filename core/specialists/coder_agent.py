@@ -17,12 +17,15 @@ AGENT = SpecialistAgent(
         "gravar arquivo", "salvar", "git", "commit", "diff", "esp32", "arduino",
         "platformio", "serial", "uart", "com1", "com3", "firmware", "dna", "arquitetura",
         "fabrica", "fábrica", "gerar projeto", "criar micro-app", "grafo", "graphify",
-        "dependencias", "dependências", "instalar skill", "skills", "skill.md"
+        "dependencias", "dependências", "instalar skill", "skills", "skill.md",
+        "undo", "desfazer", "reverter", "opencode"
     ],
     allowed_tools=[
         "repo_knowledge_graph",
         "code_security_audit",
         "skills_manager",
+        "workspace_undo",
+        "opencode_delegate",
         "list_dir",
         "find_files",
         "grep_search",

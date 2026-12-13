@@ -63,9 +63,10 @@ def api_telemetry():
         for a in list_specialists()
     ]
     return jsonify({
-        "version": "v34.0 OMNI",
+        "version": "v35.0 OMNI",
         "operator": cfg.get("operator", "RAFAEL"),
         "active_workspace": cfg.get("active_workspace", CURRENT_ROOT),
+        "agent_mode": cfg.get("agent_mode", "build"),
         "brain_mode": cfg.get("brain_mode", "local"),
         "gemini_model": cfg.get("gemini_model", "gemini-2.5-flash"),
         "has_gemini_key": bool((cfg.get("gemini_api_key") or "").strip()),
@@ -138,6 +139,17 @@ def api_set_workspace():
     return jsonify({"ok": True, "active_workspace": abs_ws})
 
 
+@app.route("/api/workspace/undo", methods=["POST"])
+def api_workspace_undo():
+    from core.workspace_engine import workspace_undo_tool
+    data = request.get_json(silent=True) or {}
+    steps = int(data.get("steps", 1) or 1)
+    cfg = load_config()
+    ws = cfg.get("active_workspace", CURRENT_ROOT)
+    msg = workspace_undo_tool(steps=steps, workspace_root=ws)
+    return jsonify({"ok": True, "message": msg})
+
+
 @app.route("/api/config", methods=["POST"])
 def api_update_config():
     data = request.get_json(silent=True) or {}
@@ -151,7 +163,7 @@ def api_update_config():
             cfg["cloud_model"] = CLOUD_PRESETS[preset]["model"]
 
     allowed_keys = (
-        "local_model", "thinking_mode", "llm_backend", "brain_mode",
+        "local_model", "thinking_mode", "llm_backend", "brain_mode", "agent_mode",
         "gemini_model", "cloud_url", "cloud_model", "llama_server_url",
     )
     for key in allowed_keys:
@@ -183,6 +195,7 @@ def api_chat_stream():
     user_msg = str(data.get("message", "")).strip()
     agent_prefix = str(data.get("agent", "auto")).strip().lower()
     brain_override = str(data.get("brain_mode", "")).strip().lower()
+    mode_override = str(data.get("agent_mode", "")).strip().lower()
     session_id = str(data.get("session_id", "")).strip()
 
     if not user_msg:
@@ -208,6 +221,7 @@ def api_chat_stream():
             user_input=user_msg,
             agent_override=agent_prefix,
             brain_override=brain_override,
+            mode_override=mode_override,
             max_steps=15,
         ):
             etype = ev.get("type")
@@ -250,6 +264,7 @@ def api_chat_compat():
     user_msg = str(data.get("message", "")).strip()
     agent_prefix = str(data.get("agent", "auto")).strip().lower()
     brain_override = str(data.get("brain_mode", "")).strip().lower()
+    mode_override = str(data.get("agent_mode", "")).strip().lower()
     session_id = str(data.get("session_id", "")).strip()
     if not user_msg:
         return jsonify({"ok": False, "error": "Mensagem vazia."}), 400

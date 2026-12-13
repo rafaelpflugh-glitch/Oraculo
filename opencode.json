@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama Local (RX 6600)",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      },
+      "models": {
+        "qwen3:8b": {
+          "name": "Qwen3 8B (RX 6600 Local)"
+        },
+        "qwen2.5-coder:7b": {
+          "name": "Qwen2.5 Coder 7B (RX 6600 Local)"
+        }
+      }
+    }
+  },
+  "mcp": {
+    "oraculo-cyberdeck": {
+      "type": "local",
+      "command": [
+        "python",
+        "C:\\ORACULO\\oraculo_mcp_server.py"
+      ],
+      "enabled": true
+    }
+  }
+}

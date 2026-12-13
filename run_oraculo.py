@@ -85,6 +85,7 @@ def show_welcome_banner():
 
     operator = cfg.get("operator", "RAFAEL")
     brain_mode = str(cfg.get("brain_mode", "local")).upper()
+    agent_mode = str(cfg.get("agent_mode", "build")).upper()
     model_lbl = cfg.get("gemini_model", "gemini-2.5-flash") if brain_mode == "GEMINI" else cfg.get("local_model", "qwen3:8b")
     think_lbl = str(cfg.get("thinking_mode", "auto")).upper()
     workspace_lbl = cfg.get("active_workspace", CURRENT_ROOT)
@@ -94,15 +95,17 @@ def show_welcome_banner():
     console.print()
     console.print(ORACULO_ASCII)
 
+    mode_color = "yellow" if agent_mode == "PLAN" else "green"
     status_body = (
-        f"[bold white]sIC mAGUS tECHNOMANCER // CYBERDECK v34.0 OMNI[/bold white]\n"
+        f"[bold white]sIC mAGUS tECHNOMANCER // CYBERDECK v35.0 OMNI[/bold white]\n"
         f"[bold cyan]OP:[/bold cyan] [white]{operator}[/white]   "
         f"[bold cyan]CÉREBRO:[/bold cyan] [bold green]{brain_mode}[/bold green] ([white]{model_lbl}[/white] • {think_lbl})   "
+        f"[bold cyan]MODO:[/bold cyan] [bold {mode_color}]{agent_mode}[/bold {mode_color}]   "
         f"[bold cyan]KALI:[/bold cyan] [bold green]{KALI_DISTRO}[/bold green]\n"
         f"[bold cyan]WORKSPACE:[/bold cyan] [white]{workspace_lbl}[/white]   "
         f"[bold cyan]ARSENAL:[/bold cyan] [bold magenta]{total_agents} especialistas • {total_tools} tools[/bold magenta]\n\n"
-        f"[bold cyan]Atalhos:[/bold cyan] [green]/hud[/green] (Web)  [green]/faxina[/green] (Disco)  "
-        f"[green]/agentes[/green]  [green]/workspace[/green]  [green]/cerebro[/green]  [green]/menu[/green]  [green]/ajuda[/green]  [red]sair[/red]"
+        f"[bold cyan]Atalhos:[/bold cyan] [green]/hud[/green]  [green]/plan[/green]  [green]/build[/green]  [green]/undo[/green]  "
+        f"[green]/opencode[/green]  [green]/faxina[/green]  [green]/workspace[/green]  [green]/ajuda[/green]  [red]sair[/red]"
     )
     console.print(Panel(status_body, border_style="magenta", padding=(0, 2), expand=False))
 
@@ -368,6 +371,45 @@ def start_direct_chat():
                 console.print(f"[bold green][WORKSPACE]:[/bold green] Alterado para [cyan]{cfg['active_workspace']}[/cyan].")
             else:
                 console.print(f"[bold red][WORKSPACE ERRO]:[/bold red] Pasta não encontrada: {new_ws}")
+            continue
+
+        if cmd_low == "/plan":
+            cfg = load_config()
+            cfg["agent_mode"] = "plan"
+            save_config(cfg)
+            console.print("[bold yellow][MODO PLAN]:[/bold yellow] Somente leitura ativo — o agente planeja sem editar arquivos.")
+            continue
+
+        if cmd_low == "/build":
+            cfg = load_config()
+            cfg["agent_mode"] = "build"
+            save_config(cfg)
+            console.print("[bold green][MODO BUILD]:[/bold green] Execução e edição de código liberadas (com snapshot /undo automático).")
+            continue
+
+        if cmd_low == "/undo" or cmd_low.startswith("/undo "):
+            from core.workspace_engine import workspace_undo_tool
+            parts = user_input.split()
+            n_steps = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 1
+            ws = load_config().get("active_workspace", CURRENT_ROOT)
+            console.print(Panel(Markdown(workspace_undo_tool(steps=n_steps, workspace_root=ws)), title="↩ UNDO WORKSPACE", border_style="yellow"))
+            continue
+
+        if cmd_low == "/opencode" or cmd_low.startswith("/opencode "):
+            from core.opencode_bridge import find_opencode_executable, opencode_delegate
+            task_txt = user_input[9:].strip()
+            ws = load_config().get("active_workspace", CURRENT_ROOT)
+            if not task_txt:
+                exe = find_opencode_executable()
+                if exe:
+                    console.print(f"[bold magenta][OPENCODE TUI]:[/bold magenta] Abrindo OpenCode em [cyan]{ws}[/cyan]...")
+                    subprocess.run([exe], cwd=ws)
+                else:
+                    console.print("[bold red][OPENCODE]:[/bold red] CLI não encontrado no PATH.")
+            else:
+                with console.status("[bold magenta]OpenCode executando tarefa no workspace...", spinner="dots"):
+                    out = opencode_delegate(task_txt, workspace_path=ws)
+                console.print(Panel(Markdown(out), title="⚡ OPENCODE DELEGATE", border_style="magenta"))
             continue
 
         if cmd_low.startswith("/cerebro "):
