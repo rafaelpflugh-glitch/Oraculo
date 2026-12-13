@@ -20,6 +20,8 @@ AGENT = SpecialistAgent(
     allowed_tools=[
         "browser_open_and_read",
         "browser_interact",
+        "smart_web_scrape",
+        "web_security_audit",
         "sovereign_web_search",
         "write_project_file",
     ],

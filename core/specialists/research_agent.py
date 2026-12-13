@@ -19,6 +19,7 @@ AGENT = SpecialistAgent(
     ],
     allowed_tools=[
         "sovereign_web_search",
+        "smart_web_scrape",
         "rag_datasheets_vector",
         "store_core_memory",
         "search_core_memory",

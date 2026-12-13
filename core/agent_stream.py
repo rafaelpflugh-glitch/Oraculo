@@ -84,10 +84,15 @@ def stream_magus_agent(
 
     agent_name = specialist.badge if specialist else "ORÁCULO // MAGUS CORE"
 
-    if brain_mode == "gemini":
+    if brain_mode == "cascade":
+        backend_pref = "cascade"
+        role = specialist.model_role if specialist else "executor"
+        selected_model = select_best_installed_model(role, avail, cfg)
+        active_manifest = get_base_manifest()
+        agent_name = f"{agent_name} [CASCATA AUTO-FALLBACK]"
+    elif brain_mode == "gemini":
         backend_pref = "gemini"
         selected_model = cfg.get("gemini_model", "gemini-2.5-flash")
-        # Com Gemini Frontier podemos liberar o arsenal completo (38 tools) — ele domina tudo!
         active_manifest = get_base_manifest()
         agent_name = f"{agent_name} [GEMINI FRONTIER]"
     elif brain_mode == "cloud":
@@ -178,9 +183,11 @@ def stream_magus_agent(
     cloud_model = cfg.get("cloud_model", "auto")
     gemini_key = cfg.get("gemini_api_key", "")
     gemini_model = cfg.get("gemini_model", "gemini-2.5-flash")
+    nvidia_key = cfg.get("nvidia_api_key", "")
+    openrouter_key = cfg.get("openrouter_api_key", "")
 
-    # Modelos locais 8B funcionam melhor com limite de 6 passos; Gemini/Cloud suportam até 15 passos!
-    effective_max_steps = max_steps if brain_mode in {"gemini", "cloud"} else min(max_steps, 6)
+    # Modelos locais 8B funcionam melhor com limite de 6 passos; Gemini/Cloud/Cascade suportam até 15 passos!
+    effective_max_steps = max_steps if brain_mode in {"gemini", "cloud", "cascade"} else min(max_steps, 6)
     active_backend_label = backend_pref
     seen_calls = set()
     final_text = ""
@@ -205,6 +212,8 @@ def stream_magus_agent(
                 cloud_model=cloud_model,
                 gemini_api_key=gemini_key,
                 gemini_model=gemini_model,
+                nvidia_api_key=nvidia_key,
+                openrouter_api_key=openrouter_key,
                 think=use_deep,
                 max_tokens=2048 if brain_mode == "local" else 4096,
                 timeout=120,

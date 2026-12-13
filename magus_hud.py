@@ -1,18 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-sIC mAGUS tECHNOMANCER // CYBERDECK HUD v30.0 (ANTIGRAVITY STREAMING ENGINE)
+sIC mAGUS tECHNOMANCER // CYBERDECK HUD v32.0 OMNI
 Servidor Flask com:
-- SSE Streaming ao vivo (`/api/chat/stream`) mostrando cada passo e ferramenta em tempo real (até 15 passos)
-- Seletor de Workspace Livre (`/api/workspace`) para trabalhar em qualquer projeto do PC
-- 3 Modos de Cérebro: Local (qwen3:8b) | Gemini Frontier (Google AI Studio API) | Camada 3 (FreeLLMAPI/NVIDIA/Strata/Kaggle)
-- Modal Faxineiro de Disco ($0) + Telemetria Viva (CPU/RAM/RX 6600/Discos/Kali/Ledger)
+- Interface Dark Minimalista Premium (ui/magus_hud.html) com tipografia 16px de alta legibilidade
+- Histórico persistente de conversas em SQLite (dar F5 nunca mais perde o chat)
+- SSE Streaming ao vivo (/api/chat/stream) até 15 passos com passos recolhíveis e diff colorido
+- Seletor de Workspace Livre + Gemini Frontier + Camada 3 + Faxineiro ($0) + Agendador de Rotinas
 """
 
 import json
 import os
 import sys
 import threading
-import time
 import webbrowser
 
 import psutil
@@ -20,6 +19,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory, stream
 
 from core.agent_stream import stream_magus_agent
 from core.background_swarm import scheduler
+from core.chat_store import chat_store
 from core.cyberdeck_arsenal import (
     CURRENT_ROOT,
     KALI_DISTRO,
@@ -42,14 +42,12 @@ from core.sysadmin_cleaner import (
 UI_DIR = os.path.join(CURRENT_ROOT, "ui")
 app = Flask(__name__, static_folder=UI_DIR)
 
-SESSION_LOCK = threading.Lock()
-CHAT_HISTORY = [{"role": "system", "content": get_dynamic_system_directive()}]
 HW_STATIC = detect_host_cpu_gpu()
 
 
 @app.route("/")
 def index():
-    return send_from_directory(UI_DIR, "jarvis_hud.html")
+    return send_from_directory(UI_DIR, "magus_hud.html")
 
 
 @app.route("/api/telemetry", methods=["GET"])
@@ -65,11 +63,14 @@ def api_telemetry():
         for a in list_specialists()
     ]
     return jsonify({
+        "version": "v33.0 OMNI",
         "operator": cfg.get("operator", "RAFAEL"),
         "active_workspace": cfg.get("active_workspace", CURRENT_ROOT),
         "brain_mode": cfg.get("brain_mode", "local"),
         "gemini_model": cfg.get("gemini_model", "gemini-2.5-flash"),
         "has_gemini_key": bool((cfg.get("gemini_api_key") or "").strip()),
+        "has_nvidia_key": bool((cfg.get("nvidia_api_key") or "").strip()),
+        "has_openrouter_key": bool((cfg.get("openrouter_api_key") or "").strip()),
         "has_cloud_key": bool((cfg.get("cloud_api_key") or "").strip()),
         "cloud_preset": cfg.get("cloud_preset", "freellmapi"),
         "cloud_url": cfg.get("cloud_url", "http://127.0.0.1:31415/v1"),
@@ -90,6 +91,38 @@ def api_telemetry():
         "specialists": specialists,
         "total_tools": len(get_base_manifest()),
     })
+
+
+# ==============================================================================
+# SESSÕES DE CONVERSA PERSISTENTES (SQLite)
+# ==============================================================================
+
+@app.route("/api/sessions", methods=["GET", "POST"])
+def api_sessions():
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        cfg = load_config()
+        ws = data.get("workspace") or cfg.get("active_workspace", CURRENT_ROOT)
+        sess = chat_store.create_session(title=data.get("title", "Nova conversa"), workspace=ws)
+        return jsonify({"ok": True, "session": sess, "sessions": chat_store.list_sessions()})
+    return jsonify({"ok": True, "sessions": chat_store.list_sessions()})
+
+
+@app.route("/api/sessions/<session_id>", methods=["GET", "PATCH", "DELETE"])
+def api_session_detail(session_id: str):
+    if request.method == "GET":
+        sess = chat_store.get_session(session_id)
+        if not sess:
+            return jsonify({"ok": False, "error": "Conversa não encontrada."}), 404
+        return jsonify({"ok": True, "session": sess})
+
+    if request.method == "PATCH":
+        data = request.get_json(silent=True) or {}
+        ok = chat_store.rename_session(session_id, str(data.get("title", "")))
+        return jsonify({"ok": ok, "sessions": chat_store.list_sessions()})
+
+    ok = chat_store.delete_session(session_id)
+    return jsonify({"ok": ok, "sessions": chat_store.list_sessions()})
 
 
 @app.route("/api/workspace", methods=["POST"])
@@ -125,8 +158,7 @@ def api_update_config():
         if key in data and data[key] is not None and str(data[key]).strip() != "":
             cfg[key] = str(data[key]).strip()
 
-    # Chaves secretas só sobrescreve se vier valor não-vazio
-    for sec_key in ("gemini_api_key", "cloud_api_key"):
+    for sec_key in ("gemini_api_key", "nvidia_api_key", "openrouter_api_key", "cloud_api_key"):
         if sec_key in data and str(data[sec_key] or "").strip():
             cfg[sec_key] = str(data[sec_key]).strip()
 
@@ -134,7 +166,11 @@ def api_update_config():
     return jsonify({
         "ok": True,
         "brain_mode": cfg.get("brain_mode"),
+        "local_model": cfg.get("local_model"),
+        "thinking_mode": cfg.get("thinking_mode"),
         "has_gemini_key": bool((cfg.get("gemini_api_key") or "").strip()),
+        "has_nvidia_key": bool((cfg.get("nvidia_api_key") or "").strip()),
+        "has_openrouter_key": bool((cfg.get("openrouter_api_key") or "").strip()),
         "has_cloud_key": bool((cfg.get("cloud_api_key") or "").strip()),
         "cloud_url": cfg.get("cloud_url"),
         "cloud_model": cfg.get("cloud_model"),
@@ -147,18 +183,26 @@ def api_chat_stream():
     user_msg = str(data.get("message", "")).strip()
     agent_prefix = str(data.get("agent", "auto")).strip().lower()
     brain_override = str(data.get("brain_mode", "")).strip().lower()
+    session_id = str(data.get("session_id", "")).strip()
 
     if not user_msg:
         return jsonify({"ok": False, "error": "Mensagem vazia."}), 400
 
-    with SESSION_LOCK:
-        CHAT_HISTORY.append({"role": "user", "content": user_msg})
-        if len(CHAT_HISTORY) > 20:
-            CHAT_HISTORY[:] = [CHAT_HISTORY[0]] + CHAT_HISTORY[-19:]
-        snapshot = list(CHAT_HISTORY)
+    cfg = load_config()
+    sess = chat_store.ensure_session(session_id or None, workspace=cfg.get("active_workspace", CURRENT_ROOT))
+    sid = sess["id"]
+
+    chat_store.append_message(sid, "user", user_msg)
+    snapshot = chat_store.get_llm_history(sid, get_dynamic_system_directive(), max_messages=20)
 
     def _event_gen():
+        yield f"data: {json.dumps({'type': 'session', 'session_id': sid}, ensure_ascii=False)}\n\n"
         final_reply = ""
+        final_agent = "ORÁCULO"
+        final_model = ""
+        final_elapsed = 0.0
+        recorded_steps = []
+
         for ev in stream_magus_agent(
             history=snapshot,
             user_input=user_msg,
@@ -166,13 +210,31 @@ def api_chat_stream():
             brain_override=brain_override,
             max_steps=15,
         ):
-            if ev.get("type") == "final":
+            etype = ev.get("type")
+            if etype == "tool_done":
+                recorded_steps.append({
+                    "step": ev.get("step", 1),
+                    "tool": ev.get("tool", "tool"),
+                    "elapsed_s": ev.get("elapsed_s", 0.0),
+                    "preview": (ev.get("preview") or ev.get("output") or "")[:3000],
+                })
+            elif etype == "final":
                 final_reply = ev.get("content", "")
+                final_agent = ev.get("agent", "ORÁCULO")
+                final_model = ev.get("model", "")
+                final_elapsed = float(ev.get("elapsed_s", 0.0) or 0.0)
             yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
 
         if final_reply:
-            with SESSION_LOCK:
-                CHAT_HISTORY.append({"role": "assistant", "content": final_reply})
+            chat_store.append_message(
+                sid,
+                "assistant",
+                final_reply,
+                agent=final_agent,
+                model=final_model,
+                elapsed_s=final_elapsed,
+                steps=recorded_steps,
+            )
 
     return Response(
         stream_with_context(_event_gen()),
@@ -188,31 +250,49 @@ def api_chat_compat():
     user_msg = str(data.get("message", "")).strip()
     agent_prefix = str(data.get("agent", "auto")).strip().lower()
     brain_override = str(data.get("brain_mode", "")).strip().lower()
+    session_id = str(data.get("session_id", "")).strip()
     if not user_msg:
         return jsonify({"ok": False, "error": "Mensagem vazia."}), 400
 
-    with SESSION_LOCK:
-        CHAT_HISTORY.append({"role": "user", "content": user_msg})
-        snapshot = list(CHAT_HISTORY)
+    cfg = load_config()
+    sess = chat_store.ensure_session(session_id or None, workspace=cfg.get("active_workspace", CURRENT_ROOT))
+    sid = sess["id"]
+    chat_store.append_message(sid, "user", user_msg)
+    snapshot = chat_store.get_llm_history(sid, get_dynamic_system_directive(), max_messages=20)
 
     last_final = None
+    recorded_steps = []
     for ev in stream_magus_agent(snapshot, user_msg, agent_override=agent_prefix, brain_override=brain_override):
-        if ev.get("type") in {"final", "error"}:
+        if ev.get("type") == "tool_done":
+            recorded_steps.append({
+                "step": ev.get("step", 1),
+                "tool": ev.get("tool", "tool"),
+                "elapsed_s": ev.get("elapsed_s", 0.0),
+                "preview": ev.get("preview", ""),
+            })
+        elif ev.get("type") in {"final", "error"}:
             last_final = ev
 
     if not last_final or last_final.get("type") == "error":
         return jsonify({"ok": False, "error": (last_final or {}).get("message", "Erro desconhecido")})
 
-    with SESSION_LOCK:
-        CHAT_HISTORY.append({"role": "assistant", "content": last_final.get("content", "")})
-    return jsonify({"ok": True, **last_final})
+    chat_store.append_message(
+        sid,
+        "assistant",
+        last_final.get("content", ""),
+        agent=last_final.get("agent", "ORÁCULO"),
+        model=last_final.get("model", ""),
+        elapsed_s=float(last_final.get("elapsed_s", 0.0) or 0.0),
+        steps=recorded_steps,
+    )
+    return jsonify({"ok": True, "session_id": sid, **last_final})
 
 
 @app.route("/api/chat/clear", methods=["POST"])
 def api_clear():
-    with SESSION_LOCK:
-        CHAT_HISTORY[:] = [{"role": "system", "content": get_dynamic_system_directive()}]
-    return jsonify({"ok": True})
+    cfg = load_config()
+    sess = chat_store.create_session(workspace=cfg.get("active_workspace", CURRENT_ROOT))
+    return jsonify({"ok": True, "session": sess})
 
 
 @app.route("/api/cleaner/scan", methods=["GET"])
@@ -282,7 +362,7 @@ def api_job_delete(job_id):
 def run_server(port: int = 5050, open_browser: bool = True):
     scheduler.start()
     url = f"http://127.0.0.1:{port}"
-    print(f"\n[sIC mAGUS tECHNOMANCER // ANTIGRAVITY CYBERDECK HUD v31.0] Online em {url}")
+    print(f"\n[sIC mAGUS tECHNOMANCER // CYBERDECK HUD v32.0 OMNI] Online em {url}")
     if open_browser:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False, threaded=True)

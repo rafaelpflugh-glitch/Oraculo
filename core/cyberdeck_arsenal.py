@@ -1711,6 +1711,41 @@ def scheduler_manage_wrapper(args: dict = None) -> str:
     return scheduler_manage_wrapper({"action": "list"})
 
 
+def web_security_audit_wrapper(args: dict = None) -> str:
+    from core.security_auditor import web_security_audit
+    args = args or {}
+    return web_security_audit(str(args.get("url", "")))
+
+
+def code_security_audit_wrapper(args: dict = None) -> str:
+    from core.security_auditor import code_security_audit
+    args = args or {}
+    cfg = load_config()
+    default_ws = cfg.get("active_workspace", CURRENT_ROOT)
+    return code_security_audit(str(args.get("path", "")), default_root=default_ws)
+
+
+def smart_web_scrape_wrapper(args: dict = None) -> str:
+    from core.security_auditor import smart_web_scrape
+    args = args or {}
+    return smart_web_scrape(
+        url=str(args.get("url", "")),
+        selector=str(args.get("selector", "")),
+        mode=str(args.get("mode", "markdown")),
+    )
+
+
+def create_short_video_wrapper(args: dict = None) -> str:
+    from core.video_factory import create_short_video
+    args = args or {}
+    return create_short_video(
+        topic=str(args.get("topic", "Inteligência Artificial Local")),
+        script=args.get("script", ""),
+        voice=str(args.get("voice", "pt-BR-AntonioNeural")),
+        aspect=str(args.get("aspect", "vertical")),
+    )
+
+
 # =====================================================================
 # MANIFESTO COMPLETO DE FERRAMENTAS PARA O LLM (TOOL CALLING)
 # =====================================================================
@@ -2298,6 +2333,66 @@ def get_base_manifest() -> list:
                 },
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "web_security_audit",
+                "description": "Audita defensivamente cabeçalhos HTTP, HTTPS/HSTS, CSP, Clickjacking, CORS e Cookies de uma URL (estilo Cloudflare/OWASP) com nota A+ a F.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "url": {"type": "string", "description": "URL alvo para auditoria defensiva (ex: https://seusite.com)."},
+                    },
+                    "required": ["url"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "code_security_audit",
+                "description": "Executa varredura estática de segurança (SAST estilo Cloudflare) no código do workspace para achar segredos hardcoded, SQLi, eval/exec, shell=True e CORS inseguro.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {"type": "string", "description": "Caminho de pasta ou arquivo (vazio = workspace ativo inteiro)."},
+                    },
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "smart_web_scrape",
+                "description": "Extrator web estruturado stealth (Scrapling/BeautifulSoup4): retorna texto limpo em Markdown, lista de links ou elementos por seletor CSS.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "url": {"type": "string", "description": "URL da página a extrair."},
+                        "selector": {"type": "string", "description": "Seletor CSS opcional (ex: 'h2, .price')."},
+                        "mode": {"type": "string", "description": "markdown (padrão) ou links."},
+                    },
+                    "required": ["url"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "create_short_video",
+                "description": "Fábrica de Vídeos / Shorts 100% Local ($0): cria roteiro, narração neural PT-BR (edge-tts), slides dark cinematográficos, legendas SRT e MP4 final via ffmpeg.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "topic": {"type": "string", "description": "Tema ou título principal do vídeo/short."},
+                        "script": {"type": "string", "description": "Roteiro opcional dividido por linhas/cenas (se vazio, gera automaticamente)."},
+                        "voice": {"type": "string", "description": "Voz neural edge-tts (padrão: pt-BR-AntonioNeural ou pt-BR-FranciscaNeural)."},
+                        "aspect": {"type": "string", "description": "vertical (1080x1920 Shorts/Reels) ou horizontal (1920x1080 YouTube)."},
+                    },
+                    "required": ["topic"],
+                },
+            },
+        },
     ]
 
 
@@ -2359,6 +2454,10 @@ TOOL_DISPATCHER = {
     "see_my_screen": see_my_screen_wrapper,
     "run_parallel_subagents": run_parallel_subagents_wrapper,
     "scheduler_manage": scheduler_manage_wrapper,
+    "web_security_audit": web_security_audit_wrapper,
+    "code_security_audit": code_security_audit_wrapper,
+    "smart_web_scrape": smart_web_scrape_wrapper,
+    "create_short_video": create_short_video_wrapper,
 }
 
 

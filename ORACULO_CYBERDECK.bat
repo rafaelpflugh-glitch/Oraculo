@@ -1,13 +1,13 @@
 @echo off
 chcp 65001 >nul
 mode con: cols=120 lines=42
-title sIC mAGUS tECHNOMANCER // KALI CYBERDECK v26.0
+title sIC mAGUS tECHNOMANCER // ORACULO CMD v32.0 OMNI
 color 0D
 
 cd /d C:\ORACULO
 
 echo.
-echo [BOOT] Inicializando sIC mAGUS tECHNOMANCER // KALI CYBERDECK...
+echo [BOOT] Inicializando ORACULO // sIC mAGUS tECHNOMANCER v32.0 OMNI...
 echo [BOOT] Verificando motor local Ollama...
 
 tasklist /FI "IMAGENAME eq ollama.exe" 2>NUL | find /I /N "ollama.exe">NUL
@@ -19,7 +19,6 @@ if "%ERRORLEVEL%"=="1" (
     echo [OK] Motor Ollama ativo.
 )
 
-echo [BOOT] Iniciando Terminal Cyberdeck...
 python run_oraculo.py
 
 if %ERRORLEVEL% NEQ 0 (

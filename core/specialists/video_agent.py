@@ -20,15 +20,18 @@ class _VideoSpecialist(SpecialistAgent):
 
 AGENT = _VideoSpecialist(
     id="video",
-    badge="AGENTE ANALISTA DE VÍDEOS // YOUTUBE INTEL",
-    description="Analisa links do YouTube (título, descrição, capítulos, GitHub e legendas), resume tecnicamente e avalia integração com o Oráculo e seu hardware.",
+    badge="AGENTE DE VÍDEO // YOUTUBE INTEL & FÁBRICA LOCAL",
+    description="Analisa links do YouTube (capítulos, GitHub, legendas) e cria vídeos/Shorts MP4 100% locais com voz neural PT-BR, slides e legendas SRT ($0).",
     model_role="executor",
     triggers=[
         "youtube.com", "youtu.be", "video", "vídeo", "analise esse video",
-        "analisa esse video", "resuma esse video", "resumo do video", "youtube"
+        "analisa esse video", "resuma esse video", "resumo do video", "youtube",
+        "criar video", "criar vídeo", "gerar short", "gerar shorts", "canal dark",
+        "fabrica de video", "fábrica de vídeo", "mp4"
     ],
     allowed_tools=[
         "analyze_youtube_video",
+        "create_short_video",
         "store_core_memory",
         "write_file",
         "sovereign_web_search",

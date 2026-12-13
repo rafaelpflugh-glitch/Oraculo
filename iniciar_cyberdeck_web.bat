@@ -1,2 +1,0 @@
-@echo off
-call C:\ORACULO\MAGUS_TECHNOMANCER_HUD.bat

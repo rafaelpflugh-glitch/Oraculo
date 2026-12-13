@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-ORÁCULO // sIC mAGUS tECHNOMANCER — CYBERDECK CMD v29.0 (RICH DIRECT CHAT)
-Abre direto na conversa limpa — basta digitar o que precisa ou colar links do YouTube!
-Digite `/menu` para o menu clássico, `/hud` para abrir o JARVIS HUD visual ou `/ajuda` para atalhos.
+ORÁCULO // sIC mAGUS tECHNOMANCER — CYBERDECK CMD v32.0 OMNI
+Terminal direto com o banner clássico ORACULO, streaming ao vivo de até 15 passos,
+Workspace Antigravity, Kali WSL2, @video, @navegador e integração com o Magus HUD.
 """
 
 import json
@@ -66,45 +66,68 @@ from core.cyberdeck_arsenal import (
 console = Console()
 
 
+ORACULO_ASCII = (
+    "[bold magenta]"
+    "  ██████╗ ██████╗  █████╗  ██████╗██╗   ██╗██╗      ██████╗ \n"
+    " ██╔═══██╗██╔══██╗██╔══██╗██╔════╝██║   ██║██║     ██╔═══██╗\n"
+    " ██║   ██║██████╔╝███████║██║     ██║   ██║██║     ██║   ██║\n"
+    " ██║   ██║██╔══██╗██╔══██║██║     ██║   ██║██║     ██║   ██║\n"
+    " ╚██████╔╝██║  ██║██║  ██║╚██████╗╚██████╔╝███████╗╚██████╔╝\n"
+    "  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚══════╝ ╚═════╝ "
+    "[/bold magenta]"
+)
+
+
 def show_welcome_banner():
     os.system("cls" if os.name == "nt" else "clear")
     cfg = load_config()
-    model_lbl = cfg.get("local_model", "qwen3:8b")
-    think_lbl = str(cfg.get("thinking_mode", "auto")).upper()
-    cloud_lbl = str(cfg.get("cloud_preset", "freellmapi")).upper()
-    sentry_lbl = "MANUAL" if cfg.get("gatekeeper_interactive", False) else "AUTO-LEDGER"
+    from core.specialists import list_specialists
 
-    header = (
-        "[bold magenta]ORÁCULO // sIC mAGUS tECHNOMANCER v29.0[/bold magenta]\n"
-        f"[cyan]Cérebro:[/cyan] [bold green]{model_lbl}[/bold green] ({think_lbl})  •  "
-        f"[cyan]Kali:[/cyan] [bold green]{KALI_DISTRO}[/bold green]  •  "
-        f"[cyan]Camada 3:[/cyan] [bold yellow]{cloud_lbl}[/bold yellow]  •  "
-        f"[cyan]Sentry:[/cyan] [bold white]{sentry_lbl}[/bold white]\n"
-        "[dim]Converse normalmente em português ou cole qualquer link do YouTube para análise automática.[/dim]\n"
-        "[bold cyan]Atalhos:[/bold cyan] [green]/hud[/green] (Magus HUD Visual) | [green]/faxina[/green] (Limpar Disco $0) | "
-        "[green]/menu[/green] (Menu Clássico) | [green]/turbo[/green] | [green]/ajuda[/green] | [red]sair[/red]"
+    operator = cfg.get("operator", "RAFAEL")
+    brain_mode = str(cfg.get("brain_mode", "local")).upper()
+    model_lbl = cfg.get("gemini_model", "gemini-2.5-flash") if brain_mode == "GEMINI" else cfg.get("local_model", "qwen3:8b")
+    think_lbl = str(cfg.get("thinking_mode", "auto")).upper()
+    workspace_lbl = cfg.get("active_workspace", CURRENT_ROOT)
+    total_tools = len(get_base_manifest())
+    total_agents = len(list_specialists())
+
+    console.print()
+    console.print(ORACULO_ASCII)
+
+    status_body = (
+        f"[bold white]sIC mAGUS tECHNOMANCER // CYBERDECK v33.0 OMNI[/bold white]\n"
+        f"[bold cyan]OP:[/bold cyan] [white]{operator}[/white]   "
+        f"[bold cyan]CÉREBRO:[/bold cyan] [bold green]{brain_mode}[/bold green] ([white]{model_lbl}[/white] • {think_lbl})   "
+        f"[bold cyan]KALI:[/bold cyan] [bold green]{KALI_DISTRO}[/bold green]\n"
+        f"[bold cyan]WORKSPACE:[/bold cyan] [white]{workspace_lbl}[/white]   "
+        f"[bold cyan]ARSENAL:[/bold cyan] [bold magenta]{total_agents} especialistas • {total_tools} tools[/bold magenta]\n\n"
+        f"[bold cyan]Atalhos:[/bold cyan] [green]/hud[/green] (Web)  [green]/faxina[/green] ($0)  "
+        f"[green]/agentes[/green]  [green]/workspace[/green]  [green]/cerebro[/green]  [green]/menu[/green]  [green]/ajuda[/green]  [red]sair[/red]"
     )
-    console.print(Panel(header, border_style="bright_magenta", padding=(0, 2)))
+    console.print(Panel(status_body, border_style="magenta", padding=(0, 2), expand=False))
 
 
 def print_chat_help():
-    table = Table(title="⚡ Guia Rápido — ORÁCULO v29.0", border_style="cyan", show_header=True)
+    from core.specialists import list_specialists
+    n_agents = len(list_specialists())
+    table = Table(title="⚡ Guia Rápido — ORÁCULO // sIC mAGUS tECHNOMANCER v32.0", border_style="magenta", show_header=True)
     table.add_column("Comando / Exemplo", style="bold green", no_wrap=True)
     table.add_column("O que faz", style="white")
     rows = [
-        ("Qualquer pergunta normal", "Conversa e executa a ferramenta certa sozinho (Kali, Discos, Python, Web, ESP32)"),
+        ("Qualquer pergunta normal", "Conversa e executa a ferramenta certa sozinho (Workspace, Kali, Discos, Playwright, Python)"),
         ("Colar link do YouTube", "Aciona @video automaticamente, lê descrição/legendas/GitHub e salva nota"),
-        ("/hud", "Abre o Magus Technomancer HUD visual no navegador (http://127.0.0.1:5050)"),
+        ("/hud", "Abre o sIC mAGUS tECHNOMANCER HUD no navegador (http://127.0.0.1:5050)"),
         ("/faxina", "Abre o Faxineiro de Disco 1-clique (C:/D:/F: — Custo $0, sem IA)"),
-        ("/menu", "Abre o menu clássico numerado de ferramentas táticas"),
-        ("/agentes", "Lista todos os 7 Agentes Especialistas (@sysadmin @cyber @coder @video @reverso @pesquisador @nuvem)"),
+        ("/workspace <pasta>", "Troca o workspace ativo para editar/ler qualquer projeto do PC"),
+        ("/cerebro <local|gemini|cloud>", "Alterna entre RX 6600 Local, Gemini Frontier ou Camada 3"),
+        ("/agentes", f"Lista todos os {n_agents} Agentes Especialistas (@sysadmin @cyber @coder @navegador @video @reverso @pesquisador @nuvem)"),
         ("/fabrica <ideia>", "Cria um micro-software Python completo em projects/ já com testes e Auto-Cura"),
         ("/reverso <arquivo>", "Auditoria estática defensiva (hashes, entropia, cabeçalho PE, strings)"),
-        ("/escalar <pedido>", "Escala a tarefa para a Camada 3 (@nuvem — FreeLLMAPI / NVIDIA / OpenRouter / Colab)"),
-        ("/turbo", "Alterna o Qwen3 entre AUTO, TURBO (2x mais rápido) e DEEP (raciocínio profundo)"),
+        ("/turbo", "Alterna o Qwen3 entre AUTO, TURBO (mais rápido) e DEEP (raciocínio profundo)"),
         ("/status", "Mostra CPU, GPU RX 6600, RAM, Discos, Kali WSL e Sentry Ledger"),
         ("/kali <cmd>  ou  /nmap <ip>", "Executa comando direto como root no Kali Linux WSL2"),
-        ("/limpar", "Limpa o histórico da conversa atual"),
+        ("/menu", "Abre o menu tático clássico numerado"),
+        ("/limpar", "Limpa o histórico da conversa atual e redesenha o banner"),
         ("sair", "Encerra o terminal do Oráculo"),
     ]
     for k, v in rows:
@@ -112,9 +135,9 @@ def print_chat_help():
     console.print(table)
 
 
-def open_jarvis_hud():
-    console.print("[bold cyan][MAGUS TECHNOMANCER HUD]:[/bold cyan] Iniciando painel visual em [underline]http://127.0.0.1:5050[/underline]...")
-    subprocess.Popen([sys.executable, os.path.join(CURRENT_ROOT, "jarvis_hud.py")], cwd=CURRENT_ROOT)
+def open_magus_hud():
+    console.print("[bold magenta][sIC mAGUS tECHNOMANCER HUD]:[/bold magenta] Iniciando painel visual em [underline]http://127.0.0.1:5050[/underline]...")
+    subprocess.Popen([sys.executable, os.path.join(CURRENT_ROOT, "magus_hud.py")], cwd=CURRENT_ROOT)
     time.sleep(1.5)
 
 
@@ -134,7 +157,7 @@ def classic_tactical_menu():
                 "[bold green][9][/bold green] Sentry Ledger SHA-256 & Memória SQLite\n"
                 "[bold cyan][f][/bold cyan] Faxineiro de Disco 1-Clique (C:/D:/F: — Custo $0)\n"
                 "[bold cyan][r][/bold cyan] Lab @reverso (Binários/Firmwares) & Fábrica de Software\n"
-                "[bold cyan][w][/bold cyan] Abrir JARVIS HUD Visual no Navegador\n"
+                "[bold cyan][w][/bold cyan] Abrir sIC mAGUS tECHNOMANCER HUD no Navegador\n"
                 "[bold yellow][c][/bold yellow] Configurações (Modelos, Turbo/Deep, Camada 3 @nuvem, Voz, Sentry)",
                 title="MENU TÁTICO CLÁSSICO",
                 border_style="magenta",
@@ -198,7 +221,7 @@ def classic_tactical_menu():
                 if idea:
                     console.print(Panel(run_software_factory_tool({"idea": idea}), border_style="green"))
         elif choice == "w":
-            open_jarvis_hud()
+            open_magus_hud()
         elif choice == "c":
             from core.llm_backends import CLOUD_PRESETS
             cfg = load_config()
@@ -256,8 +279,8 @@ def start_direct_chat():
             classic_tactical_menu()
             continue
 
-        if cmd_low in {"/hud", "/jarvis", "/webhud"}:
-            open_jarvis_hud()
+        if cmd_low in {"/hud", "/magus", "/webhud"}:
+            open_magus_hud()
             continue
 
         if cmd_low == "/agentes":
@@ -349,13 +372,13 @@ def start_direct_chat():
 
         if cmd_low.startswith("/cerebro "):
             bm = user_input[9:].strip().lower()
-            if bm in {"local", "gemini", "cloud"}:
+            if bm in {"local", "cascade", "gemini", "cloud"}:
                 cfg = load_config()
                 cfg["brain_mode"] = bm
                 save_config(cfg)
                 console.print(f"[bold green][CÉREBRO ATIVO]:[/bold green] Alterado para [bold cyan]{bm.upper()}[/bold cyan].")
             else:
-                console.print("[yellow]Use: /cerebro local | /cerebro gemini | /cerebro cloud[/yellow]")
+                console.print("[yellow]Use: /cerebro local | /cerebro cascade | /cerebro gemini | /cerebro cloud[/yellow]")
             continue
 
         hist.append({"role": "user", "content": user_input})
@@ -397,7 +420,7 @@ def start_direct_chat():
 
 
 def run_selftest() -> int:
-    print("=== sIC mAGUS tECHNOMANCER v29.0 // SELF-TEST ===")
+    print("=== sIC mAGUS tECHNOMANCER v32.0 OMNI // SELF-TEST ===")
     print(get_system_health())
     print("\nKali WSL:", kali_cyberdeck_exec({"command": "uname -sr && nmap --version | head -n 1"}))
     print("\nLedger:", verify_ledger_integrity())

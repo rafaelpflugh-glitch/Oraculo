@@ -24,8 +24,9 @@ DEFAULT_CLOUD_URL = "http://127.0.0.1:31415/v1"  # FreeLLMAPI padrão
 
 CLOUD_PRESETS = {
     "freellmapi": {"url": "http://127.0.0.1:31415/v1", "model": "auto", "needs_key": False},
-    "nvidia": {"url": "https://integrate.api.nvidia.com/v1", "model": "deepseek-ai/deepseek-r1", "needs_key": True},
-    "openrouter": {"url": "https://openrouter.ai/api/v1", "model": "deepseek/deepseek-r1:free", "needs_key": True},
+    "easycli": {"url": "http://127.0.0.1:8317/v1", "model": "auto", "needs_key": False},
+    "nvidia": {"url": "https://integrate.api.nvidia.com/v1", "model": "meta/llama-3.3-70b-instruct", "needs_key": True},
+    "openrouter": {"url": "https://openrouter.ai/api/v1", "model": "meta-llama/llama-3.3-70b-instruct:free", "needs_key": True},
     "strata": {"url": "http://127.0.0.1:8080/v1", "model": "local-gguf", "needs_key": False},
     "kaggle": {"url": "http://127.0.0.1:8080/v1", "model": "local-gguf", "needs_key": False},
     "colab": {"url": "http://127.0.0.1:8080/v1", "model": "local-gguf", "needs_key": False},
@@ -333,6 +334,132 @@ def chat_completion_gemini_native(
     }
 
 
+def chat_completion_auto_cascade(
+    messages: list[dict],
+    local_model: str,
+    tools: list[dict] | None = None,
+    ollama_url: str = DEFAULT_OLLAMA_URL,
+    llama_server_url: str = DEFAULT_LLAMA_SERVER_URL,
+    gemini_api_key: str = "",
+    gemini_model: str = "gemini-2.5-flash",
+    nvidia_api_key: str = "",
+    nvidia_model: str = "meta/llama-3.3-70b-instruct",
+    openrouter_api_key: str = "",
+    openrouter_model: str = "meta-llama/llama-3.3-70b-instruct:free",
+    cloud_url: str = DEFAULT_CLOUD_URL,
+    cloud_api_key: str = "",
+    cloud_model: str = "auto",
+    think: bool | None = None,
+    max_tokens: int = 3072,
+    timeout: int = 90,
+) -> dict:
+    """
+    Cascata Multi-Provedor com Auto-Fallback Infinito (inspirado em EasyCLI First-Fill):
+      1. Google Gemini Frontier (AI Studio Free)
+      2. NVIDIA NIM Free API
+      3. OpenRouter Free Tier
+      4. EasyCLI / FreeLLMAPI Proxy Local (se ativo)
+      5. RX 6600 Local (Ollama / llama-server) — rede de segurança 100% soberana offline!
+    Se detectar segredos privados no prompt, pula todos os provedores externos e vai direto pro Local.
+    """
+    compacted = compact_history(messages)
+    last_user = next((str(m.get("content", "")) for m in reversed(compacted) if m.get("role") == "user"), "")
+    has_secret = has_sensitive_secrets(last_user)
+    fallback_trace: list[str] = []
+
+    if not has_secret:
+        # 1. Google Gemini Frontier
+        if (gemini_api_key or "").strip():
+            try:
+                res = chat_completion_gemini_native(
+                    messages=compacted,
+                    api_key=gemini_api_key,
+                    model=gemini_model or "gemini-2.5-flash",
+                    tools=tools,
+                    timeout=timeout,
+                    max_tokens=max(max_tokens, 3072),
+                )
+                res["backend"] = "cascade:gemini"
+                res["fallback_trace"] = fallback_trace
+                return res
+            except Exception as e:
+                fallback_trace.append(f"gemini falhou ({str(e)[:80]})")
+
+        # 2. NVIDIA NIM Free
+        if (nvidia_api_key or "").strip():
+            try:
+                res = chat_completion_openai_compat(
+                    messages=compacted,
+                    base_url="https://integrate.api.nvidia.com/v1",
+                    model=nvidia_model or "meta/llama-3.3-70b-instruct",
+                    api_key=nvidia_api_key.strip(),
+                    tools=tools,
+                    timeout=timeout,
+                    max_tokens=max_tokens,
+                    backend_label="cascade:nvidia-nim",
+                )
+                res["fallback_trace"] = fallback_trace
+                return res
+            except Exception as e:
+                fallback_trace.append(f"nvidia falhou ({str(e)[:80]})")
+
+        # 3. OpenRouter Free
+        if (openrouter_api_key or "").strip():
+            try:
+                res = chat_completion_openai_compat(
+                    messages=compacted,
+                    base_url="https://openrouter.ai/api/v1",
+                    model=openrouter_model or "meta-llama/llama-3.3-70b-instruct:free",
+                    api_key=openrouter_api_key.strip(),
+                    tools=tools,
+                    timeout=timeout,
+                    max_tokens=max_tokens,
+                    backend_label="cascade:openrouter-free",
+                )
+                res["fallback_trace"] = fallback_trace
+                return res
+            except Exception as e:
+                fallback_trace.append(f"openrouter falhou ({str(e)[:80]})")
+
+        # 4. Proxy local EasyCLI / FreeLLMAPI (tenta rápido se estiver online)
+        if cloud_url and any(h in cloud_url for h in ("127.0.0.1", "localhost")):
+            proxy_ok, _ = check_llama_server_online(cloud_url)
+            if proxy_ok:
+                try:
+                    res = chat_completion_openai_compat(
+                        messages=compacted,
+                        base_url=cloud_url,
+                        model=cloud_model or "auto",
+                        api_key=cloud_api_key or "",
+                        tools=tools,
+                        timeout=timeout,
+                        max_tokens=max_tokens,
+                        backend_label="cascade:local-proxy",
+                    )
+                    res["fallback_trace"] = fallback_trace
+                    return res
+                except Exception as e:
+                    fallback_trace.append(f"proxy local falhou ({str(e)[:80]})")
+    else:
+        fallback_trace.append("sentry: segredo detectado -> roteado para RX 6600 Local")
+
+    # 5. Rede de Segurança Soberana: RX 6600 Local (Ollama / llama-server)
+    res = chat_completion_unified(
+        messages=compacted,
+        model=local_model,
+        tools=tools,
+        backend="auto",
+        ollama_url=ollama_url,
+        llama_server_url=llama_server_url,
+        think=think,
+        max_tokens=min(max_tokens, 2048),
+        timeout=timeout,
+    )
+    res["backend"] = f"cascade:local({res.get('backend', 'ollama')})"
+    res["fallback_trace"] = fallback_trace
+    return res
+
+
 def chat_completion_unified(
     messages: list[dict],
     model: str,
@@ -345,14 +472,35 @@ def chat_completion_unified(
     cloud_model: str = "auto",
     gemini_api_key: str = "",
     gemini_model: str = "gemini-2.5-flash",
+    nvidia_api_key: str = "",
+    openrouter_api_key: str = "",
     think: bool | None = None,
     max_tokens: int = 1536,
     timeout: int = 120,
 ) -> dict:
     """
-    Chama o motor configurado ('ollama', 'llama_server', 'gemini', 'cloud' ou 'auto').
+    Chama o motor configurado ('ollama', 'llama_server', 'gemini', 'cloud', 'cascade' ou 'auto').
     Inclui compactação automática de contexto e trava anti-loop (`num_predict` / `max_tokens`).
     """
+    if backend == "cascade":
+        return chat_completion_auto_cascade(
+            messages=messages,
+            local_model=model,
+            tools=tools,
+            ollama_url=ollama_url,
+            llama_server_url=llama_server_url,
+            gemini_api_key=gemini_api_key,
+            gemini_model=gemini_model,
+            nvidia_api_key=nvidia_api_key,
+            openrouter_api_key=openrouter_api_key,
+            cloud_url=cloud_url,
+            cloud_api_key=cloud_api_key,
+            cloud_model=cloud_model,
+            think=think,
+            max_tokens=max_tokens,
+            timeout=timeout,
+        )
+
     compacted = compact_history(messages)
     chosen_backend = backend
     chosen_model = model

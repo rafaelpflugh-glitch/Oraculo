@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title sIC mAGUS tECHNOMANCER // CYBERDECK HUD v29.0
+title sIC mAGUS tECHNOMANCER // CYBERDECK HUD v32.0 OMNI
 color 0D
 cd /d C:\ORACULO
 
@@ -13,5 +13,5 @@ if "%ERRORLEVEL%"=="1" (
 )
 
 echo [BOOT] Abrindo sIC mAGUS tECHNOMANCER HUD em http://127.0.0.1:5050 ...
-python jarvis_hud.py
+python magus_hud.py
 pause

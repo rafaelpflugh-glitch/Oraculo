@@ -15,11 +15,15 @@ from core.sysadmin_cleaner import (
 
 def _sysadmin_fast_path(user_input: str):
     t = user_input.lower().strip()
-    t_clean = t.replace("@sysadmin", "").strip()
+    t_clean = t.replace("@sysadmin", "").strip(" ?!.")
 
-    if t_clean in {"discos", "espaco", "espaço", "drives", "hd", "ssd", "ver discos", "espaco em disco", "espaço em disco"}:
+    if t_clean in {"discos", "espaco", "espaço", "drives", "hd", "ssd", "ver discos", "espaco em disco", "espaço em disco"} or (
+        ("espaço" in t_clean or "espaco" in t_clean) and "disco" in t_clean and "limpar" not in t_clean and "sugira" not in t_clean
+    ):
         return format_drives_report()
-    if t_clean in {"caches", "faxina", "faxineiro", "limpeza", "ver caches", "escanear caches"}:
+    if t_clean in {"caches", "faxina", "faxineiro", "limpeza", "ver caches", "escanear caches"} or (
+        ("espaço" in t_clean or "espaco" in t_clean) and "disco" in t_clean and ("limpar" in t_clean or "sugira" in t_clean)
+    ):
         return format_drives_report() + "\n\n" + scan_safe_caches_report()
     if t_clean in {"duplicatas", "duplicados", "jogos duplicados"}:
         return detect_duplicate_large_folders()

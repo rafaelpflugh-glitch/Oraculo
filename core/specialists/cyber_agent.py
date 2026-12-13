@@ -15,11 +15,14 @@ AGENT = SpecialistAgent(
         "kali", "nmap", "scan", "varredura", "porta", "portas", "pentest", "hack",
         "hacking", "whatweb", "gobuster", "sqlmap", "whois", "dig", "traceroute",
         "arp", "lan", "wifi", "wi-fi", "bssid", "bluetooth", "flipper", "badusb",
-        "subghz", "sub-ghz", "nfc", "exploit", "vulnerabilidade", "tcpdump", "wsl"
+        "subghz", "sub-ghz", "nfc", "exploit", "vulnerabilidade", "tcpdump", "wsl",
+        "auditoria", "sast", "cloudflare", "owasp", "csp", "hsts", "cors", "headers"
     ],
     allowed_tools=[
         "kali_cyberdeck_exec",
         "network_recon",
+        "web_security_audit",
+        "code_security_audit",
         "wifi_recon_scan",
         "bluetooth_device_scan",
         "flipper_zero_arsenal",
