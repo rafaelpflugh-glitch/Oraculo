@@ -5,7 +5,7 @@ Servidor Flask com:
 - Interface Dark Minimalista Premium (ui/magus_hud.html) com tipografia 16px de alta legibilidade
 - Histórico persistente de conversas em SQLite (dar F5 nunca mais perde o chat)
 - SSE Streaming ao vivo (/api/chat/stream) até 15 passos com passos recolhíveis e diff colorido
-- Seletor de Workspace Livre + Gemini Frontier + Camada 3 + Faxineiro ($0) + Agendador de Rotinas
+- Seletor de Workspace Livre + Gemini Frontier + Camada 3 + Faxineiro + Agendador de Rotinas
 """
 
 import json

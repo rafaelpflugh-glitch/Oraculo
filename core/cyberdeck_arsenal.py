@@ -1735,17 +1735,6 @@ def smart_web_scrape_wrapper(args: dict = None) -> str:
     )
 
 
-def create_short_video_wrapper(args: dict = None) -> str:
-    from core.video_factory import create_short_video
-    args = args or {}
-    return create_short_video(
-        topic=str(args.get("topic", "Inteligência Artificial Local")),
-        script=args.get("script", ""),
-        voice=str(args.get("voice", "pt-BR-AntonioNeural")),
-        aspect=str(args.get("aspect", "vertical")),
-    )
-
-
 # =====================================================================
 # MANIFESTO COMPLETO DE FERRAMENTAS PARA O LLM (TOOL CALLING)
 # =====================================================================
@@ -2376,23 +2365,6 @@ def get_base_manifest() -> list:
                 },
             },
         },
-        {
-            "type": "function",
-            "function": {
-                "name": "create_short_video",
-                "description": "Fábrica de Vídeos / Shorts 100% Local ($0): cria roteiro, narração neural PT-BR (edge-tts), slides dark cinematográficos, legendas SRT e MP4 final via ffmpeg.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "topic": {"type": "string", "description": "Tema ou título principal do vídeo/short."},
-                        "script": {"type": "string", "description": "Roteiro opcional dividido por linhas/cenas (se vazio, gera automaticamente)."},
-                        "voice": {"type": "string", "description": "Voz neural edge-tts (padrão: pt-BR-AntonioNeural ou pt-BR-FranciscaNeural)."},
-                        "aspect": {"type": "string", "description": "vertical (1080x1920 Shorts/Reels) ou horizontal (1920x1080 YouTube)."},
-                    },
-                    "required": ["topic"],
-                },
-            },
-        },
     ]
 
 
@@ -2457,7 +2429,6 @@ TOOL_DISPATCHER = {
     "web_security_audit": web_security_audit_wrapper,
     "code_security_audit": code_security_audit_wrapper,
     "smart_web_scrape": smart_web_scrape_wrapper,
-    "create_short_video": create_short_video_wrapper,
 }
 
 
@@ -2719,7 +2690,7 @@ def query_magus_swarm(history: list, user_input: str, verbose: bool = True, max_
             if fast_res:
                 return {
                     "agent": f"{specialist.badge} [CAMADA 1 // ZERO-LLM]",
-                    "model": "determinístico ($0)",
+                    "model": "determinístico",
                     "content": fast_res,
                     "tool_outputs": [("fast_path", fast_res)],
                 }
@@ -2811,9 +2782,9 @@ def query_magus_swarm(history: list, user_input: str, verbose: bool = True, max_
             if backend_pref == "cloud":
                 hint = (
                     f"[CAMADA 3 @NUVEM INDISPONÍVEL ({cloud_url})]: {e}\n\n"
-                    f"Como ativar a Camada 3 Grátis em 10 segundos:\n"
-                    f"  1) FreeLLMAPI local: rode `npx freellmapi launch --url http://127.0.0.1:31415 --model auto` (sem chave!)\n"
-                    f"  2) Ou NVIDIA NIM / OpenRouter grátis: vá no menu [c] Configurações e configure o preset + API Key.\n"
+                    f"Como configurar a Camada 3:\n"
+                    f"  1) FreeLLMAPI / EasyCLI local: inicie o proxy local em `cloud_url`.\n"
+                    f"  2) NVIDIA NIM / OpenRouter: informe o preset e a API Key em Configurações.\n"
                     f"  3) Ou Google Colab 96GB: aponte `cloud_url` para o túnel do seu Colab."
                 )
                 return {"agent": agent_name, "model": selected_model, "content": hint, "tool_outputs": tool_outputs}

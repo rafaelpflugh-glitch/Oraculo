@@ -68,7 +68,7 @@ class BackgroundScheduler:
         defaults = [
             {
                 "id": "disk_guard",
-                "name": "Guardião de Disco C:/D:/F: ($0)",
+                "name": "Guardião de Disco C:/D:/F:",
                 "kind": "disk_check",
                 "payload": "",
                 "interval_min": 60,
@@ -78,7 +78,7 @@ class BackgroundScheduler:
             },
             {
                 "id": "security_watch",
-                "name": "Auditoria Anti-Cryptominer & Portas ($0)",
+                "name": "Auditoria Anti-Cryptominer & Portas",
                 "kind": "security_audit",
                 "payload": "",
                 "interval_min": 180,

@@ -1031,7 +1031,7 @@
         <div class="topbar-right">
           <select id="brainSelect" class="top-select" title="Cérebro ativo" onchange="onBrainChange()">
             <option value="local">Local (RX 6600)</option>
-            <option value="cascade">⚡ Cascata Grátis (Auto-Fallback)</option>
+            <option value="cascade">⚡ Cascata Auto-Fallback</option>
             <option value="gemini">Gemini Frontier</option>
             <option value="cloud">Nuvem (Camada 3)</option>
           </select>
@@ -1061,7 +1061,7 @@
                 <option value="auto">⚡ Auto (Orquestrador)</option>
                 <option value="coder">@coder — Código & Workspace</option>
                 <option value="cyber">@cyber — Kali Linux & Recon</option>
-                <option value="sysadmin">@sysadmin — Discos & Sistema ($0)</option>
+                <option value="sysadmin">@sysadmin — Discos & Sistema</option>
                 <option value="navegador">@navegador — Browser Playwright</option>
                 <option value="video">@video — Analista YouTube</option>
                 <option value="reverso">@reverso — Binários & Firmware</option>
@@ -1069,7 +1069,7 @@
                 <option value="nuvem">@nuvem — Escalar Camada 3</option>
               </select>
               <button class="mini-chip" onclick="quickSend('Olhe minha tela atual com see_my_screen e me diga o que está aberto.')">👁 Ver Tela</button>
-              <button class="mini-chip" onclick="quickSend('Mostre o espaço livre nos discos C:, D: e F:')">💾 Discos ($0)</button>
+              <button class="mini-chip" onclick="quickSend('Mostre o espaço livre nos discos C:, D: e F:')">💾 Discos</button>
             </div>
             <button class="send-btn" id="sendBtn" onclick="sendMessage()">Enviar</button>
           </div>
@@ -1117,11 +1117,11 @@
 
       <div class="field-row">
         <div class="field-group">
-          <label>Chave NVIDIA NIM Grátis (Cascata #2)</label>
+          <label>Chave NVIDIA NIM (Cascata #2)</label>
           <input type="password" id="cfgNvidiaKey" class="field-input" placeholder="nvapi-... (build.nvidia.com)" />
         </div>
         <div class="field-group">
-          <label>Chave OpenRouter Grátis (Cascata #3)</label>
+          <label>Chave OpenRouter (Cascata #3)</label>
           <input type="password" id="cfgOpenRouterKey" class="field-input" placeholder="sk-or-... (openrouter.ai)" />
         </div>
       </div>
@@ -1151,11 +1151,11 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: FAXINEIRO ($0) ==================== -->
+  <!-- ==================== MODAL: FAXINEIRO ==================== -->
   <div class="modal-backdrop" id="cleanerModal" onclick="backdropClose(event, 'cleanerModal')">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>🧹 Faxineiro de Disco ($0 — Sem IA)</h2>
+        <h2>🧹 Faxineiro de Disco</h2>
         <button class="icon-btn" onclick="closeModal('cleanerModal')">✕</button>
       </div>
       <div id="cleanerBody" style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--text-secondary);">
@@ -1420,9 +1420,9 @@
             Pronto para codar no seu workspace, auditar no Kali Linux, navegar na web ou automatizar o PC — ${totalSpecs} especialistas e ${totalTools} ferramentas ativas.
           </p>
           <div class="quick-grid">
-            <div class="quick-card" onclick="quickSend('Mostre o espaço livre nos discos C:, D: e F: e sugira o que limpar com custo $0.')">
-              <div class="quick-card-title">🧹 Discos & Faxina ($0)</div>
-              <div class="quick-card-desc">Analisa C:, D: e F: na hora sem gastar GPU nem cota de IA.</div>
+            <div class="quick-card" onclick="quickSend('Mostre o espaço livre nos discos C:, D: e F: e sugira o que limpar.')">
+              <div class="quick-card-title">🧹 Discos & Faxina</div>
+              <div class="quick-card-desc">Analisa C:, D: e F: e caches seguros instantaneamente no host.</div>
             </div>
             <div class="quick-card" onclick="quickSend('@cyber Faça um scan rápido de portas e serviços em 127.0.0.1 usando Kali WSL2.')">
               <div class="quick-card-title">🛡 Kali Linux & Recon</div>
@@ -1786,9 +1786,9 @@
       document.getElementById('cfgNvidiaKey').value = '';
       document.getElementById('cfgOpenRouterKey').value = '';
       document.getElementById('cfgCloudKey').value = '';
-      document.getElementById('cfgGeminiKey').placeholder = t.has_gemini_key ? '•••••••• (salva — digite para trocar)' : 'AIza... (chave gratuita Google AI Studio)';
-      document.getElementById('cfgNvidiaKey').placeholder = t.has_nvidia_key ? '•••••••• (salva — digite para trocar)' : 'nvapi-... (build.nvidia.com grátis)';
-      document.getElementById('cfgOpenRouterKey').placeholder = t.has_openrouter_key ? '•••••••• (salva — digite para trocar)' : 'sk-or-... (openrouter.ai grátis)';
+      document.getElementById('cfgGeminiKey').placeholder = t.has_gemini_key ? '•••••••• (salva — digite para trocar)' : 'AIza... (Google AI Studio)';
+      document.getElementById('cfgNvidiaKey').placeholder = t.has_nvidia_key ? '•••••••• (salva — digite para trocar)' : 'nvapi-... (NVIDIA NIM)';
+      document.getElementById('cfgOpenRouterKey').placeholder = t.has_openrouter_key ? '•••••••• (salva — digite para trocar)' : 'sk-or-... (OpenRouter)';
       document.getElementById('cfgCloudKey').placeholder = t.has_cloud_key ? '•••••••• (salva — digite para trocar)' : 'sk-... (opcional)';
       document.getElementById('configModal').classList.add('open');
     }
@@ -1820,7 +1820,7 @@
     async function openCleanerModal() {
       document.getElementById('cleanerModal').classList.add('open');
       const body = document.getElementById('cleanerBody');
-      body.innerHTML = 'Escaneando discos e caches seguros ($0)...';
+      body.innerHTML = 'Escaneando discos e caches seguros...';
       try {
         const res = await fetch('/api/cleaner/scan');
         const data = await res.json();

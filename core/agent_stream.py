@@ -50,15 +50,15 @@ def stream_magus_agent(
 
     specialist = route_to_specialist(routed_input)
 
-    # 1. CAMADA 1 FAST-PATH ($0, instantâneo sem acordar LLM)
+    # 1. CAMADA 1 FAST-PATH (execução determinística direta)
     if specialist is not None and specialist.fast_path is not None:
         fast_res = specialist.fast_path(routed_input)
         if fast_res:
             yield {
                 "type": "status",
-                "agent": f"{specialist.badge} [CAMADA 1 // $0]",
+                "agent": f"{specialist.badge} [CAMADA 1]",
                 "model": "determinístico",
-                "message": "Executando ferramenta determinística ($0)...",
+                "message": "Executando ferramenta determinística...",
             }
             yield {
                 "type": "tool_done",
@@ -69,8 +69,8 @@ def stream_magus_agent(
             }
             yield {
                 "type": "final",
-                "agent": f"{specialist.badge} [CAMADA 1 // $0]",
-                "model": "determinístico ($0)",
+                "agent": f"{specialist.badge} [CAMADA 1]",
+                "model": "determinístico",
                 "elapsed_s": round(time.perf_counter() - t_global, 2),
                 "content": fast_res,
                 "tool_outputs": [{"tool": "fast_path", "output": fast_res[:4000]}],
@@ -227,8 +227,8 @@ def stream_magus_agent(
             if brain_mode == "gemini":
                 err_msg = (
                     f"[GEMINI FRONTIER]: {e}\n\n"
-                    f"Clique em **⚙️ Chaves & Motor** no topo do HUD e cole sua chave gratuita do Google AI Studio "
-                    f"(https://aistudio.google.com/apikey) para ativar o cérebro Gemini Frontier com tool calling nativo!"
+                    f"Clique em **⚙ Config** no topo do HUD e informe sua chave do Google AI Studio "
+                    f"(https://aistudio.google.com/apikey) para ativar o cérebro Gemini Frontier!"
                 )
             elif brain_mode == "cloud":
                 err_msg = (

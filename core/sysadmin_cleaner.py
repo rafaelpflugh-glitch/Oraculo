@@ -436,7 +436,7 @@ def run_interactive_cleaner():
     """Interface 1-clique independente para Faxineiro_Disco.bat (Custo $0, zero IA)."""
     os.system("cls" if os.name == "nt" else "clear")
     print("\033[35m╔═════════════════════════════════════════════════════════════════════════════╗")
-    print("║        ORÁCULO SYSADMIN // FAXINEIRO DE DISCO 1-CLIQUE (CUSTO $0)           ║")
+    print("║            ORÁCULO SYSADMIN // FAXINEIRO DE DISCO 1-CLIQUE                  ║")
     print("╚═════════════════════════════════════════════════════════════════════════════╝\033[0m\n")
 
     print("\033[36m" + format_drives_report() + "\033[0m\n")

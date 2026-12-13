@@ -101,7 +101,7 @@ def show_welcome_banner():
         f"[bold cyan]KALI:[/bold cyan] [bold green]{KALI_DISTRO}[/bold green]\n"
         f"[bold cyan]WORKSPACE:[/bold cyan] [white]{workspace_lbl}[/white]   "
         f"[bold cyan]ARSENAL:[/bold cyan] [bold magenta]{total_agents} especialistas • {total_tools} tools[/bold magenta]\n\n"
-        f"[bold cyan]Atalhos:[/bold cyan] [green]/hud[/green] (Web)  [green]/faxina[/green] ($0)  "
+        f"[bold cyan]Atalhos:[/bold cyan] [green]/hud[/green] (Web)  [green]/faxina[/green] (Disco)  "
         f"[green]/agentes[/green]  [green]/workspace[/green]  [green]/cerebro[/green]  [green]/menu[/green]  [green]/ajuda[/green]  [red]sair[/red]"
     )
     console.print(Panel(status_body, border_style="magenta", padding=(0, 2), expand=False))
@@ -117,7 +117,7 @@ def print_chat_help():
         ("Qualquer pergunta normal", "Conversa e executa a ferramenta certa sozinho (Workspace, Kali, Discos, Playwright, Python)"),
         ("Colar link do YouTube", "Aciona @video automaticamente, lê descrição/legendas/GitHub e salva nota"),
         ("/hud", "Abre o sIC mAGUS tECHNOMANCER HUD no navegador (http://127.0.0.1:5050)"),
-        ("/faxina", "Abre o Faxineiro de Disco 1-clique (C:/D:/F: — Custo $0, sem IA)"),
+        ("/faxina", "Abre o Faxineiro de Disco 1-clique (C:/D:/F:)"),
         ("/workspace <pasta>", "Troca o workspace ativo para editar/ler qualquer projeto do PC"),
         ("/cerebro <local|gemini|cloud>", "Alterna entre RX 6600 Local, Gemini Frontier ou Camada 3"),
         ("/agentes", f"Lista todos os {n_agents} Agentes Especialistas (@sysadmin @cyber @coder @navegador @video @reverso @pesquisador @nuvem)"),
@@ -155,7 +155,7 @@ def classic_tactical_menu():
                 "[bold green][7][/bold green] Gestor de Tarefas\n"
                 "[bold green][8][/bold green] Saúde PC, Auditoria Anti-Cryptominer, Visão & RAG Docs\n"
                 "[bold green][9][/bold green] Sentry Ledger SHA-256 & Memória SQLite\n"
-                "[bold cyan][f][/bold cyan] Faxineiro de Disco 1-Clique (C:/D:/F: — Custo $0)\n"
+                "[bold cyan][f][/bold cyan] Faxineiro de Disco 1-Clique (C:/D:/F:)\n"
                 "[bold cyan][r][/bold cyan] Lab @reverso (Binários/Firmwares) & Fábrica de Software\n"
                 "[bold cyan][w][/bold cyan] Abrir sIC mAGUS tECHNOMANCER HUD no Navegador\n"
                 "[bold yellow][c][/bold yellow] Configurações (Modelos, Turbo/Deep, Camada 3 @nuvem, Voz, Sentry)",
