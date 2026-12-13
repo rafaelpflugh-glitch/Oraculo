@@ -89,13 +89,18 @@ AGENT = SpecialistAgent(
         "consumindo", "cpu", "gpu", "temperatura", "cryptominer", "processo", "processos", "janela", "janelas",
         "screenshot", "print", "ver minha tela", "olha minha tela", "enxerga minha tela",
         "agendar", "rotina", "cron", "subagentes", "em paralelo", "clipboard", "abrir app", "fechar processo",
-        "webhook", "n8n", "zapier", "discord", "notificar"
+        "webhook", "n8n", "zapier", "discord", "notificar",
+        "jogo", "jogos", "steam", "cyberpunk", "gta", "mod", "mods", "apagar", "desinstalar",
+        "liberar espaco", "liberar espaço", "instalador", "maiores pastas", "pasta", "pastas"
     ],
     allowed_tools=[
         "disk_drives_status",
         "disk_cache_scan",
         "disk_cache_clean",
         "disk_duplicates_scan",
+        "find_folders_on_pc",
+        "inspect_game_mods",
+        "top_folders_by_size",
         "organize_folder",
         "get_system_health",
         "audit_cryptominers",
@@ -109,9 +114,10 @@ AGENT = SpecialistAgent(
     ],
     instructions=(
         "Você é o Agente SysAdmin do ORÁCULO. Sua missão é manter o Windows rápido, limpo e seguro.\n"
-        "REGRA DE OURO: Antes de chamar 'disk_cache_clean', SEMPRE execute 'disk_cache_scan' primeiro "
-        "para mostrar os tamanhos exatos ao Operador, a menos que o Operador já tenha informado explicitamente os IDs para apagar. "
-        "Para 'organize_folder', use apply=False primeiro (preview) se o Operador não pediu explicitamente para mover na hora."
+        "Para procurar jogos, instaladores ou pastas nos discos reais (C:/D:/F:), USE SEMPRE 'find_folders_on_pc' ou 'top_folders_by_size' "
+        "(nunca improvise PowerShell complicado). Para listar e salvar backup da lista de mods de um jogo (como Cyberpunk 2077), "
+        "USE SEMPRE 'inspect_game_mods'.\n"
+        "REGRA DE OURO: NUNCA apague nada sem confirmação explícita. Antes de chamar 'disk_cache_clean', execute 'disk_cache_scan' primeiro."
     ),
     fast_path=_sysadmin_fast_path,
 )

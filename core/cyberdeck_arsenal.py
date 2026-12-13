@@ -562,9 +562,11 @@ def run_shell_command(args: dict) -> str:
         return "[BLOQUEADO PELO MESTRE]."
 
     try:
+        import base64
         ps_full = f"[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; {cmd}"
+        encoded = base64.b64encode(ps_full.encode("utf-16le")).decode("ascii")
         res = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ps_full],
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -1792,6 +1794,34 @@ def opencode_delegate_wrapper(args: dict = None) -> str:
     )
 
 
+def find_folders_on_pc_wrapper(args: dict = None) -> str:
+    from core.pc_storage_intel import find_folders_on_pc
+    args = args or {}
+    return find_folders_on_pc(
+        query=str(args.get("query", "")),
+        drives=str(args.get("drives", "C,D,F")),
+    )
+
+
+def inspect_game_mods_wrapper(args: dict = None) -> str:
+    from core.pc_storage_intel import inspect_game_mods
+    args = args or {}
+    return inspect_game_mods(
+        game_path=str(args.get("game_path", "")),
+        game_name=str(args.get("game_name", "Cyberpunk 2077")),
+        save_report=bool(args.get("save_report", True)),
+    )
+
+
+def top_folders_by_size_wrapper(args: dict = None) -> str:
+    from core.pc_storage_intel import top_folders_by_size
+    args = args or {}
+    return top_folders_by_size(
+        drive=str(args.get("drive", "C")),
+        limit=int(args.get("limit", 12) or 12),
+    )
+
+
 # =====================================================================
 # MANIFESTO COMPLETO DE FERRAMENTAS PARA O LLM (TOOL CALLING)
 # =====================================================================
@@ -2498,6 +2528,50 @@ def get_base_manifest() -> list:
                 },
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "find_folders_on_pc",
+                "description": "Localiza jogos, instaladores ou pastas nos discos reais do PC (C:, D:, F:) e calcula o tamanho exato em GB (somente leitura).",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string", "description": "Um ou mais termos separados por vírgula (ex: 'cyberpunk, gta')."},
+                        "drives": {"type": "string", "description": "Discos a varrer (padrão: 'C,D,F')."},
+                    },
+                    "required": ["query"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "inspect_game_mods",
+                "description": "Lista todos os mods instalados em um jogo (ex: Cyberpunk 2077 — archive/pc/mod, r6/scripts, r6/tweaks, red4ext, CET) e salva um relatório Markdown permanente em docs/ sem apagar nada.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "game_path": {"type": "string", "description": "Caminho completo da pasta do jogo (opcional; se vazio, busca automaticamente)."},
+                        "game_name": {"type": "string", "description": "Nome do jogo (ex: 'Cyberpunk 2077')."},
+                        "save_report": {"type": "boolean", "description": "Se true (padrão), salva a lista de mods em C:\\ORACULO\\docs\\."},
+                    },
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "top_folders_by_size",
+                "description": "Lista as maiores pastas e jogos de um disco (C, D ou F) em GB para planejar liberação de espaço.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "drive": {"type": "string", "description": "Letra do disco (C, D ou F)."},
+                        "limit": {"type": "integer", "description": "Quantidade máxima de itens (padrão: 12)."},
+                    },
+                },
+            },
+        },
     ]
 
 
@@ -2567,6 +2641,9 @@ TOOL_DISPATCHER = {
     "trigger_webhook": trigger_webhook_wrapper,
     "workspace_undo": workspace_undo_wrapper,
     "opencode_delegate": opencode_delegate_wrapper,
+    "find_folders_on_pc": find_folders_on_pc_wrapper,
+    "inspect_game_mods": inspect_game_mods_wrapper,
+    "top_folders_by_size": top_folders_by_size_wrapper,
 }
 
 
