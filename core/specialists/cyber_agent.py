@@ -23,6 +23,7 @@ AGENT = SpecialistAgent(
         "network_recon",
         "web_security_audit",
         "code_security_audit",
+        "skills_manager",
         "wifi_recon_scan",
         "bluetooth_device_scan",
         "flipper_zero_arsenal",

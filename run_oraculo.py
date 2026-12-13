@@ -95,7 +95,7 @@ def show_welcome_banner():
     console.print(ORACULO_ASCII)
 
     status_body = (
-        f"[bold white]sIC mAGUS tECHNOMANCER // CYBERDECK v33.0 OMNI[/bold white]\n"
+        f"[bold white]sIC mAGUS tECHNOMANCER // CYBERDECK v34.0 OMNI[/bold white]\n"
         f"[bold cyan]OP:[/bold cyan] [white]{operator}[/white]   "
         f"[bold cyan]CÉREBRO:[/bold cyan] [bold green]{brain_mode}[/bold green] ([white]{model_lbl}[/white] • {think_lbl})   "
         f"[bold cyan]KALI:[/bold cyan] [bold green]{KALI_DISTRO}[/bold green]\n"

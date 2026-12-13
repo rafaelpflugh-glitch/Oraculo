@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 mode con: cols=120 lines=42
-title sIC mAGUS tECHNOMANCER // ORACULO CMD v32.0 OMNI
+title sIC mAGUS tECHNOMANCER // ORACULO CMD v34.0 OMNI
 color 0D
 
 cd /d C:\ORACULO

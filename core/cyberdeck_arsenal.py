@@ -1735,6 +1735,42 @@ def smart_web_scrape_wrapper(args: dict = None) -> str:
     )
 
 
+def skills_manager_wrapper(args: dict = None) -> str:
+    from core.skills_loader import skills_manager_action
+    return skills_manager_action(args or {})
+
+
+def repo_knowledge_graph_wrapper(args: dict = None) -> str:
+    from core.code_graph import build_repo_knowledge_graph
+    args = args or {}
+    cfg = load_config()
+    default_ws = cfg.get("active_workspace", CURRENT_ROOT)
+    return build_repo_knowledge_graph(
+        target_path=str(args.get("path", "")),
+        focus=str(args.get("focus", "")),
+        default_root=default_ws,
+    )
+
+
+def trigger_webhook_wrapper(args: dict = None) -> str:
+    from core.webhook_bridge import trigger_webhook
+    args = args or {}
+    url = str(args.get("url", "")).strip()
+    event = str(args.get("event", "oraculo_event")).strip()
+    out = trigger_webhook(
+        url=url,
+        event=event,
+        payload=args.get("payload"),
+        method=str(args.get("method", "POST")),
+        headers=args.get("headers") if isinstance(args.get("headers"), dict) else None,
+    )
+    try:
+        log_to_ledger("TRIGGER_WEBHOOK", f"{event} -> {url[:120]}")
+    except Exception:
+        pass
+    return out
+
+
 # =====================================================================
 # MANIFESTO COMPLETO DE FERRAMENTAS PARA O LLM (TOOL CALLING)
 # =====================================================================
@@ -2365,6 +2401,52 @@ def get_base_manifest() -> list:
                 },
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "skills_manager",
+                "description": "Gerencia skills padrão SKILL.md (GitHub/Claude/Antigravity) e .py em skills/ com Gatekeeper SAST automático (list, read, audit, install).",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "description": "list, read, audit ou install."},
+                        "skill_name": {"type": "string", "description": "Nome da skill (para read, audit ou install)."},
+                        "url": {"type": "string", "description": "URL HTTPS ou GitHub do SKILL.md (para action='install')."},
+                    },
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "repo_knowledge_graph",
+                "description": "Gera o Grafo de Conhecimento arquitetural (estilo Graphify) de um repositório: hubs, classes, funções, dependências internas e diagrama Mermaid.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {"type": "string", "description": "Diretório do projeto (vazio = workspace ativo)."},
+                        "focus": {"type": "string", "description": "Filtro opcional de módulo para focar vizinhança (ex: 'llm_backends')."},
+                    },
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "trigger_webhook",
+                "description": "Dispara webhook HTTP JSON para n8n, Zapier, Make, Discord, Slack ou APIs externas/locais com guarda de privacidade Sentry e log no Ledger.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "url": {"type": "string", "description": "URL do webhook destino."},
+                        "event": {"type": "string", "description": "Nome do evento (ex: 'alerta_disco', 'deploy_ok')."},
+                        "payload": {"type": "string", "description": "Mensagem ou objeto JSON com os dados a enviar."},
+                        "method": {"type": "string", "description": "POST (padrão), PUT, PATCH ou GET."},
+                    },
+                    "required": ["url"],
+                },
+            },
+        },
     ]
 
 
@@ -2429,6 +2511,9 @@ TOOL_DISPATCHER = {
     "web_security_audit": web_security_audit_wrapper,
     "code_security_audit": code_security_audit_wrapper,
     "smart_web_scrape": smart_web_scrape_wrapper,
+    "skills_manager": skills_manager_wrapper,
+    "repo_knowledge_graph": repo_knowledge_graph_wrapper,
+    "trigger_webhook": trigger_webhook_wrapper,
 }
 
 
@@ -2498,6 +2583,13 @@ def get_dynamic_system_directive() -> str:
     sk = load_dynamic_skills_text()
     if sk:
         base += f"\n\n[GRIMÓRIO DE SKILLS CARREGADAS]:\n{sk}"
+    try:
+        from core.skills_loader import get_skills_catalog_prompt
+        md_cat = get_skills_catalog_prompt(SKILLS_DIR)
+        if md_cat:
+            base += f"\n\n[SKILLS SKILL.MD INSTALADAS (use skills_manager action='read' para carregar instruções completas)]:\n{md_cat}"
+    except Exception:
+        pass
     return base
 
 

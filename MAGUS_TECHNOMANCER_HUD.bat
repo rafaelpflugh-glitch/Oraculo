@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title sIC mAGUS tECHNOMANCER // CYBERDECK HUD v32.0 OMNI
+title sIC mAGUS tECHNOMANCER // CYBERDECK HUD v34.0 OMNI
 color 0D
 cd /d C:\ORACULO
 

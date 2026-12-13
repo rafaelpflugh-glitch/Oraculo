@@ -63,7 +63,7 @@ def api_telemetry():
         for a in list_specialists()
     ]
     return jsonify({
-        "version": "v33.0 OMNI",
+        "version": "v34.0 OMNI",
         "operator": cfg.get("operator", "RAFAEL"),
         "active_workspace": cfg.get("active_workspace", CURRENT_ROOT),
         "brain_mode": cfg.get("brain_mode", "local"),

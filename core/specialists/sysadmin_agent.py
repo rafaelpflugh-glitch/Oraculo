@@ -49,7 +49,8 @@ AGENT = SpecialistAgent(
         "organizar pasta", "organiza pasta", "downloads", "saude", "saúde", "ram", "cpu",
         "gpu", "temperatura", "cryptominer", "processo", "processos", "janela", "janelas",
         "screenshot", "print", "ver minha tela", "olha minha tela", "enxerga minha tela",
-        "agendar", "rotina", "cron", "subagentes", "em paralelo", "clipboard", "abrir app", "fechar processo"
+        "agendar", "rotina", "cron", "subagentes", "em paralelo", "clipboard", "abrir app", "fechar processo",
+        "webhook", "n8n", "zapier", "discord", "notificar"
     ],
     allowed_tools=[
         "disk_drives_status",
@@ -62,6 +63,8 @@ AGENT = SpecialistAgent(
         "see_my_screen",
         "scheduler_manage",
         "run_parallel_subagents",
+        "trigger_webhook",
+        "skills_manager",
         "desktop_automation",
         "run_shell_command",
     ],
