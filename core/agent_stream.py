@@ -48,6 +48,27 @@ PLAN_MODE_BLOCKED_TOOLS = {
 }
 
 
+CASUAL_GREETINGS = {
+    "oi", "olá", "ola", "eae", "e ai", "e aí", "fala", "salve", "bom dia",
+    "boa tarde", "boa noite", "tudo bem", "tudo bem?", "blz", "beleza",
+    "valeu", "obrigado", "obrigada", "tmj", "show", "ok", "massa", "test", "teste",
+}
+
+
+def _is_casual_chat(user_input: str, agent_override: str, specialist) -> bool:
+    if agent_override and agent_override != "auto":
+        return False
+    low = (user_input or "").strip().lower().strip("!.?, ")
+    if low in CASUAL_GREETINGS:
+        return True
+    # Conversa curta sem nenhum gatilho de especialista, URL ou caminho de arquivo
+    if specialist is None and len(low) <= 60 and not any(tok in low for tok in ("http", ":\\", "/", "@", ".py", ".js", "nmap", "kali", "disco", "tela")):
+        action_hints = ("crie", "criar", "faça", "faca", "rode", "execute", "abra", "abre", "leia", "edite", "audite", "busque", "pesquise", "limpe", "mostre", "liste")
+        if not any(low.startswith(a) or f" {a} " in f" {low} " for a in action_hints):
+            return True
+    return False
+
+
 def stream_magus_agent(
     history: list[dict],
     user_input: str,
@@ -69,6 +90,9 @@ def stream_magus_agent(
         routed_input = f"@{agent_override} {user_input}"
 
     specialist = route_to_specialist(routed_input)
+    is_casual = _is_casual_chat(user_input, agent_override, specialist)
+    if is_casual:
+        specialist = None
 
     # 1. CAMADA 1 FAST-PATH (execução determinística direta)
     if specialist is not None and specialist.fast_path is not None:
@@ -124,7 +148,13 @@ def stream_magus_agent(
         backend_pref = cfg.get("llm_backend", "auto")
         role = specialist.model_role if specialist else "executor"
         selected_model = select_best_installed_model(role, avail, cfg)
-        active_manifest = get_manifest_for_tools(specialist.allowed_tools) if specialist else get_base_manifest()
+        if is_casual:
+            active_manifest = None
+        else:
+            active_manifest = get_manifest_for_tools(specialist.allowed_tools) if specialist else get_base_manifest()
+
+    if is_casual:
+        agent_name = "MAGUS TECHNOMANCER"
 
     if agent_mode == "plan" and active_manifest:
         active_manifest = [
@@ -138,32 +168,33 @@ def stream_magus_agent(
         "agent": agent_name,
         "model": selected_model,
         "workspace": active_ws,
-        "message": f"Modo: {agent_mode.upper()} • Workspace: {active_ws} • Cérebro: {selected_model}",
+        "message": f"Respondendo..." if is_casual else f"Modo: {agent_mode.upper()} • Workspace: {active_ws} • Cérebro: {selected_model}",
     }
 
     working_hist = list(history)
-    if agent_mode == "plan":
-        ws_context = (
-            f"[WORKSPACE ATIVO]: {active_ws}\n"
-            f"[MODO PLAN ATIVO — SOMENTE LEITURA]: Ferramentas de escrita/alteração estão travadas. "
-            f"Inspecione arquivos com list_dir, find_files, grep_search, read_lines e repo_knowledge_graph, "
-            f"e entregue um plano técnico objetivo passo a passo aguardando aprovação para mudar para BUILD."
-        )
-    else:
-        ws_context = (
-            f"[WORKSPACE ATIVO]: {active_ws}\n"
-            f"Você opera como um engenheiro/agente autônomo em modo BUILD: planeje, inspecione arquivos reais "
-            f"com list_dir/find_files/grep_search/read_lines/repo_knowledge_graph, faça edições cirúrgicas com patch_file "
-            f"(que grava snapshot automático para /undo), execute comandos e verifique resultados antes de concluir. "
-            f"Quando uma ferramenta retornar números ou fatos reais (CPU, RAM, discos, portas, arquivos), cite os valores exatos na resposta."
-        )
+    if not is_casual:
+        if agent_mode == "plan":
+            ws_context = (
+                f"[WORKSPACE ATIVO]: {active_ws}\n"
+                f"[MODO PLAN ATIVO — SOMENTE LEITURA]: Ferramentas de escrita/alteração estão travadas. "
+                f"Inspecione arquivos com list_dir, find_files, grep_search, read_lines e repo_knowledge_graph, "
+                f"e entregue um plano técnico objetivo passo a passo aguardando aprovação para mudar para BUILD."
+            )
+        else:
+            ws_context = (
+                f"[WORKSPACE ATIVO]: {active_ws}\n"
+                f"Você opera como um engenheiro/agente autônomo em modo BUILD: planeje, inspecione arquivos reais "
+                f"com list_dir/find_files/grep_search/read_lines/repo_knowledge_graph, faça edições cirúrgicas com patch_file "
+                f"(que grava snapshot automático para /undo), execute comandos e verifique resultados antes de concluir. "
+                f"Quando uma ferramenta retornar números ou fatos reais (CPU, RAM, discos, portas, arquivos), cite os valores exatos na resposta."
+            )
 
-    agents_md_txt = read_workspace_agent_instructions(active_ws)
-    if agents_md_txt:
-        ws_context += f"\n\n{agents_md_txt}"
-    if specialist and specialist.instructions:
-        ws_context += f"\n\n[ESPECIALISTA ATIVO: @{specialist.id}]\n{specialist.instructions}"
-    working_hist.append({"role": "system", "content": ws_context})
+        agents_md_txt = read_workspace_agent_instructions(active_ws)
+        if agents_md_txt:
+            ws_context += f"\n\n{agents_md_txt}"
+        if specialist and specialist.instructions:
+            ws_context += f"\n\n[ESPECIALISTA ATIVO: @{specialist.id}]\n{specialist.instructions}"
+        working_hist.append({"role": "system", "content": ws_context})
 
     tool_outputs = []
 

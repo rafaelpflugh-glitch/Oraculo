@@ -902,6 +902,33 @@
     }
     .prose hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 
+    .prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .prose th, .prose td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .prose th {
+      background: rgba(168, 85, 247, 0.12);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .prose tr:last-child td { border-bottom: none; }
+    .prose tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
     .prose code.inline-code {
       font-family: var(--font-mono);
       font-size: 13.5px;
@@ -1590,7 +1617,7 @@
       text = text.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
       text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 
-      // 5. Blocos por linha (headings, listas, blockquotes, parágrafos)
+      // 5. Blocos por linha (tabelas, headings, listas, blockquotes, parágrafos)
       const lines = text.split('\n');
       let out = [];
       let inUl = false;
@@ -1601,10 +1628,26 @@
         if (inOl) { out.push('</ol>'); inOl = false; }
       }
 
-      for (const line of lines) {
-        const trimmed = line.trim();
+      for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
         if (!trimmed) {
           closeLists();
+          continue;
+        }
+        // Tabela Markdown (| a | b |)
+        if (trimmed.startsWith('|') && trimmed.endsWith('|') && i + 1 < lines.length && /^\|[\s:-]+(?:\|[\s:-]+)+\|$/.test(lines[i + 1].trim())) {
+          closeLists();
+          const headers = trimmed.slice(1, -1).split('|').map(c => c.trim());
+          let tbl = '<table><thead><tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>';
+          i += 2;
+          while (i < lines.length && lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
+            const cells = lines[i].trim().slice(1, -1).split('|').map(c => c.trim());
+            tbl += '<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>';
+            i++;
+          }
+          i--;
+          tbl += '</tbody></table>';
+          out.push(tbl);
           continue;
         }
         if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
