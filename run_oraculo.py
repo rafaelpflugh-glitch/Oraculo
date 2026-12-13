@@ -86,13 +86,15 @@ def loader_clean_pulse(stop_event: threading.Event, agent_name: str):
 def print_chat_help():
     print("\n\033[36m┌──────────────────── COMANDOS RÁPIDOS DO CONSOLE NEURAL ────────────────────┐\033[0m")
     print("  \033[32m/ajuda\033[37m           - Exibe este guia de comandos táticos")
+    print("  \033[32m/agentes\033[37m         - Lista os Agentes Especialistas (@sysadmin @cyber @coder @pesquisador)")
+    print("  \033[32m/faxina\033[37m          - Abre o Faxineiro de Disco interativo (Custo $0, sem IA)")
     print("  \033[32m/status\033[37m          - Telemetria completa (CPU, RAM, GPU, Kali WSL, Ledger)")
     print("  \033[32m/kali <cmd>\033[37m      - Executa comando direto como root no Kali Linux WSL")
     print("  \033[32m/nmap <alvo>\033[37m     - Executa Nmap Service Scan no alvo via Kali Linux")
     print("  \033[32m/web <busca>\033[37m     - Busca Soberana em tempo real via DuckDuckGo")
     print("  \033[32m/voz\033[37m             - Alterna síntese de voz neural PT-BR (ON/OFF)")
     print("  \033[32m/sentry\033[37m          - Alterna confirmação manual do Gatekeeper (ON/OFF)")
-    print("  \033[32m/arsenal\033[37m         - Lista todas as 21 ferramentas e skills carregadas")
+    print("  \033[32m/arsenal\033[37m         - Lista todas as 27 ferramentas e skills carregadas")
     print("  \033[32m/forge\033[37m           - Forja uma nova skill Python em tempo real")
     print("  \033[32m/memoria\033[37m         - Consulta fatos na memória de longo prazo SQLite")
     print("  \033[32m/ledger\033[37m          - Audita o livro-razão criptográfico SHA-256")
@@ -104,9 +106,10 @@ def print_chat_help():
 def start_continuous_chat():
     hist = [{"role": "system", "content": get_dynamic_system_directive()}]
     print("\n\033[35m╔═════════════════════════════════════════════════════════════════════════════╗")
-    print("║   MODO CONVERSA FLUIDA // ENXAME MULTI-AGENTE + KALI CYBERDECK (v26.0)      ║")
+    print("║  CONSOLE NEURAL // ECOSSISTEMA DE AGENTES ESPECIALISTAS + KALI (v27.0)      ║")
     print("╚═════════════════════════════════════════════════════════════════════════════╝\033[0m")
-    print("\033[33mComandos: /ajuda | /status | /kali <cmd> | /nmap <ip> | /voz | /sentry | /limpar | 0\033[0m\n")
+    print("\033[36mAgentes: @sysadmin | @cyber | @coder | @pesquisador  (ou digite livremente!)\033[0m")
+    print("\033[33mAtalhos: /ajuda | /agentes | /faxina | /status | /kali | /nmap | /voz | 0\033[0m\n")
 
     while True:
         try:
@@ -125,6 +128,20 @@ def start_continuous_chat():
 
         if cmd_low in {"/ajuda", "/help"}:
             print_chat_help()
+            continue
+
+        if cmd_low == "/agentes":
+            from core.specialists import list_specialists
+            print("\n\033[35m=== AGENTES ESPECIALISTAS PLUGÁVEIS (core/specialists/) ===\033[0m")
+            for ag in list_specialists():
+                print(f"  \033[32m@{ag.id:<13}\033[37m {ag.badge}")
+                print(f"                 \033[90m{ag.description} (Tools: {len(ag.allowed_tools)})\033[0m")
+            print("\n\033[36mDica: Basta criar um arquivo *_agent.py em core/specialists/ para adicionar novos agentes.\033[0m\n")
+            continue
+
+        if cmd_low in {"/faxina", "/disco", "/limpeza"}:
+            from core.sysadmin_cleaner import run_interactive_cleaner
+            run_interactive_cleaner()
             continue
 
         if cmd_low == "/status":
@@ -158,7 +175,7 @@ def start_continuous_chat():
 
         if cmd_low == "/arsenal":
             tools = [t["function"]["name"] for t in get_base_manifest()]
-            print("\n\033[35m=== ARSENAL NATIVO DO CYBERDECK (21 FERRAMENTAS) ===\033[0m")
+            print(f"\n\033[35m=== ARSENAL NATIVO DO CYBERDECK ({len(tools)} FERRAMENTAS) ===\033[0m")
             for idx, tn in enumerate(tools, 1):
                 print(f"  \033[32m{idx:02d}.\033[37m {tn}\033[0m")
             print("\n\033[35m=== SKILLS EM ./skills/ ===\033[0m")
@@ -212,6 +229,32 @@ def start_continuous_chat():
             print(f"\n\033[32m{sovereign_web_search(q)}\033[0m\n")
             continue
 
+        if cmd_low == "/turbo":
+            cfg = load_config()
+            order = ["auto", "turbo", "deep"]
+            cur = cfg.get("thinking_mode", "auto")
+            nxt = order[(order.index(cur) + 1) % len(order)] if cur in order else "auto"
+            cfg["thinking_mode"] = nxt
+            save_config(cfg)
+            print(f"\n\033[32m[MODO RACIOCÍNIO QWEN3]: Alterado para {nxt.upper()} (auto=inteligente | turbo=2x rápido | deep=profundo).\033[0m\n")
+            continue
+
+        if cmd_low.startswith("/fabrica "):
+            idea_txt = user_input[9:].strip()
+            from core.cyberdeck_arsenal import run_software_factory_tool
+            print("\n\033[35m[FÁBRICA DE SOFTWARE AUTÔNOMA]: Gerando projeto, testes e executando Auto-Cura...\033[0m")
+            print(f"\n\033[32m{run_software_factory_tool({'idea': idea_txt})}\033[0m\n")
+            continue
+
+        if cmd_low.startswith("/reverso "):
+            fpath = user_input[9:].strip()
+            from core.cyberdeck_arsenal import inspect_binary_static_tool
+            print(f"\n\033[32m{inspect_binary_static_tool({'file_path': fpath})}\033[0m\n")
+            continue
+
+        if cmd_low.startswith("/escalar "):
+            user_input = "@nuvem " + user_input[9:].strip()
+
         # Atualiza diretiva de sistema com memórias e skills mais recentes
         hist[0] = {"role": "system", "content": get_dynamic_system_directive()}
         hist.append({"role": "user", "content": user_input})
@@ -243,13 +286,15 @@ def print_kali_hud():
     cfg = load_config()
     voice_status = "\033[32mON\033[0m" if cfg.get("voice_enabled", False) else "\033[90mOFF\033[0m"
     sentry_status = "\033[33mMANUAL\033[0m" if cfg.get("gatekeeper_interactive", False) else "\033[32mAUTO-LEDGER\033[0m"
+    think_lbl = str(cfg.get("thinking_mode", "auto")).upper()
+    cloud_lbl = str(cfg.get("cloud_preset", "freellmapi")).upper()
 
     print("\033[35m┌─────────────────────────────────────────────────────────────────────────────┐")
-    print("│          sIC mAGUS tECHNOMANCER // KALI CYBERDECK OMNI v26.0                │")
+    print("│     sIC mAGUS tECHNOMANCER // ECOSSISTEMA AGÊNTICO & CYBERDECK v28.0        │")
     print("└─────────────────────────────────────────────────────────────────────────────┘")
-    print(f"  \033[94m[OP]:\033[37m {cfg.get('operator', 'RAFAEL')}   \033[94m[KALI WSL]:\033[32m {KALI_DISTRO} (root)   \033[94m[VOZ]:\033[37m {voice_status}   \033[94m[SENTRY]:\033[37m {sentry_status}")
+    print(f"  \033[94m[OP]:\033[37m {cfg.get('operator', 'RAFAEL')}  \033[94m[CÉREBRO]:\033[32m {cfg.get('local_model', 'qwen3:8b')} ({think_lbl})  \033[94m[C3]:\033[36m {cloud_lbl}  \033[94m[SENTRY]:\033[37m {sentry_status}")
     print("\033[35m───────────────────────────────────────────────────────────────────────────────")
-    print("  \033[32m[1]\033[37m Console Neural Fluido (Enxame Multi-Agente + 21 Ferramentas Reais)")
+    print("  \033[32m[1]\033[37m Console Neural (@sysadmin @cyber @coder @reverso @pesquisador @nuvem)")
     print("  \033[32m[2]\033[37m Arsenal Kali Linux & Recon de Rede (Nmap / WhatWeb / DNS / LAN / Wi-Fi)")
     print("  \033[32m[3]\033[37m Ghost Engine (Sandbox Python com Validação AST & Auto-Cura)")
     print("  \033[32m[4]\033[37m Hardware, Bancada Serial (UART/COM) & ESP32 PlatformIO Scaffolder")
@@ -258,8 +303,10 @@ def print_kali_hud():
     print("  \033[32m[7]\033[37m Gestor de Tarefas & Operações")
     print("  \033[32m[8]\033[37m Arsenal de Sistema, Visão Tática, RAG Docs & Anti-Cryptominer")
     print("  \033[32m[9]\033[37m Sentry Ledger SHA-256 & Memória SQLite de Longo Prazo")
+    print("  \033[36m[f]\033[37m Agente SysAdmin & Faxineiro de Disco 1-Clique (C:/D:/F: — Custo $0)")
+    print("  \033[36m[r]\033[37m Lab @reverso (Auditoria Binários/Firmwares) & Fábrica de Software")
     print("  \033[32m[w]\033[37m Iniciar Interface Gráfica Web Cyberdeck HUD (Streamlit)")
-    print("  \033[32m[c]\033[37m Configurações, Voz, Gatekeeper & Modelos")
+    print("  \033[32m[c]\033[37m Configurações: Turbo/Deep, Camada 3 (FreeLLMAPI/NVIDIA/Colab), Voz")
     print("  \033[32m[0]\033[31m Desconectar Cyberdeck")
     print("\033[35m───────────────────────────────────────────────────────────────────────────────\033[0m")
 
@@ -522,6 +569,43 @@ def boot():
             menu_system_arsenal()
         elif choice == "9":
             menu_ledger_and_memory()
+        elif choice == "f":
+            from core.sysadmin_cleaner import run_interactive_cleaner
+            run_interactive_cleaner()
+            input("\nPressione [ENTER] para retornar ao HUD...")
+        elif choice == "r":
+            from core.cyberdeck_arsenal import (
+                extract_binary_strings_tool,
+                firmware_binwalk_scan_tool,
+                inspect_binary_static_tool,
+                run_software_factory_tool,
+            )
+            print("\n\033[35m=== [r] LAB @REVERSO & FÁBRICA DE SOFTWARE ===\033[0m")
+            print("  \033[32m[1]\033[37m Análise Estática de Executável/Binário (Hashes, Entropia, PE, APIs)")
+            print("  \033[32m[2]\033[37m Extrair Strings de Binário/Firmware")
+            print("  \033[32m[3]\033[37m Binwalk + File Scan de Firmware (Kali WSL2)")
+            print("  \033[32m[4]\033[37m Fábrica de Software Autônoma (/fabrica -> Código + Testes + Auto-Cura)")
+            sub_r = input("\nOpção (0 para voltar): ").strip()
+            if sub_r == "1":
+                fp = input("Caminho do arquivo (.exe/.dll/.elf/.bin): ").strip()
+                if fp:
+                    print(f"\n\033[32m{inspect_binary_static_tool({'file_path': fp})}\033[0m")
+            elif sub_r == "2":
+                fp = input("Caminho do arquivo: ").strip()
+                ft = input("Filtro opcional (ex: http, COM, password) [Enter=todos]: ").strip()
+                if fp:
+                    print(f"\n\033[32m{extract_binary_strings_tool({'file_path': fp, 'filter_term': ft})}\033[0m")
+            elif sub_r == "3":
+                fp = input("Caminho do firmware/binário: ").strip()
+                if fp:
+                    print(f"\n\033[32m{firmware_binwalk_scan_tool({'file_path': fp})}\033[0m")
+            elif sub_r == "4":
+                idea = input("Descreva o micro-software/ferramenta que deseja criar: ").strip()
+                pname = input("Nome curto do projeto [Enter=automático]: ").strip()
+                if idea:
+                    print(f"\n\033[32m{run_software_factory_tool({'idea': idea, 'project_name': pname})}\033[0m")
+            if sub_r not in {"0", ""}:
+                input("\nPressione [ENTER] para retornar...")
         elif choice == "w":
             print("\n\033[32m[CYBERDECK WEB HUD]: Iniciando servidor Streamlit (app.py) em nova janela...\033[0m")
             subprocess.Popen(
@@ -530,22 +614,40 @@ def boot():
             )
             time.sleep(2)
         elif choice == "c":
+            from core.llm_backends import CLOUD_PRESETS
             cfg = load_config()
-            print("\n\033[35m=== CONFIGURAÇÕES DO CYBERDECK ===\033[0m")
+            print("\n\033[35m=== CONFIGURAÇÕES DO CYBERDECK v28.0 ===\033[0m")
+            b_in = input(f"Backend Local (auto / ollama / llama_server) [{cfg.get('llm_backend', 'auto')}]: ").strip().lower()
+            if b_in in {"auto", "ollama", "llama_server"}:
+                cfg["llm_backend"] = b_in
+            th_in = input(f"Modo Qwen3 (auto / turbo / deep) [{cfg.get('thinking_mode', 'auto')}]: ").strip().lower()
+            if th_in in {"auto", "turbo", "deep"}:
+                cfg["thinking_mode"] = th_in
+            cp_in = input(f"Preset Camada 3 @nuvem (freellmapi / nvidia / openrouter / colab) [{cfg.get('cloud_preset', 'freellmapi')}]: ").strip().lower()
+            if cp_in in CLOUD_PRESETS:
+                cfg["cloud_preset"] = cp_in
+                cfg["cloud_url"] = CLOUD_PRESETS[cp_in]["url"]
+                cfg["cloud_model"] = CLOUD_PRESETS[cp_in]["model"]
+            cu_in = input(f"URL Camada 3 @nuvem [{cfg.get('cloud_url', 'http://127.0.0.1:31415/v1')}]: ").strip()
+            if cu_in:
+                cfg["cloud_url"] = cu_in
+            ck_in = input("API Key Camada 3 (Enter para manter atual): ").strip()
+            if ck_in:
+                cfg["cloud_api_key"] = ck_in
+            cm_in = input(f"Modelo Camada 3 [{cfg.get('cloud_model', 'auto')}]: ").strip()
+            if cm_in:
+                cfg["cloud_model"] = cm_in
             v_in = input(f"Ativar Voz Neural PT-BR? (s/n) [{'s' if cfg.get('voice_enabled') else 'n'}]: ").strip().lower()
             if v_in in {"s", "n"}:
                 cfg["voice_enabled"] = (v_in == "s")
             g_in = input(f"Ativar Gatekeeper Interativo manual? (s/n) [{'s' if cfg.get('gatekeeper_interactive') else 'n'}]: ").strip().lower()
             if g_in in {"s", "n"}:
                 cfg["gatekeeper_interactive"] = (g_in == "s")
-            m_in = input(f"Modelo Executor Local [{cfg.get('local_model', 'qwen2.5-coder:7b')}]: ").strip()
+            m_in = input(f"Modelo Principal Local [{cfg.get('local_model', 'qwen3:8b')}]: ").strip()
             if m_in:
                 cfg["local_model"] = m_in
-            t_token = input(f"Telegram Bot Token [{cfg.get('telegram_token', '')}]: ").strip()
-            if t_token:
-                cfg["telegram_token"] = t_token
             save_config(cfg)
-            print("\033[32m[SISTEMA]: Configurações salvas em oraculo_config.json.\033[0m")
+            print("\033[32m[SISTEMA]: Configurações v28.0 salvas em oraculo_config.json.\033[0m")
             time.sleep(1)
 
 

@@ -1,0 +1,67 @@
+# -*- coding: utf-8 -*-
+"""
+Agente Especialista: SYSADMIN & FAXINEIRO DE DISCO (@sysadmin)
+Cuida de discos (C:, D:, F:), limpeza segura de caches, duplicatas, organização de arquivos,
+processos, hardware e automação Windows — com Fast-Path determinístico (Custo $0).
+"""
+
+from core.specialists.base import SpecialistAgent
+from core.sysadmin_cleaner import (
+    detect_duplicate_large_folders,
+    format_drives_report,
+    scan_safe_caches_report,
+)
+
+
+def _sysadmin_fast_path(user_input: str):
+    t = user_input.lower().strip()
+    t_clean = t.replace("@sysadmin", "").strip()
+
+    if t_clean in {"discos", "espaco", "espaço", "drives", "hd", "ssd", "ver discos", "espaco em disco", "espaço em disco"}:
+        return format_drives_report()
+    if t_clean in {"caches", "faxina", "faxineiro", "limpeza", "ver caches", "escanear caches"}:
+        return format_drives_report() + "\n\n" + scan_safe_caches_report()
+    if t_clean in {"duplicatas", "duplicados", "jogos duplicados"}:
+        return detect_duplicate_large_folders()
+    if t_clean in {"relatorio disco", "relatório disco", "auditoria disco", "disco completo"}:
+        return (
+            format_drives_report()
+            + "\n\n"
+            + scan_safe_caches_report()
+            + "\n\n"
+            + detect_duplicate_large_folders()
+        )
+    return None
+
+
+AGENT = SpecialistAgent(
+    id="sysadmin",
+    badge="AGENTE SYSADMIN // FAXINEIRO & HOST",
+    description="Monitora discos C:/D:/F:, limpa caches seguros sob aprovação, detecta duplicatas, organiza pastas e audita processos/hardware.",
+    model_role="executor",
+    triggers=[
+        "disco", "discos", "espaco", "espaço", "ssd", "hd", "cache", "caches",
+        "faxina", "faxineiro", "limpar disco", "limpeza", "lixeira", "duplicada", "duplicadas",
+        "organizar pasta", "organiza pasta", "downloads", "saude", "saúde", "ram", "cpu",
+        "gpu", "temperatura", "cryptominer", "processo", "processos", "janela", "janelas",
+        "screenshot", "print", "clipboard", "abrir app", "fechar processo"
+    ],
+    allowed_tools=[
+        "disk_drives_status",
+        "disk_cache_scan",
+        "disk_cache_clean",
+        "disk_duplicates_scan",
+        "organize_folder",
+        "get_system_health",
+        "audit_cryptominers",
+        "desktop_automation",
+        "run_shell_command",
+    ],
+    instructions=(
+        "Você é o Agente SysAdmin do ORÁCULO. Sua missão é manter o Windows rápido, limpo e seguro.\n"
+        "REGRA DE OURO: Antes de chamar 'disk_cache_clean', SEMPRE execute 'disk_cache_scan' primeiro "
+        "para mostrar os tamanhos exatos ao Operador, a menos que o Operador já tenha informado explicitamente os IDs para apagar. "
+        "Para 'organize_folder', use apply=False primeiro (preview) se o Operador não pediu explicitamente para mover na hora."
+    ),
+    fast_path=_sysadmin_fast_path,
+)

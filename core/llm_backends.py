@@ -1,0 +1,291 @@
+# -*- coding: utf-8 -*-
+"""
+ORÁCULO // MOTOR DE BACKEND HÍBRIDO 3 CAMADAS (v28.0)
+Suporta:
+- Camada 2 Local:
+  1. Ollama Local (http://localhost:11434/api/chat) com:
+     * Modo Turbo (think=False) vs Modo Deep (think=True) automático no Qwen3
+     * Teto anti-loop de raciocínio (num_predict) + 8192 contexto 100% GPU RX 6600
+     * Auto-compactação de histórico preservando prefixo estático (KV-Cache hit!)
+  2. llama-server / llama.cpp OpenAI-compatible API (http://localhost:8080/v1/chat/completions)
+- Camada 3 Escalonamento Grátis (@nuvem / /escalar):
+  * FreeLLMAPI local (http://127.0.0.1:31415/v1)
+  * NVIDIA NIM gratuito (https://integrate.api.nvidia.com/v1)
+  * OpenRouter / Google Colab 96GB / qualquer servidor OpenAI-compatible
+"""
+
+import json
+import re
+import requests
+
+DEFAULT_OLLAMA_URL = "http://localhost:11434"
+DEFAULT_LLAMA_SERVER_URL = "http://localhost:8080"
+DEFAULT_CLOUD_URL = "http://127.0.0.1:31415/v1"  # FreeLLMAPI padrão
+
+CLOUD_PRESETS = {
+    "freellmapi": {"url": "http://127.0.0.1:31415/v1", "model": "auto", "needs_key": False},
+    "nvidia": {"url": "https://integrate.api.nvidia.com/v1", "model": "deepseek-ai/deepseek-r1", "needs_key": True},
+    "openrouter": {"url": "https://openrouter.ai/api/v1", "model": "deepseek/deepseek-r1:free", "needs_key": True},
+    "colab": {"url": "http://127.0.0.1:8080/v1", "model": "local-gguf", "needs_key": False},
+}
+
+
+def check_ollama_online(base_url: str = DEFAULT_OLLAMA_URL) -> tuple[bool, list[str]]:
+    try:
+        res = requests.get(f"{base_url.rstrip('/')}/api/tags", timeout=2.5)
+        if res.status_code == 200:
+            return True, [m["name"] for m in res.json().get("models", [])]
+    except Exception:
+        pass
+    return False, []
+
+
+def check_llama_server_online(base_url: str = DEFAULT_LLAMA_SERVER_URL) -> tuple[bool, list[str]]:
+    try:
+        clean = base_url.rstrip("/")
+        url = f"{clean}/models" if clean.endswith("/v1") else f"{clean}/v1/models"
+        res = requests.get(url, timeout=2.0)
+        if res.status_code == 200:
+            data = res.json()
+            models = [m.get("id", "local-gguf") for m in data.get("data", [])]
+            return True, models or ["local-gguf"]
+    except Exception:
+        pass
+    return False, []
+
+
+def compact_history(messages: list[dict], max_turns: int = 12, max_tool_chars: int = 2400) -> list[dict]:
+    """
+    Preserva intacta a primeira mensagem `system` (para 100% de reaproveitamento do KV-Cache na GPU)
+    e compacta mensagens/outputs de ferramentas antigos para economizar tokens e acelerar o prefill.
+    """
+    if not messages:
+        return []
+    head = messages[0] if messages[0].get("role") == "system" else None
+    body = messages[1:] if head else list(messages)
+
+    if len(body) > max_turns:
+        dropped = body[:-max_turns]
+        kept = body[-max_turns:]
+        summary_bits = []
+        for m in dropped:
+            if m.get("role") in {"user", "assistant"}:
+                txt = str(m.get("content", "")).strip().replace("\n", " ")[:120]
+                if txt:
+                    summary_bits.append(f"- {m['role']}: {txt}")
+        compact_note = {
+            "role": "system",
+            "content": "[RESUMO COMPACTO DE TURNOS ANTERIORES]:\n" + "\n".join(summary_bits[-6:]),
+        }
+        body = [compact_note] + kept
+
+    cleaned_body = []
+    for idx, m in enumerate(body):
+        copy_m = dict(m)
+        # Trunca outputs gigantes de ferramentas antigas mantendo as últimas 2 íntegras
+        if copy_m.get("role") == "tool" and idx < len(body) - 2:
+            c = str(copy_m.get("content", ""))
+            if len(c) > max_tool_chars:
+                copy_m["content"] = c[:max_tool_chars] + "\n...[saída compactada para economizar contexto]"
+        cleaned_body.append(copy_m)
+
+    return ([head] + cleaned_body) if head else cleaned_body
+
+
+def should_use_deep_thinking(user_input: str, force_mode: str = "auto") -> bool:
+    """
+    Decide se o qwen3:8b deve ligar `think=True` (raciocínio profundo) ou `think=False` (Modo Turbo 2x-3x mais rápido).
+    """
+    fm = (force_mode or "auto").lower().strip()
+    if fm == "turbo":
+        return False
+    if fm == "deep":
+        return True
+    t = (user_input or "").lower()
+    deep_triggers = [
+        "debug", "corrigir", "refator", "arquitetura", "crie um projeto", "fabrica", "fábrica",
+        "engenharia reversa", "explique detalhadamente", "analise profunda", "análise profunda",
+        "otimize", "algoritmo", "complexo", "por que falha", "compare", "planeje"
+    ]
+    return len(t) > 180 or any(k in t for k in deep_triggers)
+
+
+def has_sensitive_secrets(text: str) -> bool:
+    """Detecta possíveis chaves de API, senhas ou tokens privados antes de escalar para nuvem externa."""
+    patterns = [
+        r"sk-[a-zA-Z0-9]{20,}",
+        r"ghp_[a-zA-Z0-9]{20,}",
+        r"AIza[0-9A-Za-z\-_]{30,}",
+        r"nvapi-[a-zA-Z0-9\-_]{20,}",
+        r"BEGIN (?:RSA|OPENSSH|EC) PRIVATE KEY",
+    ]
+    return any(re.search(p, text or "") for p in patterns)
+
+
+def _format_messages_for_openai(messages: list[dict]) -> list[dict]:
+    formatted = []
+    for idx, m in enumerate(messages):
+        role = m.get("role", "user")
+        if role == "assistant" and m.get("tool_calls"):
+            oai_tcs = []
+            for j, tc in enumerate(m["tool_calls"]):
+                fn = tc.get("function", {})
+                args = fn.get("arguments", {})
+                args_str = json.dumps(args, ensure_ascii=False) if isinstance(args, dict) else str(args)
+                oai_tcs.append({
+                    "id": tc.get("id", f"call_{idx}_{j}"),
+                    "type": "function",
+                    "function": {"name": fn.get("name", ""), "arguments": args_str},
+                })
+            formatted.append({"role": "assistant", "content": m.get("content") or "", "tool_calls": oai_tcs})
+        elif role == "tool":
+            formatted.append({
+                "role": "tool",
+                "tool_call_id": m.get("tool_call_id", f"call_{idx}"),
+                "name": m.get("name", "tool"),
+                "content": str(m.get("content", "")),
+            })
+        else:
+            formatted.append({"role": role, "content": str(m.get("content", ""))})
+    return formatted
+
+
+def chat_completion_openai_compat(
+    messages: list[dict],
+    base_url: str,
+    model: str,
+    api_key: str = "",
+    tools: list[dict] | None = None,
+    timeout: int = 120,
+    max_tokens: int = 2048,
+    backend_label: str = "openai-compat",
+) -> dict:
+    clean = base_url.rstrip("/")
+    url = f"{clean}/chat/completions" if clean.endswith("/v1") else f"{clean}/v1/chat/completions"
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+
+    payload = {
+        "model": model or "auto",
+        "messages": _format_messages_for_openai(messages),
+        "temperature": 0.25,
+        "max_tokens": max_tokens,
+        "stream": False,
+    }
+    if tools:
+        payload["tools"] = tools
+        payload["tool_choice"] = "auto"
+
+    res = requests.post(url, headers=headers, json=payload, timeout=timeout)
+    if res.status_code >= 400 and tools:
+        # Alguns provedores gratuitos não suportam parâmetro `tools` — faz fallback limpo
+        payload.pop("tools", None)
+        payload.pop("tool_choice", None)
+        res = requests.post(url, headers=headers, json=payload, timeout=timeout)
+    res.raise_for_status()
+    data = res.json()
+    msg = data.get("choices", [{}])[0].get("message", {})
+    return {
+        "content": msg.get("content") or "",
+        "tool_calls": msg.get("tool_calls") or [],
+        "backend": backend_label,
+        "model": data.get("model", model),
+    }
+
+
+def chat_completion_unified(
+    messages: list[dict],
+    model: str,
+    tools: list[dict] | None = None,
+    backend: str = "auto",
+    ollama_url: str = DEFAULT_OLLAMA_URL,
+    llama_server_url: str = DEFAULT_LLAMA_SERVER_URL,
+    cloud_url: str = DEFAULT_CLOUD_URL,
+    cloud_api_key: str = "",
+    cloud_model: str = "auto",
+    think: bool | None = None,
+    max_tokens: int = 1536,
+    timeout: int = 120,
+) -> dict:
+    """
+    Chama o motor configurado ('ollama', 'llama_server', 'cloud' ou 'auto').
+    Inclui compactação automática de contexto e trava anti-loop (`num_predict` / `max_tokens`).
+    """
+    compacted = compact_history(messages)
+    chosen_backend = backend
+    chosen_model = model
+
+    if chosen_backend == "cloud":
+        # Proteção de privacidade: bloqueia envio acidental de chaves privadas para endpoints externos
+        last_user = next((str(m.get("content", "")) for m in reversed(compacted) if m.get("role") == "user"), "")
+        is_external = not any(h in cloud_url for h in ("127.0.0.1", "localhost"))
+        if is_external and has_sensitive_secrets(last_user):
+            return {
+                "content": "[SENTRY PRIVACIDADE]: Possível chave/token privado detectado no texto. Envio para nuvem externa bloqueado — execute localmente no qwen3:8b.",
+                "tool_calls": [],
+                "backend": "sentry-blocked",
+                "model": "local-guard",
+            }
+        return chat_completion_openai_compat(
+            messages=compacted,
+            base_url=cloud_url or DEFAULT_CLOUD_URL,
+            model=cloud_model or "auto",
+            api_key=cloud_api_key or "",
+            tools=tools,
+            timeout=timeout,
+            max_tokens=max_tokens,
+            backend_label="camada3-nuvem",
+        )
+
+    if chosen_backend == "auto":
+        ls_ok, ls_models = check_llama_server_online(llama_server_url)
+        ol_ok, _ = check_ollama_online(ollama_url)
+        if ls_ok and not ol_ok:
+            chosen_backend = "llama_server"
+            chosen_model = ls_models[0]
+        else:
+            chosen_backend = "ollama"
+
+    if chosen_backend == "llama_server":
+        return chat_completion_openai_compat(
+            messages=compacted,
+            base_url=llama_server_url,
+            model=chosen_model,
+            tools=tools,
+            timeout=timeout,
+            max_tokens=max_tokens,
+            backend_label="llama-server",
+        )
+
+    # Padrão: Ollama /api/chat (8192 contexto -> 100% GPU na RX 6600 8GB Vulkan + trava anti-loop num_predict)
+    url = f"{ollama_url.rstrip('/')}/api/chat"
+    payload = {
+        "model": chosen_model,
+        "messages": compacted,
+        "stream": False,
+        "options": {
+            "num_ctx": 8192,
+            "num_predict": max_tokens,
+            "temperature": 0.25,
+        },
+    }
+    # Controle inteligente Turbo (think=False) vs Deep (think=True) para modelos Qwen3 / raciocínio
+    if think is not None and ("qwen3" in chosen_model.lower() or "deepseek-r1" in chosen_model.lower()):
+        payload["think"] = bool(think)
+    if tools:
+        payload["tools"] = tools
+
+    res = requests.post(url, json=payload, timeout=timeout)
+    if res.status_code != 200 and tools:
+        payload.pop("tools", None)
+        res = requests.post(url, json=payload, timeout=timeout)
+    res.raise_for_status()
+    msg = res.json().get("message", {})
+    mode_tag = "ollama-deep" if payload.get("think") is True else ("ollama-turbo" if payload.get("think") is False else "ollama")
+    return {
+        "content": msg.get("content") or "",
+        "tool_calls": msg.get("tool_calls") or [],
+        "backend": mode_tag,
+        "model": chosen_model,
+    }

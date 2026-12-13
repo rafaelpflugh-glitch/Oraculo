@@ -17,15 +17,25 @@ from core.cyberdeck_arsenal import (
     bluetooth_device_scan,
     check_kali_status,
     desktop_automation,
+    disk_cache_clean,
+    disk_cache_scan,
+    disk_drives_status,
+    disk_duplicates_scan,
+    extract_binary_strings_tool,
+    firmware_binwalk_scan_tool,
     flipper_zero_arsenal,
     get_dynamic_system_directive,
     get_system_health,
+    git_quick_tool_wrapper,
+    inspect_binary_static_tool,
     kali_cyberdeck_exec,
     local_vision,
     network_recon,
+    organize_folder_tool,
     query_magus_swarm,
     rag_datasheets_vector,
     run_python_code,
+    run_software_factory_tool,
     scaffold_iot_project,
     search_core_memory,
     serial_bench_tool,
@@ -106,6 +116,58 @@ st.markdown(
 )
 
 MAGUS_DATABASE = {
+    "🧹 0. SysAdmin & Faxineiro ($0)": [
+        {
+            "id": "drives_all",
+            "nome": "Espaço em Todos os Discos (C:/D:/F:)",
+            "comando": "disk_drives_status() [Custo $0]",
+            "descricao": "Mostra espaço livre, usado e alertas de todas as unidades de disco na hora.",
+            "tipo": "simples",
+            "fn": lambda: disk_drives_status(),
+        },
+        {
+            "id": "cache_scan",
+            "nome": "Escanear Caches Seguros (TEMP, AMD, Stremio...)",
+            "comando": "disk_cache_scan() [Custo $0]",
+            "descricao": "Mede o tamanho exato dos 8 caches seguros (IDs 1 a 8) sem apagar nada.",
+            "tipo": "simples",
+            "fn": lambda: disk_cache_scan(),
+        },
+        {
+            "id": "cache_clean",
+            "nome": "Limpar Caches Aprovados (por IDs)",
+            "comando": "disk_cache_clean(ids=[...])",
+            "descricao": "Apaga SOMENTE os IDs numéricos informados (ex: 1,2,3,5) após você conferir o scan.",
+            "tipo": "input_alvo",
+            "default": "1,2,3",
+            "fn": lambda val: disk_cache_clean({"ids": val}),
+        },
+        {
+            "id": "dup_folders",
+            "nome": "Detectar Jogos/Pastas Duplicadas & OLLAMA_MODELS",
+            "comando": "disk_duplicates_scan() [Custo $0]",
+            "descricao": "Procura pastas grandes duplicadas entre C:, D: e F: e audita onde ficam os modelos Ollama.",
+            "tipo": "simples",
+            "fn": lambda: disk_duplicates_scan(),
+        },
+        {
+            "id": "org_preview",
+            "nome": "Organizador de Pasta (Modo Preview Seguro)",
+            "comando": "organize_folder(path, apply=False)",
+            "descricao": "Simula a organização por categoria (Imagens, Videos, Docs, Instaladores) sem mover nada.",
+            "tipo": "input_alvo",
+            "default": os.path.join(os.path.expanduser("~"), "Downloads"),
+            "fn": lambda val: organize_folder_tool({"folder_path": val, "apply": False}),
+        },
+        {
+            "id": "git_status",
+            "nome": "Git Status & Log Rápido (C:\\ORACULO)",
+            "comando": "git_quick_tool(action='status')",
+            "descricao": "Inspeciona alterações e últimos commits do repositório local sem usar LLM.",
+            "tipo": "simples",
+            "fn": lambda: git_quick_tool_wrapper({"action": "status"}) + "\n\n" + git_quick_tool_wrapper({"action": "log"}),
+        },
+    ],
     "🌐 1. Kali Linux & Perímetro": [
         {
             "id": "nmap_service",
@@ -294,6 +356,35 @@ MAGUS_DATABASE = {
             "fn": lambda: task_manager({"action": "list"}),
         },
     ],
+    "🔬 6. Reverso & Fábrica": [
+        {
+            "id": "reverso_static",
+            "nome": "Análise Estática de Binário (pefile + Entropia)",
+            "comando": "inspect_binary_static(<arquivo>)",
+            "descricao": "Hashes MD5/SHA256, entropia Shannon, cabeçalhos PE, APIs sensíveis e URLs/IPs.",
+            "tipo": "input_alvo",
+            "default": r"C:\Windows\System32\notepad.exe",
+            "fn": lambda val: inspect_binary_static_tool({"file_path": val}),
+        },
+        {
+            "id": "reverso_binwalk",
+            "nome": "Binwalk + File Firmware Scan (Kali WSL)",
+            "comando": "wsl -d kali-linux -- binwalk <arquivo>",
+            "descricao": "Identifica assinaturas, sistemas de arquivos e partições em firmwares/binários.",
+            "tipo": "input_alvo",
+            "default": r"C:\Windows\System32\notepad.exe",
+            "fn": lambda val: firmware_binwalk_scan_tool({"file_path": val}),
+        },
+        {
+            "id": "software_factory",
+            "nome": "Fábrica de Software Autônoma (/fabrica)",
+            "comando": "run_software_factory(<ideia>)",
+            "descricao": "Cria um projeto Python completo em projects/ com testes unitários e Auto-Cura.",
+            "tipo": "input_alvo",
+            "default": "Calculadora de resistores para LEDs com lei de Ohm e CLI",
+            "fn": lambda val: run_software_factory_tool({"idea": val}),
+        },
+    ],
 }
 
 if "serial_logs" not in st.session_state:
@@ -406,7 +497,7 @@ with tab1:
 
 with tab2:
     st.markdown(
-        "<div style='color: #a0a0b0; font-size: 0.85rem; margin-bottom: 10px;'>Enxame Multi-Agente (Qwen-Coder / Hermes 3 / DeepSeek-R1) integrado às 21 ferramentas reais do Cyberdeck e Kali Linux WSL.</div>",
+        "<div style='color: #a0a0b0; font-size: 0.85rem; margin-bottom: 10px;'>Ecossistema v28.0 — 6 Agentes Especialistas (<code>@sysadmin</code>, <code>@cyber</code>, <code>@coder</code>, <code>@reverso</code>, <code>@pesquisador</code>, <code>@nuvem</code>) + 31 Ferramentas Reais + Qwen3 8B (Turbo/Deep).</div>",
         unsafe_allow_html=True,
     )
 

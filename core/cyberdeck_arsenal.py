@@ -45,10 +45,10 @@ OLLAMA_BASE_URL = "http://localhost:11434"
 OLLAMA_CHAT_URL = f"{OLLAMA_BASE_URL}/api/chat"
 OLLAMA_TAGS_URL = f"{OLLAMA_BASE_URL}/api/tags"
 
-DEFAULT_EXECUTOR_MODEL = "qwen2.5-coder:7b"
-DEFAULT_AUDITOR_MODEL = "deepseek-r1:8b"
-DEFAULT_ORACLE_MODEL = "hermes3:8b"
-DEFAULT_FAST_MODEL = "qwen2.5:7b"
+DEFAULT_EXECUTOR_MODEL = "qwen3:8b"
+DEFAULT_AUDITOR_MODEL = "qwen3:8b"
+DEFAULT_ORACLE_MODEL = "qwen3:8b"
+DEFAULT_FAST_MODEL = "qwen2.5-coder:7b"
 
 KALI_DISTRO = "kali-linux"
 
@@ -197,7 +197,15 @@ def load_config():
         "cloud_enabled": True,
         "gatekeeper_interactive": False,
         "kali_distro": KALI_DISTRO,
+        "llm_backend": "auto",  # "auto" | "ollama" | "llama_server"
+        "thinking_mode": "auto",  # "auto" | "turbo" | "deep"
+        "llama_server_url": "http://localhost:8080",
+        "cloud_preset": "freellmapi",  # "freellmapi" | "nvidia" | "openrouter" | "colab"
+        "cloud_url": "http://127.0.0.1:31415/v1",
+        "cloud_api_key": "",
+        "cloud_model": "auto",
         "local_model": DEFAULT_EXECUTOR_MODEL,
+        "coder_model": DEFAULT_FAST_MODEL,
         "auditor_model": DEFAULT_AUDITOR_MODEL,
         "oracle_model": DEFAULT_ORACLE_MODEL,
     }
@@ -1443,6 +1451,108 @@ def task_manager(args: dict = None) -> str:
 
 
 # =====================================================================
+# CAMADA 1 DETERMINÍSTICA: SYSADMIN, FAXINEIRO DE DISCO, ORGANIZADOR & GIT
+# =====================================================================
+
+def disk_drives_status(args: dict = None) -> str:
+    from core.sysadmin_cleaner import format_drives_report
+    return format_drives_report()
+
+
+def disk_cache_scan(args: dict = None) -> str:
+    from core.sysadmin_cleaner import format_drives_report, scan_safe_caches_report
+    return format_drives_report() + "\n\n" + scan_safe_caches_report()
+
+
+def disk_cache_clean(args: dict) -> str:
+    from core.sysadmin_cleaner import clean_selected_caches
+    raw_ids = args.get("ids", [])
+    if isinstance(raw_ids, str):
+        selected = [int(x.strip()) for x in raw_ids.replace(" ", ",").split(",") if x.strip().isdigit()]
+    elif isinstance(raw_ids, list):
+        selected = [int(x) for x in raw_ids if str(x).isdigit()]
+    else:
+        selected = []
+    if not selected:
+        return "[FAXINEIRO]: Informe os IDs numéricos dos caches a limpar (ex: [1, 2, 3])."
+    if not security_gate(f"FAXINEIRO LIMPAR CACHES IDs={selected}"):
+        return "[BLOQUEADO PELO MESTRE]."
+    res = clean_selected_caches(selected)
+    append_ledger(f"DISK_CLEAN_IDS_{selected}", "EXECUTADO", res[:250])
+    return res
+
+
+def disk_duplicates_scan(args: dict = None) -> str:
+    from core.sysadmin_cleaner import detect_duplicate_large_folders
+    return detect_duplicate_large_folders()
+
+
+def organize_folder_tool(args: dict) -> str:
+    from core.sysadmin_cleaner import organize_folder
+    folder = str(args.get("folder_path", "")).strip()
+    apply_flag = bool(args.get("apply", False))
+    if not folder:
+        return "[ORGANIZADOR]: Informe 'folder_path' (ex: C:\\Users\\rafae\\Downloads)."
+    if apply_flag and not security_gate(f"ORGANIZAR PASTA (MOVER ARQUIVOS): {folder}"):
+        return "[BLOQUEADO PELO MESTRE]."
+    res = organize_folder(folder, apply=apply_flag)
+    if apply_flag:
+        append_ledger(f"ORGANIZE_FOLDER: {folder}", "EXECUTADO", res[:200])
+    return res
+
+
+def git_quick_tool_wrapper(args: dict = None) -> str:
+    from core.sysadmin_cleaner import git_quick_tool
+    args = args or {}
+    action = str(args.get("action", "status")).strip()
+    repo_path = str(args.get("repo_path", CURRENT_ROOT)).strip() or CURRENT_ROOT
+    message = str(args.get("message", "")).strip()
+    if action == "commit" and not security_gate(f"GIT COMMIT ({repo_path}): {message or 'auto'}"):
+        return "[BLOQUEADO PELO MESTRE]."
+    return git_quick_tool(action=action, repo_path=repo_path, message=message)
+
+
+def inspect_binary_static_tool(args: dict) -> str:
+    from core.reverse_lab import inspect_binary_static
+    fpath = str(args.get("file_path", "")).strip()
+    res = inspect_binary_static(fpath)
+    append_ledger(f"REVERSO_STATIC: {fpath}", "EXECUTADO", res[:220])
+    return res
+
+
+def extract_binary_strings_tool(args: dict) -> str:
+    from core.reverse_lab import extract_binary_strings
+    fpath = str(args.get("file_path", "")).strip()
+    filt = str(args.get("filter_term", "")).strip()
+    limit = int(args.get("limit", 40))
+    return extract_binary_strings(fpath, filter_term=filt, limit=limit)
+
+
+def firmware_binwalk_scan_tool(args: dict) -> str:
+    from core.reverse_lab import firmware_binwalk_scan
+    fpath = str(args.get("file_path", "")).strip()
+    res = firmware_binwalk_scan(fpath)
+    append_ledger(f"REVERSO_BINWALK: {fpath}", "EXECUTADO", res[:220])
+    return res
+
+
+def run_software_factory_tool(args: dict) -> str:
+    from core.software_factory import run_software_factory
+    idea = str(args.get("idea", "")).strip()
+    proj_name = str(args.get("project_name", "")).strip()
+    use_cloud = bool(args.get("use_cloud", False))
+    res = run_software_factory(
+        idea=idea,
+        project_name=proj_name,
+        projects_root=PROJECTS_DIR,
+        cfg=load_config(),
+        use_cloud=use_cloud,
+    )
+    append_ledger(f"SOFTWARE_FACTORY: {proj_name or idea[:40]}", "EXECUTADO", res[:220])
+    return res
+
+
+# =====================================================================
 # MANIFESTO COMPLETO DE FERRAMENTAS PARA O LLM (TOOL CALLING)
 # =====================================================================
 
@@ -1710,7 +1820,144 @@ def get_base_manifest() -> list:
                 "parameters": {"type": "object", "properties": {}},
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "disk_drives_status",
+                "description": "Mostra o espaço livre, usado e total de TODAS as unidades de disco (C:, D:, F:, etc.).",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "disk_cache_scan",
+                "description": "Escaneia e mede o tamanho exato dos caches seguros do Windows (TEMP, AMD, Stremio, pip/npm, Windows Update, Lixeira) com IDs de 1 a 8.",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "disk_cache_clean",
+                "description": "Limpa SOMENTE os IDs de cache (1 a 8) explicitamente aprovados pelo Operador após o scan.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "ids": {
+                            "type": "array",
+                            "items": {"type": "integer"},
+                            "description": "Lista de IDs numéricos para limpar (ex: [1, 2, 3, 5]).",
+                        }
+                    },
+                    "required": ["ids"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "disk_duplicates_scan",
+                "description": "Detecta jogos/pastas grandes duplicadas entre C:, D: e F: e verifica o diretório do OLLAMA_MODELS.",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "organize_folder",
+                "description": "Organiza arquivos soltos de uma pasta por categoria (Imagens, Videos, Documentos, Instaladores, Codigo). Use apply=false primeiro para preview.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "folder_path": {"type": "string", "description": "Caminho completo da pasta."},
+                        "apply": {"type": "boolean", "description": "false = apenas preview (padrão), true = mover arquivos."},
+                    },
+                    "required": ["folder_path"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "git_quick_tool",
+                "description": "Executa comandos Git rápidos (status, log, diff, commit) no repositório local.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "description": "status, log, diff ou commit."},
+                        "repo_path": {"type": "string", "description": "Caminho do repositório (padrão C:\\ORACULO)."},
+                        "message": {"type": "string", "description": "Mensagem de commit (para action='commit')."},
+                    },
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "inspect_binary_static",
+                "description": "Análise estática defensiva de executáveis (.exe, .dll, .elf) ou firmwares: hashes MD5/SHA256, entropia, cabeçalhos PE, DLLs/APIs sensíveis e URLs/IPs.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"file_path": {"type": "string", "description": "Caminho completo do arquivo binário/executável."}},
+                    "required": ["file_path"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "extract_binary_strings",
+                "description": "Extrai strings legíveis de um executável ou firmware com filtro opcional.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "file_path": {"type": "string", "description": "Caminho do binário."},
+                        "filter_term": {"type": "string", "description": "Termo opcional para filtrar strings (ex: http, password, COM)."},
+                        "limit": {"type": "integer", "description": "Quantidade máxima de linhas (padrão 40)."},
+                    },
+                    "required": ["file_path"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "firmware_binwalk_scan",
+                "description": "Analisa assinaturas, sistemas de arquivos e partições embutidas em firmwares/binários usando file + binwalk no Kali Linux.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"file_path": {"type": "string", "description": "Caminho do firmware ou binário."}},
+                    "required": ["file_path"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "run_software_factory",
+                "description": "Fábrica de Software Autônoma: cria um projeto Python completo em projects/ com app_main.py, testes unitários (test_app.py) e loop de Auto-Cura até os testes passarem.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "idea": {"type": "string", "description": "Descrição clara do micro-software ou ferramenta a construir."},
+                        "project_name": {"type": "string", "description": "Nome opcional da pasta do projeto."},
+                        "use_cloud": {"type": "boolean", "description": "true para escalar para Camada 3 (@nuvem), false para rodar 100% local."},
+                    },
+                    "required": ["idea"],
+                },
+            },
+        },
     ]
+
+
+def get_manifest_for_tools(allowed_names: list[str] | None = None) -> list:
+    full = get_base_manifest()
+    if not allowed_names:
+        return full
+    allowed_set = set(allowed_names)
+    filtered = [t for t in full if t.get("function", {}).get("name") in allowed_set]
+    return filtered or full
 
 
 TOOL_DISPATCHER = {
@@ -1740,6 +1987,16 @@ TOOL_DISPATCHER = {
     "sqlite_logger": sqlite_logger,
     "audio_synthesizer": audio_synthesizer,
     "listen_microphone": listen_microphone,
+    "disk_drives_status": disk_drives_status,
+    "disk_cache_scan": disk_cache_scan,
+    "disk_cache_clean": disk_cache_clean,
+    "disk_duplicates_scan": disk_duplicates_scan,
+    "organize_folder": organize_folder_tool,
+    "git_quick_tool": git_quick_tool_wrapper,
+    "inspect_binary_static": inspect_binary_static_tool,
+    "extract_binary_strings": extract_binary_strings_tool,
+    "firmware_binwalk_scan": firmware_binwalk_scan_tool,
+    "run_software_factory": run_software_factory_tool,
 }
 
 
@@ -1833,19 +2090,19 @@ def select_best_installed_model(role: str, avail: list, cfg: dict) -> str:
 
     role_tiers = {
         "executor": [
-            "qwen2.5-coder:32b", "qwen3-coder:30b", "qwen2.5-coder:14b",
+            "qwen2.5-coder:32b", "qwen3-coder:30b", "qwen3:32b", "qwen2.5-coder:14b", "qwen3:14b",
             cfg.get("local_model", DEFAULT_EXECUTOR_MODEL),
-            "qwen2.5-coder:7b", "qwen3:8b", "hermes3:8b", "qwen2.5:7b"
+            "qwen3:8b", "qwen2.5-coder:7b", "hermes3:8b", "qwen2.5:7b"
         ],
         "auditor": [
             "deepseek-r1:70b", "deepseek-r1:32b", "qwen3:32b", "deepseek-r1:14b", "qwen3:14b",
             cfg.get("auditor_model", DEFAULT_AUDITOR_MODEL),
-            "deepseek-r1:8b", "qwen3:8b", "qwen2.5-coder:7b"
+            "qwen3:8b", "deepseek-r1:8b", "qwen2.5-coder:7b"
         ],
         "oracle": [
             "llama3.3:70b", "qwen3:32b", "hermes3:70b", "qwen3:14b",
             cfg.get("oracle_model", DEFAULT_ORACLE_MODEL),
-            "hermes3:8b", "qwen3:8b", "llama3.1:latest", "qwen2.5:7b"
+            "qwen3:8b", "hermes3:8b", "qwen2.5-coder:7b", "llama3.1:latest"
         ],
     }
     candidates = role_tiers.get(role, role_tiers["executor"])
@@ -1977,23 +2234,72 @@ def extract_fallback_tool_calls(content: str) -> list:
 
 def query_magus_swarm(history: list, user_input: str, verbose: bool = True, max_steps: int = 4) -> dict:
     """
-    Motor ReAct Multi-Step do Enxame Magus:
-    1. Classifica a intenção e escolhe o agente/modelo (com auto-scaling de hardware).
-    2. Se for 'web_augmented', coleta dados em tempo real via DDGS e injeta no contexto.
-    3. Executa um loop autônomo de até `max_steps` passos encadeados de ferramentas
-       (ex: escanear -> analisar -> gravar relatório -> sintetizar resposta final).
+    Motor Agêntico de 3 Camadas do Enxame Magus:
+    - Camada 1 (Custo $0, sem LLM): Roteia para o Especialista (@sysadmin, @cyber, @coder, @pesquisador)
+      e dispara Fast-Path determinístico quando aplicável.
+    - Camada 2 (Local 100% Gratuito): Passa APENAS as ferramentas focadas do Especialista para o
+      backend híbrido (Ollama ou llama-server/llama.cpp) com auto-scaling de modelos.
+    - Loop ReAct Multi-Step autônomo até max_steps.
     """
-    mode, selected_model, agent_name = orchestrate_intent(user_input)
+    from core.llm_backends import chat_completion_unified, should_use_deep_thinking
+    from core.specialists import route_to_specialist
+
+    cfg = load_config()
+    avail = get_available_ollama_models()
+    specialist = route_to_specialist(user_input)
+    force_cloud_backend = False
+
+    if specialist is not None:
+        # 1. CAMADA 1 FAST-PATH (Custo $0, execução determinística instantânea sem chamar LLM)
+        if specialist.fast_path is not None:
+            fast_res = specialist.fast_path(user_input)
+            if fast_res:
+                return {
+                    "agent": f"{specialist.badge} [CAMADA 1 // ZERO-LLM]",
+                    "model": "determinístico ($0)",
+                    "content": fast_res,
+                    "tool_outputs": [("fast_path", fast_res)],
+                }
+
+        agent_name = specialist.badge
+        if specialist.model_role == "cloud":
+            force_cloud_backend = True
+            selected_model = cfg.get("cloud_model", "auto")
+        else:
+            selected_model = select_best_installed_model(specialist.model_role, avail, cfg)
+        active_manifest = get_manifest_for_tools(specialist.allowed_tools)
+        do_web_presearch = specialist.use_web_presearch and any(
+            t in user_input.lower()
+            for t in ["clima", "tempo hoje", "notícia", "noticia", "manchete", "cotação", "cotacao", "cve-", "pesquise", "busque"]
+        )
+    else:
+        mode, selected_model, agent_name = orchestrate_intent(user_input)
+        active_manifest = get_base_manifest()
+        do_web_presearch = (mode == "web_augmented")
+
     working_hist = list(history)
+    if specialist is not None and specialist.instructions:
+        working_hist.append({
+            "role": "system",
+            "content": f"[ESPECIALISTA ATIVO: @{specialist.id}]\n{specialist.instructions}"
+        })
 
     tool_outputs = []
-    if mode == "web_augmented":
+    if do_web_presearch:
         web_data = sovereign_web_search(user_input)
         tool_outputs.append(("sovereign_web_search", web_data))
         working_hist.append({
             "role": "system",
             "content": f"[DADOS EM TEMPO REAL OBTIDOS DA WEB PARA RESPONDER AO OPERADOR]:\n{web_data}\nUse esses fatos para responder em português de forma direta."
         })
+
+    backend_pref = "cloud" if force_cloud_backend else cfg.get("llm_backend", "auto")
+    llama_url = cfg.get("llama_server_url", "http://localhost:8080")
+    cloud_url = cfg.get("cloud_url", "http://127.0.0.1:31415/v1")
+    cloud_key = cfg.get("cloud_api_key", "")
+    cloud_model = cfg.get("cloud_model", "auto")
+    use_deep_think = should_use_deep_thinking(user_input, cfg.get("thinking_mode", "auto"))
+    active_backend_label = backend_pref
 
     step = 0
     seen_calls = set()
@@ -2003,31 +2309,40 @@ def query_magus_swarm(history: list, user_input: str, verbose: bool = True, max_
     while step < max_steps:
         step += 1
         try:
-            payload = {
-                "model": selected_model,
-                "messages": working_hist,
-                "tools": get_base_manifest(),
-                "stream": False,
-            }
-            res = requests.post(OLLAMA_CHAT_URL, json=payload, timeout=120)
-            if res.status_code != 200:
-                res = requests.post(
-                    OLLAMA_CHAT_URL,
-                    json={"model": DEFAULT_EXECUTOR_MODEL, "messages": working_hist, "tools": get_base_manifest(), "stream": False},
-                    timeout=120,
-                )
-                selected_model = DEFAULT_EXECUTOR_MODEL
-            msg = res.json().get("message", {})
+            resp = chat_completion_unified(
+                messages=working_hist,
+                model=selected_model,
+                tools=active_manifest,
+                backend=backend_pref,
+                ollama_url=OLLAMA_BASE_URL,
+                llama_server_url=llama_url,
+                cloud_url=cloud_url,
+                cloud_api_key=cloud_key,
+                cloud_model=cloud_model,
+                think=use_deep_think,
+                max_tokens=1536,
+                timeout=120,
+            )
+            selected_model = resp.get("model", selected_model)
+            active_backend_label = resp.get("backend", backend_pref)
+            tcs = resp.get("tool_calls", []) or []
+            raw_content = resp.get("content", "") or ""
         except Exception as e:
+            if backend_pref == "cloud":
+                hint = (
+                    f"[CAMADA 3 @NUVEM INDISPONÍVEL ({cloud_url})]: {e}\n\n"
+                    f"Como ativar a Camada 3 Grátis em 10 segundos:\n"
+                    f"  1) FreeLLMAPI local: rode `npx freellmapi launch --url http://127.0.0.1:31415 --model auto` (sem chave!)\n"
+                    f"  2) Ou NVIDIA NIM / OpenRouter grátis: vá no menu [c] Configurações e configure o preset + API Key.\n"
+                    f"  3) Ou Google Colab 96GB: aponte `cloud_url` para o túnel do seu Colab."
+                )
+                return {"agent": agent_name, "model": selected_model, "content": hint, "tool_outputs": tool_outputs}
             return {
                 "agent": agent_name,
                 "model": selected_model,
-                "content": f"[Erro de comunicação com o motor Ollama local ({OLLAMA_CHAT_URL})]: {e}",
+                "content": f"[Erro de comunicação com o motor local ({backend_pref})]: {e}",
                 "tool_outputs": tool_outputs,
             }
-
-        tcs = msg.get("tool_calls", []) or []
-        raw_content = msg.get("content", "") or ""
 
         if not tcs and raw_content:
             tcs = extract_fallback_tool_calls(raw_content)
@@ -2038,7 +2353,14 @@ def query_magus_swarm(history: list, user_input: str, verbose: bool = True, max_
 
         # Detecta se o modelo tentou chamar coleta + write_file juntos antes de ter os dados reais
         call_names = [tc.get("function", {}).get("name", "") for tc in tcs]
-        has_gather = any(n in {"get_system_health", "kali_cyberdeck_exec", "network_recon", "sovereign_web_search", "read_file", "audit_cryptominers", "wifi_recon_scan"} for n in call_names)
+        has_gather = any(
+            n in {
+                "get_system_health", "kali_cyberdeck_exec", "network_recon", "sovereign_web_search",
+                "read_file", "audit_cryptominers", "wifi_recon_scan", "disk_drives_status",
+                "disk_cache_scan", "disk_duplicates_scan"
+            }
+            for n in call_names
+        )
         defer_write = has_gather and ("write_file" in call_names)
 
         normalized_tcs = []
@@ -2052,11 +2374,9 @@ def query_magus_swarm(history: list, user_input: str, verbose: bool = True, max_
                 except Exception:
                     args_val = {"command": args_val}
 
-            # Adia write_file se veio no mesmo lote que ferramentas de coleta
             if defer_write and fn_name == "write_file":
                 continue
 
-            # Evita loop de sobrescrever o mesmo arquivo com texto de confirmação
             if fn_name == "write_file":
                 fpath_norm = os.path.normpath(str(args_val.get("file_path", ""))).lower()
                 content_str = str(args_val.get("content", ""))
@@ -2103,7 +2423,6 @@ def query_magus_swarm(history: list, user_input: str, verbose: bool = True, max_
                 "content": "Os dados reais foram coletados acima. Agora grave o arquivo solicitado com esses dados verdadeiros usando write_file."
             })
         elif written_files:
-            # Arquivo gravado com sucesso -> encerra o loop e pede a resposta final limpa ao usuário
             working_hist.append({
                 "role": "system",
                 "content": "Todas as ações e gravações foram concluídas com sucesso. Apresente agora o resumo final conciso em português para o Operador, sem chamar novas ferramentas."
@@ -2112,12 +2431,21 @@ def query_magus_swarm(history: list, user_input: str, verbose: bool = True, max_
 
     if not final_text and tool_outputs:
         try:
-            res_final = requests.post(
-                OLLAMA_CHAT_URL,
-                json={"model": selected_model, "messages": working_hist, "stream": False},
+            resp_final = chat_completion_unified(
+                messages=working_hist,
+                model=selected_model,
+                tools=None,
+                backend=backend_pref,
+                ollama_url=OLLAMA_BASE_URL,
+                llama_server_url=llama_url,
+                cloud_url=cloud_url,
+                cloud_api_key=cloud_key,
+                cloud_model=cloud_model,
+                think=False,
+                max_tokens=1536,
                 timeout=120,
             )
-            final_text = clean_model_output(res_final.json().get("message", {}).get("content", ""))
+            final_text = clean_model_output(resp_final.get("content", ""))
         except Exception:
             pass
 
@@ -2125,7 +2453,7 @@ def query_magus_swarm(history: list, user_input: str, verbose: bool = True, max_
         final_text = "\n\n".join([f"**[{n}]**:\n{o}" for n, o in tool_outputs])
 
     return {
-        "agent": agent_name,
+        "agent": f"{agent_name} ({active_backend_label})",
         "model": selected_model,
         "content": final_text or "[Operação concluída.]",
         "tool_outputs": tool_outputs,
