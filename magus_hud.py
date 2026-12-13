@@ -406,6 +406,7 @@ def api_chat_stream():
     snapshot = chat_store.get_llm_history(sid, get_dynamic_system_directive(), max_messages=20)
 
     def _event_gen():
+        import queue
         yield f"data: {json.dumps({'type': 'session', 'session_id': sid}, ensure_ascii=False)}\n\n"
         final_reply = ""
         final_agent = "ORÁCULO"
@@ -413,28 +414,52 @@ def api_chat_stream():
         final_elapsed = 0.0
         recorded_steps = []
 
-        for ev in stream_magus_agent(
-            history=snapshot,
-            user_input=user_msg,
-            agent_override=agent_prefix,
-            brain_override=brain_override,
-            mode_override=mode_override,
-            max_steps=15,
-        ):
-            etype = ev.get("type")
+        ev_q: queue.Queue = queue.Queue()
+        done_sentinel = object()
+
+        def _producer():
+            try:
+                for ev in stream_magus_agent(
+                    history=snapshot,
+                    user_input=user_msg,
+                    agent_override=agent_prefix,
+                    brain_override=brain_override,
+                    mode_override=mode_override,
+                    max_steps=15,
+                ):
+                    ev_q.put(ev)
+            except Exception as exc:
+                ev_q.put({"type": "error", "agent": "SISTEMA", "model": "erro", "message": str(exc)})
+            finally:
+                ev_q.put(done_sentinel)
+
+        threading.Thread(target=_producer, daemon=True).start()
+
+        while True:
+            try:
+                item = ev_q.get(timeout=6.0)
+            except queue.Empty:
+                # Mantém a conexão SSE ativa no Chrome mesmo durante chamadas longas de LLM/tools
+                yield ": keepalive\n\n"
+                continue
+
+            if item is done_sentinel:
+                break
+
+            etype = item.get("type")
             if etype == "tool_done":
                 recorded_steps.append({
-                    "step": ev.get("step", 1),
-                    "tool": ev.get("tool", "tool"),
-                    "elapsed_s": ev.get("elapsed_s", 0.0),
-                    "preview": (ev.get("preview") or ev.get("output") or "")[:3000],
+                    "step": item.get("step", 1),
+                    "tool": item.get("tool", "tool"),
+                    "elapsed_s": item.get("elapsed_s", 0.0),
+                    "preview": (item.get("preview") or item.get("output") or "")[:3000],
                 })
             elif etype == "final":
-                final_reply = ev.get("content", "")
-                final_agent = ev.get("agent", "ORÁCULO")
-                final_model = ev.get("model", "")
-                final_elapsed = float(ev.get("elapsed_s", 0.0) or 0.0)
-            yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+                final_reply = item.get("content", "")
+                final_agent = item.get("agent", "ORÁCULO")
+                final_model = item.get("model", "")
+                final_elapsed = float(item.get("elapsed_s", 0.0) or 0.0)
+            yield f"data: {json.dumps(item, ensure_ascii=False)}\n\n"
 
         if final_reply:
             chat_store.append_message(
