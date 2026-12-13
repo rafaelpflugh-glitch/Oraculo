@@ -10,11 +10,14 @@ Servidor Flask com:
 
 import json
 import os
+import subprocess
 import sys
 import threading
+import time
 import webbrowser
 
 import psutil
+import requests as _http_req
 from flask import Flask, Response, jsonify, request, send_from_directory, stream_with_context
 
 from core.agent_stream import stream_magus_agent
@@ -43,6 +46,107 @@ UI_DIR = os.path.join(CURRENT_ROOT, "ui")
 app = Flask(__name__, static_folder=UI_DIR)
 
 HW_STATIC = detect_host_cpu_gpu()
+
+_GPU_LIVE = {
+    "vram_used_gb": 0.0,
+    "vram_total_gb": 8.0,
+    "vram_percent": 0.0,
+    "ollama_model": "",
+}
+_GPU_LOCK = threading.Lock()
+
+
+def _detect_total_vram_gb() -> float:
+    """Lê a VRAM total 64-bit real via Registro do Windows (funciona para AMD/NVIDIA/Intel >4GB)."""
+    if sys.platform == "win32":
+        try:
+            import winreg
+            base_key = r"SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+            best_gb = 0.0
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, base_key) as root:
+                for i in range(16):
+                    try:
+                        sub_name = winreg.EnumKey(root, i)
+                    except OSError:
+                        break
+                    try:
+                        with winreg.OpenKey(root, sub_name) as sub:
+                            val, _ = winreg.QueryValueEx(sub, "HardwareInformation.qwMemorySize")
+                            if isinstance(val, (bytes, bytearray)):
+                                val = int.from_bytes(val, "little")
+                            gb = round(int(val) / (1024 ** 3), 2)
+                            if gb > best_gb:
+                                best_gb = gb
+                    except Exception:
+                        continue
+            if best_gb >= 1.0:
+                return best_gb
+        except Exception:
+            pass
+    return 8.0
+
+
+def _sample_gpu_vram_once() -> None:
+    used_gb = 0.0
+    ollama_model = ""
+    ollama_vram_gb = 0.0
+
+    # 1. Consulta Ollama /api/ps (ultra-rápido, mostra modelo carregado na GPU)
+    try:
+        r = _http_req.get("http://127.0.0.1:11434/api/ps", timeout=0.6)
+        if r.status_code == 200:
+            models = r.json().get("models") or []
+            if models:
+                ollama_model = str(models[0].get("name", ""))
+                ollama_vram_gb = round(sum(int(m.get("size_vram", 0)) for m in models) / (1024 ** 3), 2)
+    except Exception:
+        pass
+
+    # 2. Lê uso real de VRAM Dedicada no Windows via CIM (independente do idioma PT-BR/EN!)
+    if sys.platform == "win32":
+        try:
+            cmd = (
+                "$m = Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory "
+                "-ErrorAction SilentlyContinue | Measure-Object -Property DedicatedUsage -Maximum; "
+                "if ($m.Maximum) { [math]::Round($m.Maximum / 1GB, 2) } else { 0 }"
+            )
+            proc = subprocess.run(
+                ["powershell", "-NoProfile", "-Command", cmd],
+                capture_output=True,
+                text=True,
+                timeout=4,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            raw = (proc.stdout or "").strip().replace(",", ".")
+            if raw:
+                used_gb = max(0.0, float(raw))
+        except Exception:
+            pass
+
+    if used_gb <= 0.0 and ollama_vram_gb > 0.0:
+        used_gb = ollama_vram_gb
+
+    with _GPU_LOCK:
+        tot = _GPU_LIVE["vram_total_gb"] or 8.0
+        pct = round(min(100.0, (used_gb / tot) * 100.0), 1) if tot > 0 else 0.0
+        _GPU_LIVE["vram_used_gb"] = round(used_gb, 2)
+        _GPU_LIVE["vram_percent"] = pct
+        _GPU_LIVE["ollama_model"] = ollama_model
+
+
+def _start_gpu_monitor() -> None:
+    with _GPU_LOCK:
+        _GPU_LIVE["vram_total_gb"] = _detect_total_vram_gb()
+
+    def _loop():
+        while True:
+            _sample_gpu_vram_once()
+            time.sleep(5)
+
+    threading.Thread(target=_loop, daemon=True, name="magus-vram-monitor").start()
+
+
+_start_gpu_monitor()
 
 
 @app.route("/")
@@ -78,6 +182,10 @@ def api_telemetry():
         "cloud_model": cfg.get("cloud_model", "auto"),
         "cpu_name": HW_STATIC.get("cpu", "CPU"),
         "gpu_name": HW_STATIC.get("gpu", "GPU"),
+        "vram_used_gb": _GPU_LIVE["vram_used_gb"],
+        "vram_total_gb": _GPU_LIVE["vram_total_gb"],
+        "vram_percent": _GPU_LIVE["vram_percent"],
+        "ollama_loaded_model": _GPU_LIVE["ollama_model"],
         "cpu_percent": cpu_p,
         "ram_used_gb": round(vm.used / (1024 ** 3), 2),
         "ram_total_gb": round(vm.total / (1024 ** 3), 2),

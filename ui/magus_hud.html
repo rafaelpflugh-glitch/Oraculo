@@ -1269,9 +1269,10 @@
 
           <div class="metric-row">
             <div class="metric-top">
-              <span class="metric-lbl" id="teleGpuName">GPU RX 6600</span>
-              <span class="metric-val" style="color:var(--accent-soft);">VULKAN</span>
+              <span class="metric-lbl" id="teleGpuName">VRAM • RX 6600</span>
+              <span class="metric-val" id="teleVram">-- / -- GB</span>
             </div>
+            <div class="meter-track"><div class="meter-fill" id="barVram" style="width:0%"></div></div>
           </div>
 
           <div class="monitor-drives" id="teleDrivesList"></div>
@@ -2152,9 +2153,19 @@
         barRam.style.width = `${Math.min(100, Math.max(2, ramPct))}%`;
         barRam.className = meterClass(ramPct);
 
-        // GPU
-        const gpuShort = (t.gpu_name || 'RX 6600').replace(/\(.*?\)/g, '').trim();
-        document.getElementById('teleGpuName').textContent = `GPU • ${gpuShort.slice(0, 24)}`;
+        // GPU / VRAM ao vivo
+        const gpuShort = (t.gpu_name || 'RX 6600').replace(/\(.*?\)/g, '').replace(/^AMD\s+Radeon\s+/i, '').trim();
+        document.getElementById('teleGpuName').textContent = `VRAM • ${gpuShort.slice(0, 18)}`;
+        const vUsed = Number(t.vram_used_gb || 0);
+        const vTot = Number(t.vram_total_gb || 8);
+        const vPct = Math.round(t.vram_percent || 0);
+        const vramEl = document.getElementById('teleVram');
+        if (vramEl) vramEl.textContent = `${vUsed.toFixed(2)} / ${vTot.toFixed(1)} GB (${vPct}%)`;
+        const barVram = document.getElementById('barVram');
+        if (barVram) {
+          barVram.style.width = `${Math.min(100, Math.max(vUsed > 0 ? 3 : 0, vPct))}%`;
+          barVram.className = meterClass(vPct);
+        }
 
         // Discos (C:, D:, F:...)
         const drivesEl = document.getElementById('teleDrivesList');
