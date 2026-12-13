@@ -45,9 +45,9 @@ OLLAMA_BASE_URL = "http://localhost:11434"
 OLLAMA_CHAT_URL = f"{OLLAMA_BASE_URL}/api/chat"
 OLLAMA_TAGS_URL = f"{OLLAMA_BASE_URL}/api/tags"
 
-DEFAULT_EXECUTOR_MODEL = "qwen3:8b"
-DEFAULT_AUDITOR_MODEL = "qwen3:8b"
-DEFAULT_ORACLE_MODEL = "qwen3:8b"
+DEFAULT_EXECUTOR_MODEL = "qwen3.5:9b"
+DEFAULT_AUDITOR_MODEL = "qwen3.5:9b"
+DEFAULT_ORACLE_MODEL = "qwen3.5:9b"
 DEFAULT_FAST_MODEL = "qwen2.5-coder:7b"
 
 KALI_DISTRO = "kali-linux"
@@ -2671,17 +2671,17 @@ def select_best_installed_model(role: str, avail: list, cfg: dict) -> str:
         "executor": [
             "qwen2.5-coder:32b", "qwen3-coder:30b", "qwen3:32b", "qwen2.5-coder:14b", "qwen3:14b",
             cfg.get("local_model", DEFAULT_EXECUTOR_MODEL),
-            "qwen3:8b", "qwen2.5-coder:7b", "hermes3:8b", "qwen2.5:7b"
+            "qwen3.5:9b", "qwen3:8b", "qwen2.5-coder:7b", "hermes3:8b", "qwen2.5:7b"
         ],
         "auditor": [
             "deepseek-r1:70b", "deepseek-r1:32b", "qwen3:32b", "deepseek-r1:14b", "qwen3:14b",
             cfg.get("auditor_model", DEFAULT_AUDITOR_MODEL),
-            "qwen3:8b", "deepseek-r1:8b", "qwen2.5-coder:7b"
+            "qwen3.5:9b", "qwen3:8b", "deepseek-r1:8b", "qwen2.5-coder:7b"
         ],
         "oracle": [
             "llama3.3:70b", "qwen3:32b", "hermes3:70b", "qwen3:14b",
             cfg.get("oracle_model", DEFAULT_ORACLE_MODEL),
-            "qwen3:8b", "hermes3:8b", "qwen2.5-coder:7b", "llama3.1:latest"
+            "qwen3.5:9b", "qwen3:8b", "hermes3:8b", "qwen2.5-coder:7b", "llama3.1:latest"
         ],
     }
     candidates = role_tiers.get(role, role_tiers["executor"])

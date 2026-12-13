@@ -12,7 +12,7 @@ import io
 import os
 import requests
 
-VISION_MODEL_HINTS = ("vl", "vision", "llava", "minicpm-v", "moondream", "gemma3", "bakllava")
+VISION_MODEL_HINTS = ("qwen3.5", "vl", "vision", "llava", "minicpm-v", "moondream", "gemma3", "bakllava")
 
 
 def _capture_screen_png(out_path: str) -> tuple[bool, bytes, str]:
@@ -90,10 +90,10 @@ def see_my_screen(question: str = "Descreva em detalhes o que está aparecendo n
     b64_img = base64.b64encode(jpeg_bytes).decode("ascii")
     prompt = str(question or "Analise detalhadamente o que está nesta captura de tela em português do Brasil.").strip()
 
-    # 1. Tenta Gemini Vision (se o usuário configurou a chave gratuita do Google AI Studio)
+    # 1. Tenta Gemini Vision (se houver chave do Google AI Studio configurada)
     g_key = (cfg.get("gemini_api_key") or "").strip()
     if g_key:
-        g_model = cfg.get("gemini_model", "gemini-2.5-flash") or "gemini-2.5-flash"
+        g_model = cfg.get("gemini_model", "gemini-3.8-flash") or "gemini-3.8-flash"
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent?key={g_key}"
         payload = {
             "contents": [{
@@ -124,6 +124,8 @@ def see_my_screen(question: str = "Descreva em detalhes o que está aparecendo n
                 json={
                     "model": vlm_local,
                     "messages": [{"role": "user", "content": prompt, "images": [b64_img]}],
+                    "think": False,
+                    "options": {"num_ctx": 8192, "num_predict": 512},
                     "stream": False,
                 },
                 timeout=90,

@@ -86,7 +86,7 @@ def api_telemetry():
         "kali_distro": KALI_DISTRO,
         "ledger_blocks": led.get("blocks", 0),
         "ledger_valid": led.get("valid", True),
-        "local_model": cfg.get("local_model", "qwen3:8b"),
+        "local_model": cfg.get("local_model", "qwen3.5:9b"),
         "thinking_mode": cfg.get("thinking_mode", "auto"),
         "available_models": models,
         "specialists": specialists,

@@ -86,7 +86,7 @@ def show_welcome_banner():
     operator = cfg.get("operator", "RAFAEL")
     brain_mode = str(cfg.get("brain_mode", "local")).upper()
     agent_mode = str(cfg.get("agent_mode", "build")).upper()
-    model_lbl = cfg.get("gemini_model", "gemini-3.8-flash") if brain_mode == "GEMINI" else cfg.get("local_model", "qwen3:8b")
+    model_lbl = cfg.get("gemini_model", "gemini-3.8-flash") if brain_mode == "GEMINI" else cfg.get("local_model", "qwen3.5:9b")
     think_lbl = str(cfg.get("thinking_mode", "auto")).upper()
     workspace_lbl = cfg.get("active_workspace", CURRENT_ROOT)
     total_tools = len(get_base_manifest())

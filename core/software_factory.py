@@ -91,7 +91,7 @@ def run_software_factory(
     os.makedirs(proj_dir, exist_ok=True)
 
     backend = "cloud" if use_cloud else cfg.get("llm_backend", "auto")
-    model = cfg.get("cloud_model", "auto") if use_cloud else cfg.get("local_model", "qwen3:8b")
+    model = cfg.get("cloud_model", "auto") if use_cloud else cfg.get("local_model", "qwen3.5:9b")
 
     gen_prompt = (
         f"Você é a FÁBRICA DE SOFTWARE AUTÔNOMA do ORÁCULO.\n"

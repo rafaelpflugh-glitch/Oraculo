@@ -20,4 +20,4 @@ Instruções compartilhadas para agentes de código (**ORÁCULO** e **OpenCode**
 ## Regras de Segurança & Qualidade
 - Nunca commitar chaves de API (`oraculo_config.json`, `.env`, tokens).
 - Preferir edições cirúrgicas (`patch_file`) com validação via `python -m py_compile` antes de encerrar.
-- Hardware de referência local: AMD Ryzen 5 5500, AMD Radeon RX 6600 (8 GB VRAM Vulkan, contexto 8192 para `qwen3:8b`), 16 GB RAM.
+- Hardware de referência local: AMD Ryzen 5 5500, AMD Radeon RX 6600 (8 GB VRAM Vulkan, contexto 8192 para `qwen3.5:9b` com visão nativa), 16 GB RAM.

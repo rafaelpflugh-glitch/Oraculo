@@ -1282,7 +1282,7 @@
                   <span>Local (RX 6600)</span>
                   <span class="brain-tag ready">Offline</span>
                 </div>
-                <span class="brain-opt-sub" id="optLocalDesc">qwen3:8b rodando 100% na sua GPU</span>
+                <span class="brain-opt-sub" id="optLocalDesc">qwen3.5:9b • 100% offline na sua GPU</span>
               </button>
               <button class="brain-option" data-mode="gemini" onclick="selectBrainMode('gemini')">
                 <div class="brain-opt-head">
@@ -2013,7 +2013,7 @@
       const optLocalDesc = document.getElementById('optLocalDesc');
       const optCloudDesc = document.getElementById('optCloudDesc');
 
-      const localModel = (t && t.local_model) || 'qwen3:8b';
+      const localModel = (t && t.local_model) || 'qwen3.5:9b';
       const gemModel = (t && t.gemini_model) || 'gemini-3.8-flash';
       const hasGem = Boolean(t && t.has_gemini_key);
 
