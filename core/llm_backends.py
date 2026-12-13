@@ -444,9 +444,15 @@ def chat_completion_auto_cascade(
         fallback_trace.append("sentry: segredo detectado -> roteado para RX 6600 Local")
 
     # 5. Rede de Segurança Soberana: RX 6600 Local (Ollama / llama-server)
+    # Garante que nunca tentamos chamar Ollama com um nome de modelo de nuvem (ex: gemini-3.8-flash -> 404)
+    safe_local_model = local_model
+    ol_ok, ol_models = check_ollama_online(ollama_url)
+    if ol_ok and ol_models and safe_local_model not in ol_models:
+        safe_local_model = ol_models[0]
+
     res = chat_completion_unified(
         messages=compacted,
-        model=local_model,
+        model=safe_local_model,
         tools=tools,
         backend="auto",
         ollama_url=ollama_url,

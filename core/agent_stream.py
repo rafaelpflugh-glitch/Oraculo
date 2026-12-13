@@ -132,22 +132,26 @@ def stream_magus_agent(
         backend_pref = "cascade"
         role = specialist.model_role if specialist else "executor"
         selected_model = select_best_installed_model(role, avail, cfg)
+        local_fallback_model = selected_model
         active_manifest = get_base_manifest()
         agent_name = f"{agent_name} [CASCATA AUTO-FALLBACK]"
     elif brain_mode == "gemini":
         backend_pref = "gemini"
         selected_model = cfg.get("gemini_model", "gemini-3.8-flash")
+        local_fallback_model = select_best_installed_model("executor", avail, cfg)
         active_manifest = get_base_manifest()
         agent_name = f"{agent_name} [GEMINI API]"
     elif brain_mode == "cloud":
         backend_pref = "cloud"
         selected_model = cfg.get("cloud_model", "auto")
+        local_fallback_model = select_best_installed_model("executor", avail, cfg)
         active_manifest = get_base_manifest()
         agent_name = f"{agent_name} [CAMADA 3]"
     else:
         backend_pref = cfg.get("llm_backend", "auto")
         role = specialist.model_role if specialist else "executor"
         selected_model = select_best_installed_model(role, avail, cfg)
+        local_fallback_model = selected_model
         if is_casual:
             active_manifest = None
         else:
@@ -273,7 +277,7 @@ def stream_magus_agent(
         try:
             resp = chat_completion_unified(
                 messages=working_hist,
-                model=selected_model,
+                model=local_fallback_model if backend_pref == "cascade" else selected_model,
                 tools=active_manifest,
                 backend=backend_pref,
                 ollama_url=OLLAMA_BASE_URL,
@@ -364,7 +368,7 @@ def stream_magus_agent(
         try:
             resp_f = chat_completion_unified(
                 messages=working_hist,
-                model=selected_model,
+                model=local_fallback_model if backend_pref == "cascade" else selected_model,
                 tools=None,
                 backend=backend_pref,
                 ollama_url=OLLAMA_BASE_URL,
@@ -374,6 +378,8 @@ def stream_magus_agent(
                 cloud_model=cloud_model,
                 gemini_api_key=gemini_key,
                 gemini_model=gemini_model,
+                nvidia_api_key=nvidia_key,
+                openrouter_api_key=openrouter_key,
                 think=False,
                 max_tokens=2048,
                 timeout=120,
